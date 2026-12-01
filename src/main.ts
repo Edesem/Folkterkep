@@ -3,11 +3,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
 import { declutter, type LabelBox } from './lib/declutter';
-import { boundsOf, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
+import { DIALECT_GROUPS, ISOLATES, toSubregions } from './lib/dialects';
+import { boundsOf, countMatching, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
+import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
-import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, DIALECT_COLORS, groupColor, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
@@ -118,30 +119,54 @@ async function addDialectRegions() {
     el.className = 'region-label';
     el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
-    labels.push({ el, priority: 1000 + f.properties.villages });
+    // Main dialect names win over sub-region names, which win over cities.
+    labels.push({ el, priority: (f.properties.group ? 1000 : 2000) + f.properties.villages });
     new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(label).addTo(map);
   }
 }
 
-/** Dialect regions to draw: the ticked ones, narrowed to dialects with sound films when sound-only is on; null = all. */
-function visibleDialects(): Set<string> | null {
-  const withFilms = audioOnly ? new Set(dialectCounts(pool).map((c) => c.name)) : null;
-  if (!selected.size) return withFilms;
-  return withFilms ? new Set([...selected].filter((d) => withFilms.has(d))) : selected;
+/** Main dialect whose sub-regions are drawn in place of its own region (hovered, or tapped on a touch screen). */
+let openGroup: string | null = null;
+
+/**
+ * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the three main
+ * dialects, except the open one, which shows its sub-regions. Only sub-regions with villages left
+ * after the sound filter count, and a main dialect with none of them is left out.
+ */
+function visibleRegions(): Set<string> {
+  const present = new Set(dialectCounts(pool).map((c) => c.name));
+  if (selected.size) return new Set([...selected].filter((d) => present.has(d)));
+  const out = new Set<string>();
+  for (const g of DIALECT_GROUPS) {
+    const subs = g.subs.filter((x) => present.has(x.id));
+    if (!subs.length) continue;
+    if (g.id === openGroup) for (const x of subs) out.add(x.id);
+    else out.add(g.id);
+  }
+  return out;
 }
 
 function syncRegions() {
-  const visible = visibleDialects();
-  const filter = visible ? (['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification) : null;
+  const visible = visibleRegions();
+  const filter = ['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification;
   for (const id of REGION_LAYERS) {
     map.setFilter(id, filter);
     map.setLayoutProperty(id, 'visibility', regionsOn() ? 'visible' : 'none');
   }
   for (const [d, el] of regionLabels) {
-    el.hidden = !regionsOn() || (visible !== null && !visible.has(d));
-    el.querySelector('.region-name')!.textContent = displayDialect(d);
+    el.hidden = !regionsOn() || !visible.has(d);
+    const group = DIALECT_GROUPS.find((g) => g.id === d);
+    el.querySelector('.region-name')!.textContent = group ? displayGroup(group) : displayDialect(d);
   }
   declutterLabels();
+}
+
+/** Open the main dialect of the region under the pointer (null: none); only while no dialect filter is on. */
+function setOpenGroup(f: MapGeoJSONFeature | undefined) {
+  const id = f ? (f.properties.group ?? f.properties.dialect) as string : null;
+  if (id === openGroup) return;
+  openGroup = id;
+  if (dataReady && !selected.size) syncRegions();
 }
 
 /* ---------- cities (HTML labels: no glyph server needed) ---------- */
@@ -162,18 +187,54 @@ async function addCities() {
 }
 
 /* ---------- filters ---------- */
+/** Main dialects whose sub-regions are listed (all collapsed at first). */
+const expanded = new Set<string>();
+
+function filterRow(id: string, count: number, swatch: boolean, cls = '') {
+  const on = selected.has(id);
+  return `
+    <li><label class="dialect ${cls} ${on ? 'on' : ''}">
+      <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
+      ${swatch ? `<span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(id) ?? -1] ?? 'transparent'}"></span>` : ''}
+      <span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-count">${count}</span>
+    </label></li>`;
+}
+
+/**
+ * The three main dialects, each with a tick box for all its sub-regions and a button to list them,
+ * then the isolates. Sub-regions without villages are left out, except a ticked one (shown at 0
+ * so it can be unticked, e.g. when it has no sound films); so is a main dialect left with none.
+ */
 function renderFilters() {
   const list = $('dialects');
-  const counts = dialectCounts(pool);
-  // A selected dialect with no sound films stays listed (at 0) so it can be unticked.
-  const missing = [...selected].filter((name) => !counts.some((c) => c.name === name)).sort((a, b) => a.localeCompare(b, 'hu'));
-  for (const name of missing) counts.push({ name, count: 0 });
-  list.innerHTML = counts.map(({ name, count }) => `
-    <li><label class="dialect ${selected.has(name) ? 'on' : ''}">
-      <input type="checkbox" value="${esc(name)}" ${selected.has(name) ? 'checked' : ''}>
-      <span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(name) ?? -1] ?? 'transparent'}"></span>
-      <span class="dialect-name">${esc(displayDialect(name))}</span><span class="dialect-count">${count}</span>
-    </label></li>`).join('');
+  const counts = new Map(dialectCounts(pool).map((c) => [c.name, c.count]));
+  const listed = (id: string) => (counts.get(id) ?? 0) > 0 || selected.has(id);
+  const rows = DIALECT_GROUPS.map((g, gi) => {
+    const subs = g.subs.filter((x) => listed(x.id));
+    if (!subs.length) return '';
+    const ticked = subs.filter((x) => selected.has(x.id)).length;
+    const all = ticked === subs.length;
+    const open = expanded.has(g.id);
+    const name = displayGroup(g);
+    return `
+    <li class="group">
+      <div class="group-row">
+        <button type="button" class="group-toggle" data-group="${g.id}" aria-expanded="${open}" aria-controls="subs-${g.id}"
+          aria-label="${esc(t('expandGroup', { name }))}" title="${esc(t('expandGroup', { name }))}"></button>
+        <label class="dialect group-label ${all ? 'on' : ''}">
+          <input type="checkbox" data-group="${g.id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
+          <span class="swatch" style="--swatch:${groupColor(gi)}"></span>
+          <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
+        </label>
+      </div>
+      <ul class="subs" id="subs-${g.id}" ${open ? '' : 'hidden'}>${subs.map((x) => filterRow(x.id, counts.get(x.id) ?? 0, true)).join('')}</ul>
+    </li>`;
+  });
+  const isolates = countMatching(pool, new Set([ISOLATES]));
+  if (isolates || selected.has(ISOLATES)) rows.push(filterRow(ISOLATES, isolates, false, 'isolates'));
+  list.innerHTML = rows.join('');
+  // Partly ticked main dialects: only settable from script.
+  list.querySelectorAll<HTMLInputElement>('input[data-mixed]').forEach((i) => { i.indeterminate = true; });
   $('clear-filter').hidden = selected.size === 0;
 }
 
@@ -219,10 +280,25 @@ function frameVillages(toShown = selected.size > 0) {
 
 $('dialects').addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
-  if (input.checked) selected.add(input.value);
-  else selected.delete(input.value);
+  const group = DIALECT_GROUPS.find((g) => g.id === input.dataset.group);
+  // A main dialect ticks or unticks all its listed sub-regions (a partly ticked one ticks them all).
+  const ids = group ? group.subs.map((x) => x.id).filter((id) => !input.checked || pool.some((v) => v.dialects.includes(id))) : [input.value];
+  for (const id of ids) {
+    if (input.checked) selected.add(id);
+    else selected.delete(id);
+  }
   applyFilter();
   frameVillages();
+});
+$('dialects').addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.group-toggle');
+  if (!btn) return;
+  const id = btn.dataset.group!;
+  const open = !expanded.has(id);
+  if (open) expanded.add(id);
+  else expanded.delete(id);
+  btn.setAttribute('aria-expanded', String(open));
+  $(`subs-${id}`).hidden = !open;
 });
 function syncSoundSwitch() {
   const mode = audioOnly ? 'audio' : 'all';
@@ -471,6 +547,12 @@ map.on('click', 'villages', (e) => {
   const i = shownIndex(e.features?.[0]);
   if (i !== null) openVillage(i);
 });
+map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
+map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));
+map.on('click', (e) => {
+  // Touch screens have no hover: a tap on a main dialect's region opens it, a tap off the regions closes it.
+  if (regionsOn()) setOpenGroup(map.queryRenderedFeatures(e.point, { layers: ['dialect-fill'] })[0]);
+});
 map.on('click', (e) => {
   // Same lookup as the village handler, so a dot the filter just removed counts as empty map.
   if (shownIndex(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0]) === null) closePanel();
@@ -506,7 +588,7 @@ map.on('load', async () => {
   ready = true;
   syncHistoric();
   syncRegions();
-  villages = await (await fetch(`${DATA}villages.json`)).json();
+  villages = toSubregions(await (await fetch(`${DATA}villages.json`)).json());
   await addDialectRegions();
   applyFilter();
   dataReady = true;

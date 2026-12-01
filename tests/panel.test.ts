@@ -5,9 +5,9 @@ import type { Village } from '../src/types';
 
 const village: Village = {
   id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 46.8, lon: 23.4,
-  dialects: ['Kalotaszeg'],
+  dialects: ['kalotaszeg'],
   dances: [
-    { id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'Kalotaszeg', type: "man's dance", youtube: 'PHWyq2qqiYg', collectors: ['Martin György'] },
+    { id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'kalotaszeg', type: "man's dance", youtube: 'PHWyq2qqiYg', collectors: ['Martin György'] },
     { id: 'Ft.8.9', name: '<b>csárdás</b>', year: null, dialect: null, type: null, youtube: null, collectors: [] },
   ],
 };
@@ -65,9 +65,10 @@ describe('renderVillagePanel', () => {
 });
 
 describe('displayDialect', () => {
-  it('capitalises lower-case archive dialect names', () => {
-    expect(displayDialect('north east former Upper Hungary')).toBe('North east former Upper Hungary');
-    expect(displayDialect('Mezőség')).toBe('Mezőség');
+  it('names sub-regions, capitalising an unknown id', () => {
+    expect(displayDialect('north-west')).toBe('North-west (West Palóc)');
+    expect(displayDialect('mezoseg')).toBe('Mezőség');
+    expect(displayDialect('other')).toBe('Other');
   });
 
   it('badges films that have their original sound', () => {

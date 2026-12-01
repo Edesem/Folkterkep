@@ -28,24 +28,33 @@ export const HISTORIC_COLOR = '#eb4d4a';
 export const OUTSIDE_DIM = { color: '#0c0d0e', opacity: 0.42 } as const;
 
 /**
- * Dialect region colours: the dark-mode categorical hues of the data-viz reference palette,
- * without its red (too close to orange, magenta and green side by side). Validated with
- * validate_palette.js against the land colour: lightness, chroma and 3:1 contrast all pass.
+ * Dialect region colours: one hue per main dialect, in DIALECT_GROUPS order (Western blue,
+ * Central green, Eastern purple), each in four shades from dark to light for its sub-regions.
+ * No red: that is the 1914 border's and the village dots' colour.
  */
-export const DIALECT_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'] as const;
-export const DIALECT_PALETTE_SIZE = DIALECT_COLORS.length;
+export const DIALECT_SHADES = [
+  ['#2b74d6', '#4d97f0', '#7db6f7', '#b0d3fb'],
+  ['#2f9a3c', '#46b855', '#7dd087', '#b4e6b9'],
+  ['#7650d4', '#9670ec', '#b597f4', '#d5c4fa'],
+] as const;
+export const SHADES_PER_GROUP = 4;
+/** Region colour slots: group index × SHADES_PER_GROUP + shade. */
+export const DIALECT_COLORS: readonly string[] = DIALECT_SHADES.flat();
+/** Shade that is each main dialect's own colour, for its region, the legend and the filter list. */
+export const GROUP_SHADE = 1;
+export const groupColor = (groupIndex: number): string => DIALECT_SHADES[groupIndex][GROUP_SHADE];
 /**
- * Slot pairs that fail colour-vision (protan/deutan) or normal-vision separation when compared
- * pairwise; touching regions avoid these pairs wherever the map allows (see scripts/lib/regions.ts).
+ * Shade pairs too alike side by side; touching sub-regions of one main dialect avoid these
+ * wherever the map allows (see scripts/lib/regions.ts).
  */
-export const DIALECT_CONFUSABLE: [number, number][] = [[0, 6], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]];
+export const SHADE_CONFUSABLE: [number, number][] = [[0, 1], [1, 2], [2, 3]];
 
 /** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
 export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
 
-/** Legend key for the dialect regions: equal bands of the first three palette colours. */
+/** Legend key for the dialect regions: equal bands of the three main dialects' colours. */
 export function regionsKey(): string {
-  const colors = DIALECT_COLORS.slice(0, 3);
+  const colors = DIALECT_SHADES.map((_, i) => groupColor(i));
   const stops = colors.map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`);
   return `linear-gradient(90deg, ${stops.join(', ')})`;
 }

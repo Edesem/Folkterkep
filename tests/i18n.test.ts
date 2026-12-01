@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { countryName, detectLang, displayDialect, displayType, setLang, tn } from '../src/lib/i18n';
+import { DIALECT_GROUPS } from '../src/lib/dialects';
+import { countryName, detectLang, displayDialect, displayGroup, displayType, setLang, tn } from '../src/lib/i18n';
 import { renderVillagePanel } from '../src/lib/panel';
 import type { Village } from '../src/types';
 
@@ -19,12 +20,12 @@ describe('detectLang', () => {
 });
 
 describe('Hungarian', () => {
-  it('uses the Hungarian archive names for dialects and dance types, falling back to the English name', () => {
+  it('uses Hungarian names for dialects and the archive names for dance types, falling back to the English name', () => {
     setLang('hu');
-    expect(displayDialect('Upper Tisza')).toBe('Felső-Tisza-vidéki');
-    expect(displayDialect('north east former Upper Hungary')).toBe('Északkelet-felvidéki');
-    expect(displayDialect('Kalotaszeg')).toBe('Kalotaszegi');
-    expect(displayDialect('Somogy')).toBe('Somogy');
+    expect(displayDialect('upper-tisza')).toBe('Felső-Tisza-vidék');
+    expect(displayDialect('north-east')).toBe('Északkeleti Felvidék');
+    expect(displayDialect('isolates')).toBe('Besorolatlan falvak');
+    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Keleti vagy erdélyi táncdialektus');
     expect(displayType('circle dance')).toBe('körtánc');
     expect(displayType('csárdás')).toBe('csárdás');
     expect(countryName('ROU')).toBe('Románia');
@@ -42,14 +43,14 @@ describe('Hungarian', () => {
   it('renders the village panel in Hungarian, linking to the Hungarian archive', () => {
     setLang('hu');
     const v: Village = {
-      id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 0, lon: 0, dialects: ['Kalotaszeg'],
-      dances: [{ id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'Upper Tisza', type: 'circle dance', youtube: null, collectors: ['A', 'B', 'C', 'D', 'E'] }],
+      id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 0, lon: 0, dialects: ['kalotaszeg'],
+      dances: [{ id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'upper-tisza', type: 'circle dance', youtube: null, collectors: ['A', 'B', 'C', 'D', 'E'] }],
     };
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel(v);
     expect(el.querySelector('.place')!.textContent).toBe('Viştea, Románia · Kolozs vármegye');
-    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszegi');
-    expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza-vidéki · felvétel: 1951');
+    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszeg');
+    expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza-vidék · felvétel: 1951');
     expect(el.querySelector('.collectors')!.textContent).toBe('Gyűjtötte: A, B, C és további 2 gyűjtő');
     expect(el.textContent).toContain('Nincs videó');
     expect(el.querySelector<HTMLAnchorElement>('a.source')!.href).toContain('/hu/dances?ItemId=');
@@ -57,8 +58,9 @@ describe('Hungarian', () => {
 });
 
 describe('English', () => {
-  it("shows the archive's English names unchanged", () => {
-    expect(displayDialect('Upper Tisza')).toBe('Upper Tisza');
+  it('shows English names', () => {
+    expect(displayDialect('upper-tisza')).toBe('Upper Tisza');
+    expect(displayDialect('isolates')).toBe('Isolates');
     expect(displayType('gyermekjáték')).toBe('gyermekjáték');
   });
 });

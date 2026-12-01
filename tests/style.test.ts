@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, OUTSIDE_DIM, REGION_LAYERS, regionsKey } from '../src/lib/style';
+import { DIALECT_GROUPS } from '../src/lib/dialects';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_SHADES, groupColor, SHADE_CONFUSABLE, SHADES_PER_GROUP, HISTORIC_COLOR, OUTSIDE_DIM, REGION_LAYERS, regionsKey } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -25,7 +26,7 @@ describe('buildStyle', () => {
   it('builds the regions legend key from the dialect palette', () => {
     const key = regionsKey();
     expect(key.startsWith('linear-gradient(90deg, ')).toBe(true);
-    expect([...key.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0])).toEqual(DIALECT_COLORS.slice(0, 3));
+    expect([...key.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0])).toEqual([0, 1, 2].map(groupColor));
     expect(key).toMatch(/ 0% /);
     expect(key).toMatch(/ 100%\)$/);
   });
@@ -48,14 +49,15 @@ describe('country borders', () => {
 });
 
 describe('dialect colours', () => {
-  it('use the validated categorical hues, one per palette slot', () => {
-    expect(DIALECT_COLORS).toHaveLength(DIALECT_PALETTE_SIZE);
-    expect(new Set(DIALECT_COLORS).size).toBe(DIALECT_PALETTE_SIZE);
+  it('give each main dialect its own set of distinct shades', () => {
+    expect(DIALECT_SHADES).toHaveLength(DIALECT_GROUPS.length);
+    for (const shades of DIALECT_SHADES) expect(shades).toHaveLength(SHADES_PER_GROUP);
+    expect(new Set(DIALECT_COLORS).size).toBe(DIALECT_GROUPS.length * SHADES_PER_GROUP);
   });
-  it('only list confusable pairs within the palette', () => {
-    for (const [a, b] of DIALECT_CONFUSABLE) {
-      expect(a).toBeLessThan(DIALECT_PALETTE_SIZE);
-      expect(b).toBeLessThan(DIALECT_PALETTE_SIZE);
+  it('only list confusable pairs within a set of shades', () => {
+    for (const [a, b] of SHADE_CONFUSABLE) {
+      expect(a).toBeLessThan(SHADES_PER_GROUP);
+      expect(b).toBeLessThan(SHADES_PER_GROUP);
     }
   });
   it('colour each region by its assigned palette slot', () => {
