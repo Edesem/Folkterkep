@@ -29,7 +29,7 @@ describe('toGeoJSON', () => {
   it('makes one point per village carrying its name and dance count', () => {
     const fc = toGeoJSON([v('Szék', ['Mezőség'], 3)]);
     expect(fc.features[0]).toEqual({
-      type: 'Feature', id: 0,
+      type: 'Feature',
       properties: { id: 'Szék', name: 'Szék', dances: 3, dialect: 'Mezőség' },
       geometry: { type: 'Point', coordinates: [19, 47] },
     });

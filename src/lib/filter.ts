@@ -45,9 +45,9 @@ export function filterVillages(villages: Village[], selected: ReadonlySet<string
 export function toGeoJSON(villages: Village[]) {
   return {
     type: 'FeatureCollection' as const,
-    features: villages.map((v, i) => ({
+    // The map source promotes `properties.id` (the village id) to the feature id.
+    features: villages.map((v) => ({
       type: 'Feature' as const,
-      id: i,
       properties: { id: v.id, name: v.hu, dances: v.dances.length, dialect: v.dialects[0] ?? null },
       geometry: { type: 'Point' as const, coordinates: [v.lon, v.lat] },
     })),

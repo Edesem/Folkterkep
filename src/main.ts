@@ -211,8 +211,8 @@ $('sound-switch').addEventListener('click', (e) => {
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
   const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
-  if (reopen >= 0) openVillage(reopen);
-  else closePanel();
+  if (reopen >= 0) { openVillage(reopen); return; }
+  closePanel();
   // Reframe only when none of the shown villages is left in the visible part of the map.
   if (!shown.some(inOpenView)) frameVillages();
 });
@@ -335,7 +335,8 @@ map.on('click', 'villages', (e) => {
   if (i !== null) openVillage(i);
 });
 map.on('click', (e) => {
-  if (!map.queryRenderedFeatures(e.point, { layers: ['villages'] }).length) closePanel();
+  // Same lookup as the village handler, so a dot the filter just removed counts as empty map.
+  if (shownIndex(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0]) === null) closePanel();
 });
 
 /* ---------- language switch ---------- */
