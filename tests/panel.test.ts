@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest';
-import { renderVillagePanel } from '../src/lib/panel';
+import { renderVillagePanel, displayDialect } from '../src/lib/panel';
 import type { Village } from '../src/types';
 
 const village: Village = {
@@ -45,9 +45,28 @@ describe('renderVillagePanel', () => {
     expect(items[1].textContent).toContain('No video');
   });
 
+  it('omits the dance type when it only repeats the dance name', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({ ...village, dances: [{ ...village.dances[0], name: 'legényes', type: 'Legényes' }] });
+    expect(el.querySelector('.meta')!.textContent).toBe('Kalotaszeg · recorded 1951');
+  });
+
+  it('shortens long collector lists', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({ ...village, dances: [{ ...village.dances[0], collectors: ['A', 'B', 'C', 'D', 'E'] }] });
+    expect(el.querySelector('.collectors')!.textContent).toBe('Collected by A, B, C and 2 others');
+  });
+
   it('escapes text from the archive', () => {
     const el = render();
     expect(el.querySelector('li.dance b')).toBeNull();
     expect(el.textContent).toContain('<b>csárdás</b>');
+  });
+});
+
+describe('displayDialect', () => {
+  it('capitalises lower-case archive dialect names', () => {
+    expect(displayDialect('north east former Upper Hungary')).toBe('North east former Upper Hungary');
+    expect(displayDialect('Mezőség')).toBe('Mezőség');
   });
 });

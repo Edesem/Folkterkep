@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dialectCounts, filterVillages, toGeoJSON } from '../src/lib/filter';
+import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 const v = (id: string, dialects: string[], n = 1): Village => ({
@@ -33,5 +33,16 @@ describe('toGeoJSON', () => {
       properties: { id: 'Szék', name: 'Szék', dances: 3, dialect: 'Mezőség' },
       geometry: { type: 'Point', coordinates: [19, 47] },
     });
+  });
+});
+
+describe('boundsOf', () => {
+  it('returns the box around the given villages', () => {
+    const a = { ...v('a', []), lat: 46, lon: 23 };
+    const b = { ...v('b', []), lat: 47.5, lon: 22 };
+    expect(boundsOf([a, b])).toEqual([[22, 46], [23, 47.5]]);
+  });
+  it('returns null for no villages', () => {
+    expect(boundsOf([])).toBeNull();
   });
 });

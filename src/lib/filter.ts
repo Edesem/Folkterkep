@@ -1,3 +1,4 @@
+import type { Bounds } from '../config';
 import type { Village } from '../types';
 
 export interface DialectCount { name: string; count: number }
@@ -27,4 +28,12 @@ export function toGeoJSON(villages: Village[]) {
       geometry: { type: 'Point' as const, coordinates: [v.lon, v.lat] },
     })),
   };
+}
+
+/** Bounding box [[west, south], [east, north]] of the villages, or null when there are none. */
+export function boundsOf(villages: Village[]): Bounds | null {
+  if (!villages.length) return null;
+  const lons = villages.map((v) => v.lon);
+  const lats = villages.map((v) => v.lat);
+  return [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
 }

@@ -41,7 +41,7 @@ export function simplifyLine(coords: Pos[], tolerance: number): Pos[] {
 
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
-interface OsmWay { type: string; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[] }
+interface OsmWay { type: string; tags?: Record<string, string | undefined>; geometry?: { lat: number; lon: number }[] }
 
 /** Converts an Overpass `out geom` response of waterway ways into LineStrings named in Hungarian when known. */
 export function osmRiversToGeoJSON(osm: { elements: OsmWay[] }, tolerance: number): FC<{ name: string | null; local: string | null }, LineString> {
