@@ -4,6 +4,7 @@ import './style.css';
 import { MAP_BOUNDS } from './config';
 import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
+import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { buildStyle, DIALECT_COLORS } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
@@ -12,11 +13,38 @@ import type { Village } from './types';
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/* ---------- language ---------- */
+const LANG_KEY = 'lang';
+const storage = {
+  get(): string | null { try { return localStorage.getItem(LANG_KEY); } catch { return null; } },
+  set(v: string) { try { localStorage.setItem(LANG_KEY, v); } catch { /* private mode: keep for this visit only */ } },
+};
+const urlLang = new URLSearchParams(location.search).get('lang');
+setLang(detectLang(isLang(urlLang) ? urlLang : storage.get(), navigator.languages ?? [navigator.language]));
+
+/** Translate the static page text marked with data-i18n* attributes. */
+function translatePage() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
+  type Key = Parameters<typeof t>[0];
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n as Key); });
+  // Trusted markup from our own string table (credit links).
+  document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml as Key); });
+  for (const attr of ['aria-label', 'title'] as const) {
+    const data = attr === 'title' ? 'i18nTitle' : 'i18nAriaLabel';
+    document.querySelectorAll<HTMLElement>(`[data-i18n-${attr}]`).forEach((el) => el.setAttribute(attr, t(el.dataset[data] as Key)));
+  }
+  document.querySelectorAll<HTMLButtonElement>('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+translatePage();
+
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
 /** Screen space the floating sidebar covers: a left column on desktop, a top card (collapsed) on phones. */
 const PHONE = '(max-width: 640px)';
-const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 115 } : { left: 332 });
+const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 140 } : { left: 332 });
 const panLimits = () => {
   const el = $('map');
   return fitBoundsToViewport(MAP_BOUNDS, el.clientWidth || innerWidth, el.clientHeight || innerHeight, ZOOM_OUT_MARGIN, coveredBySidebar());
@@ -72,7 +100,7 @@ async function addDialectRegions() {
     dialectColor.set(dialect, color);
     const el = document.createElement('div');
     el.className = 'region-label';
-    el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span>${esc(displayDialect(dialect))}`;
+    el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
     labels.push({ el, priority: 1000 + f.properties.villages });
     new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(label).addTo(map);
@@ -82,7 +110,10 @@ async function addDialectRegions() {
 function syncRegions() {
   const filter = selected.size ? (['in', ['get', 'dialect'], ['literal', [...selected]]] as maplibregl.FilterSpecification) : null;
   for (const id of ['dialect-fill', 'dialect-outline']) map.setFilter(id, filter);
-  for (const [d, el] of regionLabels) el.hidden = selected.size > 0 && !selected.has(d);
+  for (const [d, el] of regionLabels) {
+    el.hidden = selected.size > 0 && !selected.has(d);
+    el.querySelector('.region-name')!.textContent = displayDialect(d);
+  }
   declutterLabels();
 }
 
@@ -115,12 +146,16 @@ function renderFilters() {
   $('clear-filter').hidden = selected.size === 0;
 }
 
+function renderStats() {
+  const dances = shown.reduce((n, v) => n + v.dances.length, 0);
+  $('stats').textContent = `${tn('villages', shown.length)} · ${tn('danceFilms', dances)}`;
+}
+
 function applyFilter() {
   shown = filterVillages(villages, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
   activeId = null;
-  const dances = shown.reduce((n, v) => n + v.dances.length, 0);
-  $('stats').textContent = `${shown.length} villages · ${dances.toLocaleString('en')} dance films`;
+  renderStats();
   renderFilters();
   syncRegions();
 }
@@ -170,9 +205,12 @@ function setActive(id: number | null) {
   if (id !== null) map.setFeatureState({ source: 'villages', id }, { active: true });
 }
 
+let openIndex: number | null = null;
+
 function openVillage(index: number) {
   const v = shown[index];
   if (!v) return;
+  openIndex = index;
   setActive(index);
   $('panel-body').innerHTML = renderVillagePanel(v);
   $('panel').hidden = false;
@@ -180,6 +218,7 @@ function openVillage(index: number) {
 }
 
 function closePanel() {
+  openIndex = null;
   $('panel').hidden = true;
   setActive(null);
 }
@@ -226,7 +265,7 @@ map.on('mousemove', 'villages', (e) => {
   const v = shown[f.id as number];
   const n = f.properties.dances as number;
   tooltip.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
-    .setHTML(`<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${n} ${n === 1 ? 'dance' : 'dances'}</em>`)
+    .setHTML(`<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('dances', n))}</em>`)
     .addTo(map);
 });
 map.on('mouseleave', 'villages', () => { map.getCanvas().style.cursor = ''; tooltip.remove(); });
@@ -237,6 +276,30 @@ map.on('click', 'villages', (e) => {
 map.on('click', (e) => {
   if (!map.queryRenderedFeatures(e.point, { layers: ['villages'] }).length) closePanel();
 });
+
+/* ---------- language switch ---------- */
+document.querySelector('.lang-switch')!.addEventListener('click', (e) => {
+  const lang = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-lang]')?.dataset.lang;
+  if (!isLang(lang) || lang === getLang()) return;
+  switchLang(lang);
+});
+
+function switchLang(lang: Lang) {
+  setLang(lang);
+  storage.set(lang);
+  translatePage();
+  if (!villages.length) return;
+  // Re-render everything built from data; keep the filter, view and open village as they are.
+  renderStats();
+  renderFilters();
+  syncRegions();
+  if (openIndex !== null) {
+    const top = $('panel-body').scrollTop;
+    $('panel-body').innerHTML = renderVillagePanel(shown[openIndex]);
+    $('panel-body').scrollTop = top;
+  }
+  tooltip.remove();
+}
 
 map.on('load', async () => {
   villages = await (await fetch(`${DATA}villages.json`)).json();

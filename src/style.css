@@ -52,6 +52,15 @@ a { color: inherit; }
 .brand { position: relative; padding: 16px 48px 12px 18px; border-bottom: 1px solid var(--line); }
 .brand h1 { font: 600 20px/1.2 var(--serif); margin: 0 0 4px; letter-spacing: 0.01em; }
 .lede { margin: 0; color: var(--muted); font-size: 12.5px; }
+.lang-switch { display: inline-flex; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.lang-switch button {
+  appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font: 600 11px/1 var(--sans); letter-spacing: 0.06em; padding: 5px 9px;
+}
+.lang-switch button + button { border-left: 1px solid var(--line); }
+.lang-switch button:hover { color: var(--text); background: #2f3236; }
+.lang-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+.lang-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 #sidebar-toggle { position: absolute; top: 12px; right: 10px; transition: transform 0.2s; }
 #sidebar.collapsed #sidebar-toggle { transform: rotate(-90deg); }
 #sidebar.collapsed #filters { display: none; }
