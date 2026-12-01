@@ -182,13 +182,14 @@ function applyFilter() {
   syncRegions();
 }
 
+/** When our own framing animation ends (not the user's drags or flicks). */
+let framingUntil = 0;
+const FRAME_MS = 900;
+
 /**
  * Frame the shown villages: by default only while a dialect is ticked, else the whole map.
  * With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
  */
-/** When our own framing animation ends (not the user's drags or flicks). */
-let framingUntil = 0;
-const FRAME_MS = 900;
 
 function frameVillages(toShown = selected.size > 0) {
   const b = (toShown ? boundsOf(shown) : null) ?? panLimits();
@@ -217,16 +218,21 @@ $('sound-switch').addEventListener('click', (e) => {
   document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!ready) return;
-  // The panel is about to be rebuilt; close a playing film first so focus can return to its link.
-  if (!player.hidden) closePlayer();
+  // The panel is about to be rebuilt: close a playing film, leaving focus on the switch.
+  if (!player.hidden) { lastFocus = null; closePlayer(); }
   const openId = openIndex !== null ? shown[openIndex].id : null;
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
   const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
   if (reopen >= 0) {
-    const top = $('panel-body').scrollTop;
+    // Come back to the film the user was looking at if it is still listed, else to the top.
+    const body = $('panel-body');
+    const top = body.getBoundingClientRect().top + body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
+    const atFilm = [...body.querySelectorAll<HTMLElement>('li.dance')].find((li) => li.getBoundingClientRect().bottom > top);
+    const filmId = atFilm?.querySelector('.source')?.textContent;
     openVillage(reopen);
-    $('panel-body').scrollTop = top;
+    const again = [...body.querySelectorAll<HTMLElement>('li.dance')].find((li) => li.querySelector('.source')?.textContent === filmId);
+    if (again) body.scrollTop = again.offsetTop - body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
     return;
   }
   closePanel();
