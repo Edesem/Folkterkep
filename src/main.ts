@@ -111,11 +111,19 @@ async function addDialectRegions() {
   }
 }
 
+/** Dialect regions to draw: the ticked ones, narrowed to dialects with sound films when sound-only is on; null = all. */
+function visibleDialects(): Set<string> | null {
+  const withFilms = audioOnly ? new Set(dialectCounts(pool()).map((c) => c.name)) : null;
+  if (!selected.size) return withFilms;
+  return withFilms ? new Set([...selected].filter((d) => withFilms.has(d))) : selected;
+}
+
 function syncRegions() {
-  const filter = selected.size ? (['in', ['get', 'dialect'], ['literal', [...selected]]] as maplibregl.FilterSpecification) : null;
+  const visible = visibleDialects();
+  const filter = visible ? (['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification) : null;
   for (const id of ['dialect-fill', 'dialect-outline']) map.setFilter(id, filter);
   for (const [d, el] of regionLabels) {
-    el.hidden = selected.size > 0 && !selected.has(d);
+    el.hidden = visible !== null && !visible.has(d);
     el.querySelector('.region-name')!.textContent = displayDialect(d);
   }
   declutterLabels();
@@ -169,8 +177,8 @@ function applyFilter() {
 
 /** After the user changes the filter, frame the matching villages (or the whole map when cleared). */
 function frameVillages() {
-  const b = selected.size ? boundsOf(shown) : panLimits();
-  if (!b) return;
+  // With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
+  const b = (selected.size ? boundsOf(shown) : null) ?? panLimits();
   const wide = innerWidth > 640;
   map.fitBounds(b, {
     padding: { top: 60, bottom: 60, left: wide ? 340 : 40, right: wide ? 60 : 40 },
@@ -252,7 +260,7 @@ $('panel-body').addEventListener('click', (e) => {
   lastFocus = a;
   iframe.src = youtubeEmbedUrl(a.dataset.youtube);
   const li = a.closest('li.dance');
-  $('player-caption').textContent = [li?.querySelector('h3')?.textContent, $('panel-body').querySelector('h2')?.textContent]
+  $('player-caption').textContent = [li?.querySelector('.dance-name')?.textContent, $('panel-body').querySelector('h2')?.textContent]
     .filter(Boolean).join(' — ');
   player.hidden = false;
   $('player-close').focus();
