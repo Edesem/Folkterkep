@@ -74,8 +74,8 @@ let shown: Village[] = [];
 const selected = new Set<string>();
 /** Show only films with their original sound (and villages that have one). */
 let audioOnly = false;
-/** Villages left after the sound filter, before the dialect filter. */
-const pool = () => (audioOnly ? withAudioOnly(villages) : villages);
+/** Villages left after the sound filter, before the dialect filter (recomputed in applyFilter). */
+let pool: Village[] = [];
 let activeId: number | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
@@ -113,7 +113,7 @@ async function addDialectRegions() {
 
 /** Dialect regions to draw: the ticked ones, narrowed to dialects with sound films when sound-only is on; null = all. */
 function visibleDialects(): Set<string> | null {
-  const withFilms = audioOnly ? new Set(dialectCounts(pool()).map((c) => c.name)) : null;
+  const withFilms = audioOnly ? new Set(dialectCounts(pool).map((c) => c.name)) : null;
   if (!selected.size) return withFilms;
   return withFilms ? new Set([...selected].filter((d) => withFilms.has(d))) : selected;
 }
@@ -149,7 +149,7 @@ async function addCities() {
 /* ---------- filters ---------- */
 function renderFilters() {
   const list = $('dialects');
-  const counts = dialectCounts(pool());
+  const counts = dialectCounts(pool);
   // A selected dialect with no sound films stays listed (at 0) so it can be unticked.
   for (const name of selected) if (!counts.some((c) => c.name === name)) counts.push({ name, count: 0 });
   list.innerHTML = counts.map(({ name, count }) => `
@@ -167,7 +167,8 @@ function renderStats() {
 }
 
 function applyFilter() {
-  shown = filterVillages(pool(), selected);
+  pool = audioOnly ? withAudioOnly(villages) : villages;
+  shown = filterVillages(pool, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
   activeId = null;
   renderStats();
@@ -199,7 +200,9 @@ $('sound-switch').addEventListener('click', (e) => {
   const mode = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-sound]')?.dataset.sound;
   if (!mode || (mode === 'audio') === audioOnly) return;
   audioOnly = mode === 'audio';
-  document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target)));
+  document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
+  // Before the map and data have loaded, just remember the choice: the load handler applies it.
+  if (!villages.length) return;
   applyFilter();
   closePanel();
   if (selected.size) frameVillages();
