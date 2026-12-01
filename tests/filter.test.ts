@@ -84,4 +84,10 @@ describe('withAudioOnly', () => {
     b.dances[1] = { ...b.dances[1], id: 'b.1+', dialect: null };
     expect(withAudioOnly([b]).map((x) => [x.id, x.dialects])).toEqual([['b', []]]);
   });
+  it('narrows the dialects the same way when every film has sound', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg'], 2);
+    a.dances[0] = { ...a.dances[0], id: 'a.0+', dialect: 'Mezőség' };
+    a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség']);
+  });
 });

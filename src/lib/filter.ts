@@ -30,7 +30,6 @@ export function withAudioOnly(villages: Village[]): Village[] {
   for (const v of villages) {
     const dances = v.dances.filter(hasAudio);
     if (!dances.length) continue;
-    if (dances.length === v.dances.length) { out.push(v); continue; }
     const dialects = v.dialects.filter((d) => dances.some((x) => x.dialect === d));
     out.push({ ...v, dances, dialects });
   }
