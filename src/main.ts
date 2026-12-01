@@ -6,17 +6,25 @@ import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { buildStyle, DIALECT_COLORS } from './lib/style';
+import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** Extra room around the region when fully zoomed out (fraction of its size per side). */
+const ZOOM_OUT_MARGIN = 0.08;
+const panLimits = () => {
+  const el = $('map');
+  return fitBoundsToViewport(MAP_BOUNDS, el.clientWidth || innerWidth, el.clientHeight || innerHeight, ZOOM_OUT_MARGIN);
+};
+
 const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
   bounds: MAP_BOUNDS,
-  maxBounds: MAP_BOUNDS,
-  minZoom: 4.5,
+  maxBounds: panLimits(),
+  minZoom: 3,
   maxZoom: 13,
   dragRotate: false,
   pitchWithRotate: false,
@@ -24,6 +32,8 @@ const map = new maplibregl.Map({
   attributionControl: false,
 });
 map.touchZoomRotate.disableRotation();
+// Reshape the pan limits when the screen changes shape (resize, phone rotation).
+map.on('resize', () => map.setMaxBounds(panLimits()));
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Néptánc Tudástár · HistoGIS (CC BY 4.0) · Natural Earth · GeoNames' }), 'bottom-left');
 
