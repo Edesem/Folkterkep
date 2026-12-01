@@ -83,9 +83,14 @@ describe('withAudioOnly', () => {
     a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
     expect(withAudioOnly([a])[0].dialects).toEqual(['Kalotaszeg', 'Bácska']);
   });
-  it('keeps the village dialects when its sound films have none', () => {
-    const a = v('a', ['Mezőség'], 2);
+  it('counts a sound film without a dialect toward the village\'s main dialect', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg', 'Bácska'], 3);
+    a.dances[0].dialect = 'Bácska';
     a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
-    expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség']);
+    a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség', 'Kalotaszeg']);
+    const b = v('b', ['Mezőség', 'Kalotaszeg'], 2);
+    b.dances[1] = { ...b.dances[1], id: 'b.1+', dialect: null };
+    expect(withAudioOnly([b])[0].dialects).toEqual(['Mezőség']);
   });
 });

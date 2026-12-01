@@ -20,8 +20,8 @@ export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id) || /(?:
 
 /**
  * Villages keeping only their sound films; villages without any sound film are dropped.
- * A village's dialects narrow to those of its remaining films (in their original order, so the
- * main dialect stays first); when none of those films has a dialect, the village keeps its own.
+ * A village's dialects narrow to those of its remaining films, in their original order so the
+ * main dialect stays first. A film without a dialect counts toward the village's main dialect.
  */
 export function withAudioOnly(villages: Village[]): Village[] {
   const out: Village[] = [];
@@ -29,8 +29,9 @@ export function withAudioOnly(villages: Village[]): Village[] {
     const dances = v.dances.filter(hasAudio);
     if (!dances.length) continue;
     if (dances.length === v.dances.length) { out.push(v); continue; }
-    const kept = v.dialects.filter((d) => dances.some((x) => x.dialect === d));
-    out.push({ ...v, dances, dialects: kept.length ? kept : v.dialects });
+    const main = v.dialects[0] ?? null;
+    const dialects = v.dialects.filter((d) => dances.some((x) => (x.dialect ?? main) === d));
+    out.push({ ...v, dances, dialects });
   }
   return out;
 }
