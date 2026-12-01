@@ -23,6 +23,9 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   remembered, and `?lang=hu` or `?lang=en` in the URL picks one directly.
 - **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
   The map then shows and frames only the matching villages and regions.
+- **Sound filter:** "With sound only" keeps just the films recorded with their original sound
+  (archive ids ending in `+`, YouTube titles ending in *szinkron*) and the villages that have
+  one; "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
 
 ## Development
 
