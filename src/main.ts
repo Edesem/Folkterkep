@@ -186,13 +186,19 @@ function applyFilter() {
  * Frame the shown villages: by default only while a dialect is ticked, else the whole map.
  * With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
  */
+/** When our own framing animation ends (not the user's drags or flicks). */
+let framingUntil = 0;
+const FRAME_MS = 900;
+
 function frameVillages(toShown = selected.size > 0) {
   const b = (toShown ? boundsOf(shown) : null) ?? panLimits();
   const wide = innerWidth > 640;
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FRAME_MS;
+  framingUntil = performance.now() + duration;
   map.fitBounds(b, {
     padding: { top: 60, bottom: 60, left: wide ? 340 : 40, right: wide ? 60 : 40 },
     maxZoom: 9,
-    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
+    duration,
   });
 }
 
@@ -211,6 +217,8 @@ $('sound-switch').addEventListener('click', (e) => {
   document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!ready) return;
+  // The panel is about to be rebuilt; close a playing film first so focus can return to its link.
+  if (!player.hidden) closePlayer();
   const openId = openIndex !== null ? shown[openIndex].id : null;
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
@@ -222,9 +230,9 @@ $('sound-switch').addEventListener('click', (e) => {
     return;
   }
   closePanel();
-  // Reframe on the matching villages when none is left in the visible part of the map, or when the
-  // map is still moving (e.g. from a dialect zoom) and the current view says nothing about the end.
-  if (map.isMoving() || !shown.some(inOpenView)) frameVillages(true);
+  // Reframe on the matching villages when none is left in the visible part of the map, or while our
+  // own dialect zoom is still running, since the current view says nothing about where it ends.
+  if (performance.now() < framingUntil || !shown.some(inOpenView)) frameVillages(true);
 });
 
 /** Whether a village is on the map's screen area and not under the sidebar or village panel as they are now. */
