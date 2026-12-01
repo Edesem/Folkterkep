@@ -8,7 +8,7 @@ import { boundsOf, countMatching, dialectCounts, filterVillages, toGeoJSON, with
 import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
-import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, DIALECT_COLORS, groupColor, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
@@ -185,7 +185,7 @@ function renderFilters() {
   const list = $('dialects');
   const counts = new Map(dialectCounts(pool).map((c) => [c.name, c.count]));
   const listed = (id: string) => (counts.get(id) ?? 0) > 0 || selected.has(id);
-  const rows = DIALECT_GROUPS.map((g) => {
+  const rows = DIALECT_GROUPS.map((g, gi) => {
     const subs = g.subs.filter((x) => listed(x.id));
     if (!subs.length) return '';
     const ticked = subs.filter((x) => selected.has(x.id)).length;
@@ -199,6 +199,7 @@ function renderFilters() {
           aria-label="${esc(t('expandGroup', { name }))}" title="${esc(t('expandGroup', { name }))}"></button>
         <label class="dialect group-label ${all ? 'on' : ''}">
           <input type="checkbox" data-group="${g.id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
+          <span class="swatch" style="--swatch:${groupColor(gi)}"></span>
           <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
         </label>
       </div>
