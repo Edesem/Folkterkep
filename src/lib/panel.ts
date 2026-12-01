@@ -1,4 +1,5 @@
 import type { DanceRecord, Village } from '../types';
+import { hasAudio } from './filter';
 import { archiveBase, countryName, displayDialect, displayType, t, tn } from './i18n';
 
 export { countryName, displayDialect };
@@ -19,9 +20,10 @@ function collectorsText(names: string[]): string {
 
 function renderDance(d: DanceRecord): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
+  const sound = hasAudio(d) ? `<span class="sound-badge" title="${esc(t('soundFilmTitle'))}">♪ ${esc(t('soundFilm'))}</span>` : '';
   const video = yt
     ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: title(d.name) }))}">
-         <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>
+         <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>${sound}
        </a>`
     : `<div class="no-video">${esc(t('noVideo'))}</div>`;
   const type = d.type && d.type.toLocaleLowerCase('hu') !== d.name.toLocaleLowerCase('hu') ? d.type : null;

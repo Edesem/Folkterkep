@@ -3,7 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
 import { declutter, type LabelBox } from './lib/declutter';
-import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
+import { boundsOf, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { buildStyle, DIALECT_COLORS } from './lib/style';
@@ -72,6 +72,10 @@ map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribut
 let villages: Village[] = [];
 let shown: Village[] = [];
 const selected = new Set<string>();
+/** Show only films with their original sound (and villages that have one). */
+let audioOnly = false;
+/** Villages left after the sound filter, before the dialect filter. */
+const pool = () => (audioOnly ? withAudioOnly(villages) : villages);
 let activeId: number | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
@@ -137,7 +141,10 @@ async function addCities() {
 /* ---------- filters ---------- */
 function renderFilters() {
   const list = $('dialects');
-  list.innerHTML = dialectCounts(villages).map(({ name, count }) => `
+  const counts = dialectCounts(pool());
+  // A selected dialect with no sound films stays listed (at 0) so it can be unticked.
+  for (const name of selected) if (!counts.some((c) => c.name === name)) counts.push({ name, count: 0 });
+  list.innerHTML = counts.map(({ name, count }) => `
     <li><label class="dialect ${selected.has(name) ? 'on' : ''}">
       <input type="checkbox" value="${esc(name)}" ${selected.has(name) ? 'checked' : ''}>
       <span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(name) ?? -1] ?? 'transparent'}"></span>
@@ -152,7 +159,7 @@ function renderStats() {
 }
 
 function applyFilter() {
-  shown = filterVillages(villages, selected);
+  shown = filterVillages(pool(), selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
   activeId = null;
   renderStats();
@@ -179,6 +186,15 @@ $('dialects').addEventListener('change', (e) => {
   applyFilter();
   closePanel();
   frameVillages();
+});
+$('sound-switch').addEventListener('click', (e) => {
+  const mode = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-sound]')?.dataset.sound;
+  if (!mode || (mode === 'audio') === audioOnly) return;
+  audioOnly = mode === 'audio';
+  document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target)));
+  applyFilter();
+  closePanel();
+  if (selected.size) frameVillages();
 });
 $('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
 
