@@ -181,9 +181,12 @@ function applyFilter() {
 }
 
 /** After the user changes the filter, frame the matching villages (or the whole map when cleared). */
-function frameVillages() {
-  // With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
-  const b = (selected.size ? boundsOf(shown) : null) ?? panLimits();
+/**
+ * Frame the shown villages: by default only while a dialect is ticked, else the whole map.
+ * With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
+ */
+function frameVillages(toShown = selected.size > 0) {
+  const b = (toShown ? boundsOf(shown) : null) ?? panLimits();
   const wide = innerWidth > 640;
   map.fitBounds(b, {
     padding: { top: 60, bottom: 60, left: wide ? 340 : 40, right: wide ? 60 : 40 },
@@ -211,10 +214,16 @@ $('sound-switch').addEventListener('click', (e) => {
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
   const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
-  if (reopen >= 0) { openVillage(reopen); return; }
+  if (reopen >= 0) {
+    const top = $('panel-body').scrollTop;
+    openVillage(reopen);
+    $('panel-body').scrollTop = top;
+    return;
+  }
   closePanel();
-  // Reframe only when none of the shown villages is left in the visible part of the map.
-  if (!shown.some(inOpenView)) frameVillages();
+  // Reframe on the matching villages when none is left in the visible part of the map, or when the
+  // map is still moving (e.g. from a dialect zoom) and the current view says nothing about the end.
+  if (map.isMoving() || !shown.some(inOpenView)) frameVillages(true);
 });
 
 /** Whether a village is on the map's screen area and not under the sidebar or village panel as they are now. */

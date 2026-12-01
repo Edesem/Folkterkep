@@ -63,7 +63,7 @@ const STRINGS = {
     allFilms: 'Minden film',
     soundOnly: 'Csak hangos',
     soundFilm: 'Hangos',
-    soundFilmTitle: 'Hangos (szinkron) film',
+    soundFilmTitle: 'Hangos, szinkron film',
     credit: 'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
     panelLabel: 'A falu táncai',
     close: 'Bezárás',
