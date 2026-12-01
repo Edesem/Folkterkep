@@ -70,6 +70,8 @@ map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Néptánc Tudástár · HistoGIS (CC BY 4.0) · Natural Earth · GeoNames' }), 'bottom-left');
 
 let villages: Village[] = [];
+/** Set once the data and dialect regions are in and the first filter has been applied. */
+let ready = false;
 let shown: Village[] = [];
 const selected = new Set<string>();
 /** Show only films with their original sound (and villages that have one). */
@@ -180,7 +182,6 @@ function applyFilter() {
   syncRegions();
 }
 
-/** After the user changes the filter, frame the matching villages (or the whole map when cleared). */
 /**
  * Frame the shown villages: by default only while a dialect is ticked, else the whole map.
  * With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
@@ -209,7 +210,7 @@ $('sound-switch').addEventListener('click', (e) => {
   audioOnly = mode === 'audio';
   document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
-  if (!villages.length) return;
+  if (!ready) return;
   const openId = openIndex !== null ? shown[openIndex].id : null;
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
@@ -359,7 +360,7 @@ function switchLang(lang: Lang) {
   setLang(lang);
   storage.set(lang);
   translatePage();
-  if (!villages.length) return;
+  if (!ready) return;
   // Re-render everything built from data; keep the filter, view and open village as they are.
   renderStats();
   renderFilters();
@@ -376,6 +377,7 @@ map.on('load', async () => {
   villages = await (await fetch(`${DATA}villages.json`)).json();
   await addDialectRegions();
   applyFilter();
+  ready = true;
   await addCities();
   declutterLabels();
   map.on('moveend', declutterLabels);
