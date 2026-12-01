@@ -1,1 +1,50 @@
-# Hungarian-Folk-Dance-Map
+# Hungarian Folk Dance Map
+
+An interactive dark-mode map of village folk dances across the former Kingdom of Hungary
+(*Nagy Magyarország*). Each dot is a village with dance films in the
+[Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
+Institute for Musicology. Click a dot to see every dance recorded there and play its film.
+
+- **Map:** charcoal base, rivers, present-day country borders and major cities (Hungarian names).
+  You can zoom in and out, but you can only pan within the historic kingdom's extent.
+- **Villages:** 325 villages with 3,485 dance films. The Hungarian name comes first, then the
+  present-day name and country.
+- **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
+  The map then shows and frames only the matching villages.
+
+## Development
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit tests (Vitest)
+npm run lint
+npm run typecheck
+npm run build      # static site in dist/
+```
+
+## Data pipeline
+
+The generated data is committed in `public/data/`, so you only need these steps to refresh it.
+
+| Step | Command | Output |
+| --- | --- | --- |
+| Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
+| Base map: rivers, borders, countries, cities | `npm run data:geo` | `public/data/{rivers,borders,countries,cities}.geojson` |
+| Geocode villages and build the app data | `npm run data:build` | `public/data/villages.json`, `data/unresolved.json` |
+
+- **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
+  matched by its present-day name within its country. If that fails, the Hungarian alternate name
+  is tried. When several places share a name, the one nearest the county's other villages wins.
+  Regions, farmsteads and archive typos are fixed by hand in `data/geocode-overrides.json`.
+- **Rivers** come from OpenStreetMap (every `waterway=river`) through the Overpass API. If
+  Overpass can't be reached, the script falls back to Natural Earth's river layers.
+  `public/data/sources.json` records which source was used.
+
+Run the scripts with `NODE_USE_ENV_PROXY=1` if your network requires an HTTPS proxy.
+
+## Credits
+
+Dance records and films: [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en), HUN-REN BTK
+Institute for Musicology. Map data: [Natural Earth](https://www.naturalearthdata.com/),
+[GeoNames](https://www.geonames.org/) (CC BY 4.0), © OpenStreetMap contributors (when OSM rivers are used).
