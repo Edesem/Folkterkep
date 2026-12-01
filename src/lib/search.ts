@@ -8,17 +8,22 @@ export const fold = (s: string): string =>
 
 /**
  * Villages whose Hungarian or present-day name contains the query, ignoring case and accents.
- * Exact name matches come first, then names starting with the query, then the rest; ties are
- * alphabetical by Hungarian name.
+ * Exact name matches come first, then names starting with the query, then the rest; a match on
+ * the Hungarian name beats the same kind of match on the present-day name; ties are alphabetical.
  */
 export function searchVillages(villages: Village[], query: string, limit = 8): Village[] {
   const q = fold(query);
   if (!q) return [];
+  // Exact, then prefix, then substring; within each, a Hungarian-name match beats a present-day one.
+  const score = (name: string): number => {
+    const n = fold(name);
+    return n === q ? 0 : n.startsWith(q) ? 2 : n.includes(q) ? 4 : -1;
+  };
   const rank = (v: Village): number => {
-    const names = [fold(v.hu), fold(v.local)];
-    if (names.includes(q)) return 0;
-    if (names.some((n) => n.startsWith(q))) return 1;
-    return names.some((n) => n.includes(q)) ? 2 : -1;
+    const hu = score(v.hu);
+    const local = score(v.local);
+    if (hu < 0) return local < 0 ? -1 : local + 1;
+    return local < 0 ? hu : Math.min(hu, local + 1);
   };
   return villages
     .map((v) => ({ v, r: rank(v) }))

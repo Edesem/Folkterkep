@@ -28,6 +28,10 @@ describe('searchVillages', () => {
     expect(names('szek')).toEqual(['Szék', 'Széki', 'Magyarszék']);
   });
 
+  it('puts a Hungarian-name match before an equally good present-day-name match', () => {
+    expect(searchVillages([v('Bogártelke', 'Mera'), v('Méra', 'Mera')], 'mera').map((x) => x.hu)).toEqual(['Méra', 'Bogártelke']);
+  });
+
   it('returns nothing for a blank query', () => {
     expect(names('  ')).toEqual([]);
   });
