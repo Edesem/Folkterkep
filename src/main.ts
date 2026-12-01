@@ -286,20 +286,30 @@ document.addEventListener('keydown', (e) => {
 /* ---------- map interaction ---------- */
 const tooltip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'village-tip', offset: 10 });
 
+/**
+ * Index in `shown` of a rendered village. Looked up by village id, not the feature id: just after a
+ * filter change the map can still render the previous list, whose indices no longer match.
+ */
+function shownIndex(f: MapGeoJSONFeature | undefined): number | null {
+  const i = f ? shown.findIndex((v) => v.id === f.properties.id) : -1;
+  return i < 0 ? null : i;
+}
+
 map.on('mousemove', 'villages', (e) => {
   const f = e.features?.[0] as MapGeoJSONFeature | undefined;
-  if (!f) return;
+  const i = shownIndex(f);
+  if (!f || i === null) return;
   map.getCanvas().style.cursor = 'pointer';
-  const v = shown[f.id as number];
-  const n = f.properties.dances as number;
+  const v = shown[i];
+  const n = v.dances.length;
   tooltip.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
     .setHTML(`<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('dances', n))}</em>`)
     .addTo(map);
 });
 map.on('mouseleave', 'villages', () => { map.getCanvas().style.cursor = ''; tooltip.remove(); });
 map.on('click', 'villages', (e) => {
-  const f = e.features?.[0];
-  if (f) openVillage(f.id as number);
+  const i = shownIndex(e.features?.[0]);
+  if (i !== null) openVillage(i);
 });
 map.on('click', (e) => {
   if (!map.queryRenderedFeatures(e.point, { layers: ['villages'] }).length) closePanel();
