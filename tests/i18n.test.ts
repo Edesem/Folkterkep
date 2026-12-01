@@ -19,11 +19,12 @@ describe('detectLang', () => {
 });
 
 describe('Hungarian', () => {
-  it('translates dialects, dance types and countries, falling back to the archive name', () => {
+  it('uses the Hungarian archive names for dialects and dance types, falling back to the English name', () => {
     setLang('hu');
-    expect(displayDialect('Upper Tisza')).toBe('Felső-Tisza vidék');
-    expect(displayDialect('north east former Upper Hungary')).toBe('Északkeleti Felvidék');
-    expect(displayDialect('Kalotaszeg')).toBe('Kalotaszeg');
+    expect(displayDialect('Upper Tisza')).toBe('Felső-Tisza-vidéki');
+    expect(displayDialect('north east former Upper Hungary')).toBe('Északkelet-felvidéki');
+    expect(displayDialect('Kalotaszeg')).toBe('Kalotaszegi');
+    expect(displayDialect('Somogy')).toBe('Somogy');
     expect(displayType('circle dance')).toBe('körtánc');
     expect(displayType('csárdás')).toBe('csárdás');
     expect(countryName('ROU')).toBe('Románia');
@@ -47,8 +48,8 @@ describe('Hungarian', () => {
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel(v);
     expect(el.querySelector('.place')!.textContent).toBe('Viştea, Románia · Kolozs vármegye');
-    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszeg');
-    expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza vidék · felvétel: 1951');
+    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszegi');
+    expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza-vidéki · felvétel: 1951');
     expect(el.querySelector('.collectors')!.textContent).toBe('Gyűjtötte: A, B, C és további 2 gyűjtő');
     expect(el.textContent).toContain('Nincs videó');
     expect(el.querySelector<HTMLAnchorElement>('a.source')!.href).toContain('/hu/dances?ItemId=');
@@ -56,7 +57,8 @@ describe('Hungarian', () => {
 });
 
 describe('English', () => {
-  it('translates the few dance types the archive left in Hungarian', () => {
-    expect(displayType('gyermekjáték')).toBe("children's game");
+  it("shows the archive's English names unchanged", () => {
+    expect(displayDialect('Upper Tisza')).toBe('Upper Tisza');
+    expect(displayType('gyermekjáték')).toBe('gyermekjáték');
   });
 });

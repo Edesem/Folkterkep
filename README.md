@@ -18,8 +18,8 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   most of the village's dances belong to. Touching regions get distinguishable colours, chosen
   from a palette checked for colour-blind readability.
 - **English and Hungarian:** an EN / HU switch under the title changes the whole interface,
-  including dialect names, dance types and countries, and points archive links at the Hungarian
-  Néptánc Tudástár. Hungarian-language browsers get Hungarian by default; the choice is
+  including countries and the official Hungarian names of the dialects and dance types from the
+  Hungarian Néptánc Tudástár catalogue, and points archive links there. Hungarian-language browsers get Hungarian by default; the choice is
   remembered, and `?lang=hu` or `?lang=en` in the URL picks one directly.
 - **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
   The map then shows and frames only the matching villages and regions.
@@ -43,6 +43,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | --- | --- | --- |
 | Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
 | Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,lakes,borders,countries,cities,historic}.geojson` |
+| Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names` | `src/data/archive-names.json` |
 | Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is

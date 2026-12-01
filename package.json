@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "data:scrape": "tsx scripts/scrape-dances.ts",
     "data:geo": "tsx scripts/fetch-geodata.ts",
-    "data:build": "tsx scripts/build-data.ts"
+    "data:build": "tsx scripts/build-data.ts",
+    "data:names": "tsx scripts/fetch-names.ts"
   },
   "dependencies": {
     "maplibre-gl": "^4.7.1"
