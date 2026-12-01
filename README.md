@@ -7,6 +7,9 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 
 - **Map:** charcoal base, rivers, present-day country borders and major cities (Hungarian names).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
+- **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
+  is outlined in red, with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
+  sidebar toggle shows or hides it.
 - **Villages:** 325 villages with 3,485 dance films. The Hungarian name comes first, then the
   present-day name and country.
 - **Dialect regions:** each dance dialect is drawn as a coloured, labelled region. The archive
@@ -35,7 +38,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | Step | Command | Output |
 | --- | --- | --- |
 | Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
-| Base map: rivers, borders, countries, cities | `npm run data:geo` | `public/data/{rivers,borders,countries,cities}.geojson` |
+| Base map: rivers, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,borders,countries,cities,historic}.geojson` |
 | Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
@@ -51,5 +54,7 @@ Run the scripts with `NODE_USE_ENV_PROXY=1` if your network requires an HTTPS pr
 ## Credits
 
 Dance records and films: [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en), HUN-REN BTK
-Institute for Musicology. Map data: [Natural Earth](https://www.naturalearthdata.com/),
+Institute for Musicology. 1914 borders: [HistoGIS](https://histogis.acdh.oeaw.ac.at/), Austrian
+Academy of Sciences (CC BY 4.0): Anna Piechl / Peter Paul Marckhgott-Sanabria, "Austro-Hungarian
+Empire Entities 1910" and "Austrian Empire Crownlands 1910". Map data: [Natural Earth](https://www.naturalearthdata.com/),
 [GeoNames](https://www.geonames.org/) (CC BY 4.0), © OpenStreetMap contributors (when OSM rivers are used).

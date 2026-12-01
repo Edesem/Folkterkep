@@ -22,6 +22,21 @@
         </button>
       </header>
       <div id="filters">
+        <div class="legend" aria-label="Borders">
+          <label class="legend-row toggle">
+            <input type="checkbox" id="historic-toggle" checked>
+            <span class="key key-historic" aria-hidden="true"></span>
+            <span>Kingdom of Hungary, 1914</span>
+          </label>
+          <div class="legend-row legend-sub" id="historic-sub">
+            <span class="key key-croatia" aria-hidden="true"></span>
+            <span>Croatia-Slavonia (autonomous)</span>
+          </div>
+          <div class="legend-row">
+            <span class="key key-border" aria-hidden="true"></span>
+            <span>Present-day borders</span>
+          </div>
+        </div>
         <div class="filter-head">
           <h2>Dance dialects</h2>
           <button id="clear-filter" class="link-btn" hidden>Show all</button>
@@ -30,7 +45,7 @@
         <ul id="dialects" class="dialects"></ul>
         <p class="credit">
           Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>,
-          HUN-REN BTK Institute for Musicology. Map data: Natural Earth, GeoNames.
+          HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.
         </p>
       </div>
     </aside>

@@ -13,6 +13,12 @@ export const COLORS = {
 };
 
 /**
+ * The pre-1918 Kingdom of Hungary border: the red left out of the dialect palette, so it never
+ * competes with a region, and it echoes the Hungarian tricolour.
+ */
+export const HISTORIC_COLOR = '#eb4d4a';
+
+/**
  * Dialect region colours: the dark-mode categorical hues of the data-viz reference palette,
  * without its red (too close to orange, magenta and green side by side). Validated with
  * validate_palette.js against the land colour: lightness, chroma and 3:1 contrast all pass.
@@ -37,6 +43,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
     sources: {
       countries: { type: 'geojson', data: `${dataPath}countries.geojson` },
       dialects: { type: 'geojson', data: `${dataPath}dialects.geojson` },
+      historic: { type: 'geojson', data: `${dataPath}historic.geojson` },
       rivers: { type: 'geojson', data: `${dataPath}rivers.geojson` },
       borders: { type: 'geojson', data: `${dataPath}borders.geojson` },
       villages: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -47,6 +54,11 @@ export function buildStyle(dataPath: string): StyleSpecification {
       {
         id: 'dialect-fill', type: 'fill', source: 'dialects',
         paint: { 'fill-color': dialectColor, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.34, 10, 0.2] },
+      },
+      {
+        id: 'historic-outside', type: 'fill', source: 'historic',
+        filter: ['==', ['get', 'kind'], 'outside'],
+        paint: { 'fill-color': '#0c0d0e', 'fill-opacity': 0.42 },
       },
       {
         id: 'rivers', type: 'line', source: 'rivers',
@@ -71,6 +83,29 @@ export function buildStyle(dataPath: string): StyleSpecification {
         id: 'borders', type: 'line', source: 'borders',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': COLORS.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 8, 3.5, 11, 5] },
+      },
+      {
+        id: 'historic-croatia', type: 'line', source: 'historic',
+        filter: ['==', ['get', 'kind'], 'croatia-slavonia'],
+        layout: { 'line-join': 'round' },
+        paint: {
+          'line-color': HISTORIC_COLOR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.2, 10, 2.2],
+          'line-dasharray': [2, 2],
+          'line-opacity': 0.85,
+        },
+      },
+      {
+        id: 'historic-casing', type: 'line', source: 'historic',
+        filter: ['==', ['get', 'kind'], 'kingdom'],
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': COLORS.borderCasing, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5.5, 10, 8], 'line-opacity': 0.6 },
+      },
+      {
+        id: 'historic-border', type: 'line', source: 'historic',
+        filter: ['==', ['get', 'kind'], 'kingdom'],
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': HISTORIC_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.8, 10, 4.5] },
       },
       {
         id: 'villages', type: 'circle', source: 'villages',

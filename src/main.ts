@@ -25,7 +25,7 @@ const map = new maplibregl.Map({
 });
 map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Néptánc Tudástár · Natural Earth · GeoNames' }), 'bottom-left');
+map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Néptánc Tudástár · HistoGIS (CC BY 4.0) · Natural Earth · GeoNames' }), 'bottom-left');
 
 let villages: Village[] = [];
 let shown: Village[] = [];
@@ -132,6 +132,14 @@ $('dialects').addEventListener('change', (e) => {
   frameVillages();
 });
 $('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
+
+/* ---------- 1914 border toggle ---------- */
+const HISTORIC_LAYERS = ['historic-outside', 'historic-croatia', 'historic-casing', 'historic-border'];
+$<HTMLInputElement>('historic-toggle').addEventListener('change', (e) => {
+  const on = (e.target as HTMLInputElement).checked;
+  for (const id of HISTORIC_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  $('historic-sub').classList.toggle('off', !on);
+});
 
 const sidebarToggle = $('sidebar-toggle');
 sidebarToggle.addEventListener('click', () => {

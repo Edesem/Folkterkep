@@ -3,10 +3,12 @@
  *   rivers.geojson   – every OSM waterway=river (falls back to Natural Earth if Overpass is unreachable)
  *   borders.geojson  – present-day country borders (Natural Earth admin-0 boundary lines)
  *   cities.geojson   – major cities, labelled in Hungarian (Natural Earth populated places)
+ *   historic.geojson – the Kingdom of Hungary before 1918, incl. Croatia-Slavonia (HistoGIS)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MAP_BOUNDS } from '../src/config';
 import { featuresInBounds, osmRiversToGeoJSON, pickCities, simplifyLine, type FC } from './lib/geo';
+import { historicLayers } from './lib/historic';
 
 const NE = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/';
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -66,4 +68,20 @@ for (const f of countries.features as any[]) f.properties = { name: f.properties
 write('countries.geojson', simplifyFC(countries, 0.003));
 
 write('cities.geojson', pickCities(await getJson(`${NE}ne_10m_populated_places.geojson`), MAP_BOUNDS, 90_000));
+/*
+ * HistoGIS (Austrian Academy of Sciences, CC BY 4.0): Anna Piechl / Peter Paul Marckhgott-Sanabria,
+ * "Austro-Hungarian Empire Entities 1910" (Transleithania = the Lands of the Crown of Saint Stephen)
+ * and "Austrian Empire Crownlands 1910" (Kingdom of Hungary proper, 1881–1918).
+ */
+const HISTOGIS = 'https://histogis.acdh.oeaw.ac.at/api/tempspatial/';
+const simplifyPolys = (g: any) => ({
+  type: 'MultiPolygon' as const,
+  coordinates: (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly: number[][][]) =>
+    poly.map((ring) => simplifyLine(ring.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]), 0.002))
+      .filter((ring) => ring.length >= 4)),
+});
+const transleithania = simplifyPolys((await getJson(`${HISTOGIS}9951/?format=json`)).geometry);
+const hungaryProper = simplifyPolys((await getJson(`${HISTOGIS}9976/?format=json`)).geometry);
+write('historic.geojson', historicLayers(transleithania, hungaryProper, MAP_BOUNDS));
+
 writeFileSync(`${OUT}/sources.json`, JSON.stringify({ rivers: r.source }));

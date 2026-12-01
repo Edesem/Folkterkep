@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE } from '../src/lib/style';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -19,7 +19,7 @@ describe('buildStyle', () => {
 
   it('loads every layer from the static data folder', () => {
     expect(Object.values(style.sources).map((s) => (s as { data: string }).data).sort()).toEqual(
-      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
+      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/historic.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
     );
   });
 });
@@ -49,6 +49,28 @@ describe('dialect colours', () => {
     const fill = buildStyle('data/').layers.find((l) => l.id === 'dialect-fill') as { paint: Record<string, unknown> };
     expect(JSON.stringify(fill.paint['fill-color'])).toContain(DIALECT_COLORS[0]);
     expect(JSON.stringify(fill.paint['fill-color'])).toContain('"color"');
+  });
+});
+
+describe('historic Kingdom of Hungary', () => {
+  const style = buildStyle('data/');
+  const ids = style.layers.map((l) => l.id);
+  const layer = (id: string) => style.layers.find((l) => l.id === id) as { filter?: unknown; paint: Record<string, unknown> };
+
+  it('has its own colour, unlike present-day borders and dialect regions', () => {
+    expect(HISTORIC_COLOR).not.toBe(COLORS.border);
+    expect(DIALECT_COLORS).not.toContain(HISTORIC_COLOR);
+    expect(layer('historic-border').paint['line-color']).toBe(HISTORIC_COLOR);
+  });
+
+  it('draws the old border above present-day borders but under the villages', () => {
+    expect(ids.indexOf('historic-border')).toBeGreaterThan(ids.indexOf('borders'));
+    expect(ids.indexOf('historic-border')).toBeLessThan(ids.indexOf('villages'));
+  });
+
+  it('dims the land outside the old kingdom and dashes the Croatia-Slavonia boundary', () => {
+    expect(JSON.stringify(layer('historic-outside').filter)).toContain('outside');
+    expect(layer('historic-croatia').paint['line-dasharray']).toBeDefined();
   });
 });
 
