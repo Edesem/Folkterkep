@@ -40,8 +40,9 @@ export const DIALECT_SHADES = [
 export const SHADES_PER_GROUP = 4;
 /** Region colour slots: group index × SHADES_PER_GROUP + shade. */
 export const DIALECT_COLORS: readonly string[] = DIALECT_SHADES.flat();
-/** Each main dialect's own colour (its second shade), for the legend and the filter list. */
-export const groupColor = (groupIndex: number): string => DIALECT_SHADES[groupIndex][1];
+/** Shade that is each main dialect's own colour, for its region, the legend and the filter list. */
+export const GROUP_SHADE = 1;
+export const groupColor = (groupIndex: number): string => DIALECT_SHADES[groupIndex][GROUP_SHADE];
 /**
  * Shade pairs too alike side by side; touching sub-regions of one main dialect avoid these
  * wherever the map allows (see scripts/lib/regions.ts).

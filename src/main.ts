@@ -119,30 +119,54 @@ async function addDialectRegions() {
     el.className = 'region-label';
     el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
-    labels.push({ el, priority: 1000 + f.properties.villages });
+    // Main dialect names win over sub-region names, which win over cities.
+    labels.push({ el, priority: (f.properties.group ? 1000 : 2000) + f.properties.villages });
     new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(label).addTo(map);
   }
 }
 
-/** Dialect regions to draw: the ticked ones, narrowed to dialects with sound films when sound-only is on; null = all. */
-function visibleDialects(): Set<string> | null {
-  const withFilms = audioOnly ? new Set(dialectCounts(pool).map((c) => c.name)) : null;
-  if (!selected.size) return withFilms;
-  return withFilms ? new Set([...selected].filter((d) => withFilms.has(d))) : selected;
+/** Main dialect whose sub-regions are drawn in place of its own region (hovered, or tapped on a touch screen). */
+let openGroup: string | null = null;
+
+/**
+ * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the three main
+ * dialects, except the open one, which shows its sub-regions. Only sub-regions with villages left
+ * after the sound filter count, and a main dialect with none of them is left out.
+ */
+function visibleRegions(): Set<string> {
+  const present = new Set(dialectCounts(pool).map((c) => c.name));
+  if (selected.size) return new Set([...selected].filter((d) => present.has(d)));
+  const out = new Set<string>();
+  for (const g of DIALECT_GROUPS) {
+    const subs = g.subs.filter((x) => present.has(x.id));
+    if (!subs.length) continue;
+    if (g.id === openGroup) for (const x of subs) out.add(x.id);
+    else out.add(g.id);
+  }
+  return out;
 }
 
 function syncRegions() {
-  const visible = visibleDialects();
-  const filter = visible ? (['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification) : null;
+  const visible = visibleRegions();
+  const filter = ['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification;
   for (const id of REGION_LAYERS) {
     map.setFilter(id, filter);
     map.setLayoutProperty(id, 'visibility', regionsOn() ? 'visible' : 'none');
   }
   for (const [d, el] of regionLabels) {
-    el.hidden = !regionsOn() || (visible !== null && !visible.has(d));
-    el.querySelector('.region-name')!.textContent = displayDialect(d);
+    el.hidden = !regionsOn() || !visible.has(d);
+    const group = DIALECT_GROUPS.find((g) => g.id === d);
+    el.querySelector('.region-name')!.textContent = group ? displayGroup(group) : displayDialect(d);
   }
   declutterLabels();
+}
+
+/** Open the main dialect of the region under the pointer (null: none); only while no dialect filter is on. */
+function setOpenGroup(f: MapGeoJSONFeature | undefined) {
+  const id = f ? (f.properties.group ?? f.properties.dialect) as string : null;
+  if (id === openGroup) return;
+  openGroup = id;
+  if (dataReady && !selected.size) syncRegions();
 }
 
 /* ---------- cities (HTML labels: no glyph server needed) ---------- */
@@ -522,6 +546,12 @@ map.on('mouseleave', 'villages', () => { map.getCanvas().style.cursor = ''; tool
 map.on('click', 'villages', (e) => {
   const i = shownIndex(e.features?.[0]);
   if (i !== null) openVillage(i);
+});
+map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
+map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));
+map.on('click', (e) => {
+  // Touch screens have no hover: a tap on a main dialect's region opens it, a tap off the regions closes it.
+  if (regionsOn()) setOpenGroup(map.queryRenderedFeatures(e.point, { layers: ['dialect-fill'] })[0]);
 });
 map.on('click', (e) => {
   // Same lookup as the village handler, so a dot the filter just removed counts as empty map.

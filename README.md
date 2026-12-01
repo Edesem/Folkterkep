@@ -17,6 +17,8 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   closer to it than to any other village, up to 25 km, and these areas are merged by the dialect
   most of the village's dances belong to. Each main dialect has its own hue (Western blue,
   Central green, Eastern purple) and its sub-regions are shades of it, chosen so touching ones differ.
+  The map shows the three main dialects; hovering one (tapping on a touch screen) shows its
+  sub-regions instead, and a dialect filter shows the ticked sub-regions.
 - **English and Hungarian:** an EN / HU switch under the title changes the whole interface,
   including countries and the official Hungarian names of the dialects and dance types from the
   Hungarian Néptánc Tudástár catalogue, and points archive links there. Hungarian-language browsers get Hungarian by default; the choice is

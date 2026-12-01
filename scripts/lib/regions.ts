@@ -13,7 +13,8 @@ import type { DanceRecord } from '../../src/types';
 export interface DialectPoint { dialect: string | null; lon: number; lat: number }
 export interface RegionFeature {
   type: 'Feature';
-  properties: { dialect: string; villages: number; label: [number, number]; color?: number };
+  /** `group`: for a sub-region, its main dialect's id (main dialect regions have none). */
+  properties: { dialect: string; villages: number; label: [number, number]; color?: number; group?: string };
   geometry: { type: 'MultiPolygon'; coordinates: MultiPolygon };
 }
 export interface RegionCollection { type: 'FeatureCollection'; features: RegionFeature[] }
