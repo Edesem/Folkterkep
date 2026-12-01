@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR } from '../src/lib/style';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, OUTSIDE_DIM, REGION_LAYERS, regionsKey } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -15,6 +15,19 @@ describe('buildStyle', () => {
     const order = ['countries', 'dialect-fill', 'lakes', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('names every dialect region layer, so the regions toggle can hide them all', () => {
+    const regionLayers = style.layers.filter((l) => 'source' in l && l.source === 'dialects').map((l) => l.id);
+    expect([...REGION_LAYERS].sort()).toEqual(regionLayers.sort());
+  });
+
+  it('builds the regions legend key from the dialect palette', () => {
+    const key = regionsKey();
+    expect(key.startsWith('linear-gradient(90deg, ')).toBe(true);
+    expect([...key.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0])).toEqual(DIALECT_COLORS.slice(0, 3));
+    expect(key).toMatch(/ 0% /);
+    expect(key).toMatch(/ 100%\)$/);
   });
 
   it('loads every layer from the static data folder', () => {
@@ -77,5 +90,42 @@ describe('historic Kingdom of Hungary', () => {
 describe('youtubeEmbedUrl', () => {
   it('uses the privacy-enhanced player and autoplays', () => {
     expect(youtubeEmbedUrl('PHWyq2qqiYg')).toBe('https://www.youtube-nocookie.com/embed/PHWyq2qqiYg?autoplay=1&rel=0');
+  });
+});
+
+describe('village dots', () => {
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const luminance = (c: number[]) => {
+    const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: number[], b: number[]) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const over = (top: number[], alpha: number, under: number[]) => top.map((v, i) => v * alpha + under[i] * (1 - alpha));
+  const land = rgb(COLORS.land);
+  /** Each dialect colour at the strongest fill opacity used on the map, over the land colour. */
+  const regions = DIALECT_COLORS.map((c) => over(rgb(c), 0.34, land));
+  const inside = [land, ...regions];
+  /** Outside the 1914 kingdom, the same ground under the dimming layer. */
+  const outside = inside.map((c) => over(rgb(OUTSIDE_DIM.color), OUTSIDE_DIM.opacity, c));
+  const backgrounds = [...inside, ...outside, rgb(COLORS.lake), rgb(COLORS.river)];
+
+  it('are set apart from the 1914 border by their ring', () => {
+    expect(COLORS.village.toLowerCase()).not.toBe(HISTORIC_COLOR.toLowerCase());
+    expect(contrast(rgb(COLORS.villageStroke), rgb(HISTORIC_COLOR))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('show the selected village as a gold dot with a ring that stands out from it', () => {
+    expect(contrast(rgb(COLORS.villageActive), rgb(COLORS.villageActiveStroke))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('have a ring that stands out on land (inside and outside the 1914 kingdom), dialect region fills, lakes and rivers', () => {
+    for (const bg of backgrounds) expect(contrast(rgb(COLORS.villageStroke), bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('have a fill that stands out from their ring', () => {
+    expect(contrast(rgb(COLORS.village), rgb(COLORS.villageStroke))).toBeGreaterThanOrEqual(2.5);
   });
 });

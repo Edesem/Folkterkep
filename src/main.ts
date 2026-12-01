@@ -6,7 +6,7 @@ import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
 import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
-import { buildStyle, DIALECT_COLORS } from './lib/style';
+import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
@@ -72,6 +72,14 @@ map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribut
 let villages: Village[] = [];
 let shown: Village[] = [];
 const selected = new Set<string>();
+/** True once the map style has loaded, so its layers can be changed. */
+let ready = false;
+/**
+ * Layer toggles. The checkboxes are the only record of their state: the browser may restore a
+ * box's state on reload without firing `change`, so the map always reads them rather than a copy.
+ */
+const regionsOn = () => $<HTMLInputElement>('regions-toggle').checked;
+const historicOn = () => $<HTMLInputElement>('historic-toggle').checked;
 let activeId: number | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
@@ -109,9 +117,12 @@ async function addDialectRegions() {
 
 function syncRegions() {
   const filter = selected.size ? (['in', ['get', 'dialect'], ['literal', [...selected]]] as maplibregl.FilterSpecification) : null;
-  for (const id of ['dialect-fill', 'dialect-outline']) map.setFilter(id, filter);
+  for (const id of REGION_LAYERS) {
+    map.setFilter(id, filter);
+    map.setLayoutProperty(id, 'visibility', regionsOn() ? 'visible' : 'none');
+  }
   for (const [d, el] of regionLabels) {
-    el.hidden = selected.size > 0 && !selected.has(d);
+    el.hidden = !regionsOn() || (selected.size > 0 && !selected.has(d));
     el.querySelector('.region-name')!.textContent = displayDialect(d);
   }
   declutterLabels();
@@ -152,9 +163,11 @@ function renderStats() {
 }
 
 function applyFilter() {
+  // Close the open village first: feature ids and the panel's index point into `shown`, so a
+  // stale one would refer to whichever village takes that index after filtering.
+  closePanel();
   shown = filterVillages(villages, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
-  activeId = null;
   renderStats();
   renderFilters();
   syncRegions();
@@ -177,18 +190,27 @@ $('dialects').addEventListener('change', (e) => {
   if (input.checked) selected.add(input.value);
   else selected.delete(input.value);
   applyFilter();
-  closePanel();
   frameVillages();
 });
-$('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
+$('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); frameVillages(); });
 
-/* ---------- 1914 border toggle ---------- */
+/* ---------- layer toggles ---------- */
 const HISTORIC_LAYERS = ['historic-outside', 'historic-croatia', 'historic-casing', 'historic-border'];
-$<HTMLInputElement>('historic-toggle').addEventListener('change', (e) => {
-  const on = (e.target as HTMLInputElement).checked;
+function syncHistoric() {
+  const on = historicOn();
   for (const id of HISTORIC_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   $('historic-sub').classList.toggle('off', !on);
+}
+// Before the map has loaded, the change is applied by the load handler instead.
+$('historic-toggle').addEventListener('change', () => {
+  $('historic-sub').classList.toggle('off', !historicOn()); // the legend can follow at once
+  if (ready) syncHistoric();
 });
+// Paint the regions legend key from the dialect palette; unticking the toggle leaves villages only.
+document.querySelector<HTMLElement>('.key-regions')?.style.setProperty('--regions-key', regionsKey());
+// The browser may have restored the 1914 box unticked: match its legend row before the map loads.
+$('historic-sub').classList.toggle('off', !historicOn());
+$('regions-toggle').addEventListener('change', () => { if (ready) syncRegions(); });
 
 const sidebarToggle = $('sidebar-toggle');
 sidebarToggle.addEventListener('click', () => {
@@ -302,6 +324,10 @@ function switchLang(lang: Lang) {
 }
 
 map.on('load', async () => {
+  // Layer toggles only need the style; apply any change made while it loaded.
+  ready = true;
+  syncHistoric();
+  syncRegions();
   villages = await (await fetch(`${DATA}villages.json`)).json();
   await addDialectRegions();
   applyFilter();

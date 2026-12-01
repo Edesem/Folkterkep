@@ -1,6 +1,6 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
-/** Palette: charcoal ground, muted slate water, light borders and cream village dots. */
+/** Palette: charcoal ground, muted slate water, light borders and red village dots. */
 export const CHARCOAL = '#232527';
 export const COLORS = {
   land: '#2a2c2f',
@@ -8,9 +8,15 @@ export const COLORS = {
   borderCasing: '#141516',
   river: '#3d7bb0',
   lake: '#2f6894',
-  village: '#f2ede4',
-  villageStroke: '#141516',
+  /**
+   * Villages: a brighter red than the 1914 border, ringed in cream. The ring keeps them apart
+   * from the border line and from the orange and magenta regions they sit on (see style.test.ts).
+   */
+  village: '#ff2e3b',
+  villageStroke: '#f2ede4',
   villageActive: '#ffd27a',
+  /** The selected village's gold fill needs a dark ring: on cream it would blur into one blob. */
+  villageActiveStroke: '#141516',
 };
 
 /**
@@ -18,6 +24,8 @@ export const COLORS = {
  * competes with a region, and it echoes the Hungarian tricolour.
  */
 export const HISTORIC_COLOR = '#eb4d4a';
+/** Land outside the 1914 kingdom is dimmed with this colour at this opacity. */
+export const OUTSIDE_DIM = { color: '#0c0d0e', opacity: 0.42 } as const;
 
 /**
  * Dialect region colours: the dark-mode categorical hues of the data-viz reference palette,
@@ -31,6 +39,16 @@ export const DIALECT_PALETTE_SIZE = DIALECT_COLORS.length;
  * pairwise; touching regions avoid these pairs wherever the map allows (see scripts/lib/regions.ts).
  */
 export const DIALECT_CONFUSABLE: [number, number][] = [[0, 6], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]];
+
+/** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
+export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
+
+/** Legend key for the dialect regions: equal bands of the first three palette colours. */
+export function regionsKey(): string {
+  const colors = DIALECT_COLORS.slice(0, 3);
+  const stops = colors.map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`);
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
 
 const dialectColor: ExpressionSpecification = [
   'match', ['get', 'color'],
@@ -60,7 +78,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
       {
         id: 'historic-outside', type: 'fill', source: 'historic',
         filter: ['==', ['get', 'kind'], 'outside'],
-        paint: { 'fill-color': '#0c0d0e', 'fill-opacity': 0.42 },
+        paint: { 'fill-color': OUTSIDE_DIM.color, 'fill-opacity': OUTSIDE_DIM.opacity },
       },
       // Lakes sit above the dialect fills and the dimmed outside, so the Balaton stays clearly water.
       {
@@ -123,7 +141,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
             5, ['interpolate', ['linear'], ['get', 'dances'], 1, 2.5, 40, 5, 150, 7],
             10, ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
           ],
-          'circle-stroke-color': COLORS.villageStroke,
+          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'active'], false], COLORS.villageActiveStroke, COLORS.villageStroke],
           'circle-stroke-width': 1.2,
         },
       },
