@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { searchVillages } from '../src/lib/search';
+// @vitest-environment happy-dom
+import { afterEach, describe, it, expect } from 'vitest';
+import { setLang } from '../src/lib/i18n';
+import { renderSearchResults, searchVillages } from '../src/lib/search';
 import type { Village } from '../src/types';
 
 const v = (hu: string, local = hu): Village => ({
@@ -32,5 +34,37 @@ describe('searchVillages', () => {
 
   it('returns at most `limit` villages', () => {
     expect(names('szek', 2)).toEqual(['Szék', 'Széki']);
+  });
+});
+
+describe('renderSearchResults', () => {
+  const list = (vs: Village[]) => { const el = document.createElement('ul'); el.innerHTML = renderSearchResults(vs); return el; };
+  afterEach(() => setLang('en'));
+
+  it('makes one option per village with its id, Hungarian name, present-day name and country', () => {
+    const opts = list([{ ...v('Szék', 'Sic'), country: 'ROU' }]).querySelectorAll('[role="option"]');
+    expect(opts).toHaveLength(1);
+    expect(opts[0].getAttribute('data-id')).toBe('Szék');
+    expect(opts[0].querySelector('.result-name')!.textContent).toBe('Szék');
+    expect(opts[0].querySelector('.result-place')!.textContent).toBe('Sic, Romania');
+  });
+
+  it('shows only the country when the present-day name is the Hungarian one', () => {
+    expect(list([v('Ajak')]).querySelector('.result-place')!.textContent).toBe('Hungary');
+  });
+
+  it('names the country in the interface language', () => {
+    setLang('hu');
+    expect(list([v('Ajak')]).querySelector('.result-place')!.textContent).toBe('Magyarország');
+  });
+
+  it('escapes names', () => {
+    expect(list([v('<b>x</b>')]).querySelector('b')).toBeNull();
+  });
+
+  it('says so when nothing matches', () => {
+    const el = list([]);
+    expect(el.querySelector('[role="option"]')).toBeNull();
+    expect(el.textContent).toContain('No village found');
   });
 });

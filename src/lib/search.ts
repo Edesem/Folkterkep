@@ -1,4 +1,6 @@
 import type { Village } from '../types';
+import { countryName, t } from './i18n';
+import { esc } from './panel';
 
 /** Lower-case, accent-free form of a name, so "szek" finds "Szék" and "mera" finds "Méra". */
 export const fold = (s: string): string =>
@@ -24,4 +26,15 @@ export function searchVillages(villages: Village[], query: string, limit = 8): V
     .sort((a, b) => a.r - b.r || a.v.hu.localeCompare(b.v.hu, 'hu'))
     .slice(0, limit)
     .map((x) => x.v);
+}
+
+/** Listbox options for the search box: Hungarian name, then present-day name and country. */
+export function renderSearchResults(villages: Village[]): string {
+  if (!villages.length) return `<li class="no-results">${esc(t('noVillageFound'))}</li>`;
+  return villages.map((v, i) => {
+    const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
+    return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
+      <span class="result-name">${esc(v.hu)}</span><span class="result-place">${esc(place)}</span>
+    </li>`;
+  }).join('');
 }
