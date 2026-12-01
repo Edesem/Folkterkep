@@ -14,15 +14,19 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
+/** Screen space the floating sidebar covers: a left column on desktop, a top card (collapsed) on phones. */
+const PHONE = '(max-width: 640px)';
+const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 115 } : { left: 332 });
 const panLimits = () => {
   const el = $('map');
-  return fitBoundsToViewport(MAP_BOUNDS, el.clientWidth || innerWidth, el.clientHeight || innerHeight, ZOOM_OUT_MARGIN);
+  return fitBoundsToViewport(MAP_BOUNDS, el.clientWidth || innerWidth, el.clientHeight || innerHeight, ZOOM_OUT_MARGIN, coveredBySidebar());
 };
 
 const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
-  bounds: MAP_BOUNDS,
+  // Open fully zoomed out, so the whole kingdom is visible on any screen.
+  bounds: panLimits(),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,
@@ -123,7 +127,7 @@ function applyFilter() {
 
 /** After the user changes the filter, frame the matching villages (or the whole map when cleared). */
 function frameVillages() {
-  const b = selected.size ? boundsOf(shown) : MAP_BOUNDS;
+  const b = selected.size ? boundsOf(shown) : panLimits();
   if (!b) return;
   const wide = innerWidth > 640;
   map.fitBounds(b, {
@@ -157,7 +161,7 @@ sidebarToggle.addEventListener('click', () => {
   sidebarToggle.setAttribute('aria-expanded', String(open));
   $('sidebar').classList.toggle('collapsed', !open);
 });
-if (matchMedia('(max-width: 640px)').matches) sidebarToggle.click();
+if (matchMedia(PHONE).matches) sidebarToggle.click();
 
 /* ---------- village panel ---------- */
 function setActive(id: number | null) {
