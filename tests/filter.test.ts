@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boundsOf, dialectCounts, filterVillages, hasAudio, toGeoJSON, withAudioOnly } from '../src/lib/filter';
+import { boundsOf, countMatching, dialectCounts, filterVillages, hasAudio, toGeoJSON, withAudioOnly } from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 const v = (id: string, dialects: string[], n = 1): Village => ({
@@ -22,6 +22,15 @@ describe('filterVillages', () => {
   });
   it('shows villages with any selected dialect', () => {
     expect(filterVillages(all, new Set(['Kalotaszeg', 'Mezőség'])).map((x) => x.id)).toEqual(['a', 'b']);
+  });
+  it('shows villages without a dialect for the isolates', () => {
+    expect(filterVillages(all, new Set(['isolates'])).map((x) => x.id)).toEqual(['c']);
+    expect(filterVillages(all, new Set(['isolates', 'Mezőség'])).map((x) => x.id)).toEqual(['a', 'c']);
+  });
+  it('counts each matching village once', () => {
+    const many = [...all, v('d', ['Mezőség', 'Kalotaszeg'])];
+    expect(countMatching(many, new Set(['Mezőség', 'Kalotaszeg']))).toBe(3);
+    expect(countMatching(many, new Set(['isolates']))).toBe(1);
   });
 });
 

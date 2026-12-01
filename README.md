@@ -12,7 +12,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   sidebar toggle shows or hides it.
 - **Villages:** 325 villages with 3,485 dance films. The Hungarian name comes first, then the
   present-day name and country.
-- **Dialect regions:** each dance dialect is drawn as a coloured, labelled region. The archive
+- **Dialect regions:** each dance dialect sub-region is drawn as a coloured, labelled region. The archive
   doesn't publish dialect boundaries, so they are approximated: every village takes the area
   closer to it than to any other village, up to 25 km, and these areas are merged by the dialect
   most of the village's dances belong to. Touching regions get distinguishable colours, chosen
@@ -24,8 +24,11 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 - **Village search:** type in the box under the title to find a village by its Hungarian or
   present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and
   opens its dances, clearing any filter that would hide it.
-- **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
-  The map then shows and frames only the matching villages and regions.
+- **Dialect filter:** the archive's dialects are grouped into the three main dance dialects
+  (Western or Danubian, Central or Tisza, Eastern or Transylvanian), each with its sub-regions
+  (Kalotaszeg, Mezőség, Upper Tisza, …); see `src/lib/dialects.ts`. Tick a main dialect for all its
+  sub-regions, or open it and tick single ones. *Isolates* are the villages whose films have no
+  dialect. The map then shows and frames only the matching villages and regions.
 - **Sound filter:** "With sound only" keeps just the films recorded with their original sound
   (archive ids ending in `+`; their YouTube titles end in *szinkron*) and the villages that have
   one; "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
@@ -51,6 +54,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,lakes,borders,countries,cities,historic}.geojson` |
 | Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names` | `src/data/archive-names.json` |
 | Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
+| Rebuild only the dialect regions (after changing `src/lib/dialects.ts`) | `npm run data:regions` | `public/data/dialects.geojson` |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
   matched by its present-day name within its country. If that fails, the Hungarian alternate name

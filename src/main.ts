@@ -3,8 +3,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
 import { declutter, type LabelBox } from './lib/declutter';
-import { boundsOf, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
+import { DIALECT_GROUPS, ISOLATES, toSubregions } from './lib/dialects';
+import { boundsOf, countMatching, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
+import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
@@ -162,18 +163,53 @@ async function addCities() {
 }
 
 /* ---------- filters ---------- */
+/** Main dialects whose sub-regions are listed (all collapsed at first). */
+const expanded = new Set<string>();
+
+function filterRow(id: string, count: number, swatch: boolean, cls = '') {
+  const on = selected.has(id);
+  return `
+    <li><label class="dialect ${cls} ${on ? 'on' : ''}">
+      <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
+      ${swatch ? `<span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(id) ?? -1] ?? 'transparent'}"></span>` : ''}
+      <span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-count">${count}</span>
+    </label></li>`;
+}
+
+/**
+ * The three main dialects, each with a tick box for all its sub-regions and a button to list them,
+ * then the isolates. Sub-regions without villages are left out, except a ticked one (shown at 0
+ * so it can be unticked, e.g. when it has no sound films); so is a main dialect left with none.
+ */
 function renderFilters() {
   const list = $('dialects');
-  const counts = dialectCounts(pool);
-  // A selected dialect with no sound films stays listed (at 0) so it can be unticked.
-  const missing = [...selected].filter((name) => !counts.some((c) => c.name === name)).sort((a, b) => a.localeCompare(b, 'hu'));
-  for (const name of missing) counts.push({ name, count: 0 });
-  list.innerHTML = counts.map(({ name, count }) => `
-    <li><label class="dialect ${selected.has(name) ? 'on' : ''}">
-      <input type="checkbox" value="${esc(name)}" ${selected.has(name) ? 'checked' : ''}>
-      <span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(name) ?? -1] ?? 'transparent'}"></span>
-      <span class="dialect-name">${esc(displayDialect(name))}</span><span class="dialect-count">${count}</span>
-    </label></li>`).join('');
+  const counts = new Map(dialectCounts(pool).map((c) => [c.name, c.count]));
+  const listed = (id: string) => (counts.get(id) ?? 0) > 0 || selected.has(id);
+  const rows = DIALECT_GROUPS.map((g) => {
+    const subs = g.subs.filter((x) => listed(x.id));
+    if (!subs.length) return '';
+    const ticked = subs.filter((x) => selected.has(x.id)).length;
+    const all = ticked === subs.length;
+    const open = expanded.has(g.id);
+    const name = displayGroup(g);
+    return `
+    <li class="group">
+      <div class="group-row">
+        <button type="button" class="group-toggle" data-group="${g.id}" aria-expanded="${open}" aria-controls="subs-${g.id}"
+          aria-label="${esc(t('expandGroup', { name }))}" title="${esc(t('expandGroup', { name }))}"></button>
+        <label class="dialect group-label ${all ? 'on' : ''}">
+          <input type="checkbox" data-group="${g.id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
+          <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
+        </label>
+      </div>
+      <ul class="subs" id="subs-${g.id}" ${open ? '' : 'hidden'}>${subs.map((x) => filterRow(x.id, counts.get(x.id) ?? 0, true)).join('')}</ul>
+    </li>`;
+  });
+  const isolates = countMatching(pool, new Set([ISOLATES]));
+  if (isolates || selected.has(ISOLATES)) rows.push(filterRow(ISOLATES, isolates, false, 'isolates'));
+  list.innerHTML = rows.join('');
+  // Partly ticked main dialects: only settable from script.
+  list.querySelectorAll<HTMLInputElement>('input[data-mixed]').forEach((i) => { i.indeterminate = true; });
   $('clear-filter').hidden = selected.size === 0;
 }
 
@@ -219,10 +255,25 @@ function frameVillages(toShown = selected.size > 0) {
 
 $('dialects').addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
-  if (input.checked) selected.add(input.value);
-  else selected.delete(input.value);
+  const group = DIALECT_GROUPS.find((g) => g.id === input.dataset.group);
+  // A main dialect ticks or unticks all its listed sub-regions (a partly ticked one ticks them all).
+  const ids = group ? group.subs.map((x) => x.id).filter((id) => !input.checked || pool.some((v) => v.dialects.includes(id))) : [input.value];
+  for (const id of ids) {
+    if (input.checked) selected.add(id);
+    else selected.delete(id);
+  }
   applyFilter();
   frameVillages();
+});
+$('dialects').addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.group-toggle');
+  if (!btn) return;
+  const id = btn.dataset.group!;
+  const open = !expanded.has(id);
+  if (open) expanded.add(id);
+  else expanded.delete(id);
+  btn.setAttribute('aria-expanded', String(open));
+  $(`subs-${id}`).hidden = !open;
 });
 function syncSoundSwitch() {
   const mode = audioOnly ? 'audio' : 'all';
@@ -506,7 +557,7 @@ map.on('load', async () => {
   ready = true;
   syncHistoric();
   syncRegions();
-  villages = await (await fetch(`${DATA}villages.json`)).json();
+  villages = toSubregions(await (await fetch(`${DATA}villages.json`)).json());
   await addDialectRegions();
   applyFilter();
   dataReady = true;

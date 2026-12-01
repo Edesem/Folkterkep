@@ -2,6 +2,7 @@
  * data/raw/dances.json (from scrape-dances.ts) + GeoNames → public/data/villages.json
  * Villages that cannot be located are listed in data/unresolved.json; add coordinates for
  * them to data/geocode-overrides.json ({"<Hungarian name>|<present name>|<ISO3>": [lat, lon]}).
+ * The dialect regions are built from its output by build-regions.ts (run after it by `npm run data:build`).
  */
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,8 +11,6 @@ import { MAP_BOUNDS } from '../src/config';
 import type { Village } from '../src/types';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
 import { groupByVillage, parseDance, type RawDance } from './lib/normalize';
-import { assignColors, buildDialectRegions, primaryDialect } from './lib/regions';
-import { DIALECT_CONFUSABLE, DIALECT_PALETTE_SIZE } from '../src/lib/style';
 
 const COUNTRIES = ['HU', 'RO', 'SK', 'UA', 'RS', 'HR', 'AT', 'SI'];
 const GN_DIR = 'data/raw/geonames';
@@ -62,13 +61,6 @@ villages.sort((a, b) => a.hu.localeCompare(b.hu, 'hu'));
 const missing = unresolved.map((p) => p.hu + '|' + p.local + '|' + p.country).filter((k) => !overrides[k]);
 writeFileSync('public/data/villages.json', JSON.stringify(villages));
 
-/* Dialect regions: each village's area (≤ 25 km) merged by the dialect most of its dances belong to. */
-const REGION_RADIUS_KM = 25;
-const regions = buildDialectRegions(villages.map((v) => ({ dialect: primaryDialect(v.dances), lon: v.lon, lat: v.lat })), REGION_RADIUS_KM);
-const colors = assignColors(regions, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE);
-for (const f of regions.features) f.properties.color = colors.get(f.properties.dialect);
-writeFileSync('public/data/dialects.geojson', JSON.stringify(regions));
-console.log(`dialect regions: ${regions.features.length}`);
 writeFileSync('data/unresolved.json', JSON.stringify({ unresolved: missing, outsideBounds: outside }, null, 2) + '\n');
 const placed = villages.reduce((t, v) => t + v.dances.length, 0);
 console.log(`${dances.length} dances → ${groups.length} villages; mapped ${villages.length} villages (${placed} dance entries)`);

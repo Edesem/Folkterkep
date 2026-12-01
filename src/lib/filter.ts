@@ -1,5 +1,6 @@
 import type { Bounds } from '../config';
 import type { DanceRecord, Village } from '../types';
+import { ISOLATES } from './dialects';
 
 export interface DialectCount { name: string; count: number }
 
@@ -36,11 +37,19 @@ export function withAudioOnly(villages: Village[]): Village[] {
   return out;
 }
 
+/** Whether a village has one of the given dialects; `ISOLATES` matches villages with none. */
+export const matches = (v: Village, dialects: ReadonlySet<string>): boolean =>
+  v.dialects.length ? v.dialects.some((d) => dialects.has(d)) : dialects.has(ISOLATES);
+
 /** Villages having at least one of the selected dialects; all villages when nothing is selected. */
 export function filterVillages(villages: Village[], selected: ReadonlySet<string>): Village[] {
   if (selected.size === 0) return villages;
-  return villages.filter((v) => v.dialects.some((d) => selected.has(d)));
+  return villages.filter((v) => matches(v, selected));
 }
+
+/** Number of villages having at least one of the given dialects (each village counted once). */
+export const countMatching = (villages: Village[], dialects: ReadonlySet<string>): number =>
+  villages.reduce((n, v) => n + (matches(v, dialects) ? 1 : 0), 0);
 
 export function toGeoJSON(villages: Village[]) {
   return {

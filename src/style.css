@@ -124,6 +124,22 @@ a { color: inherit; }
 .dialect.on { background: var(--accent-soft); }
 .dialect-name { flex: 1; }
 .dialect-count { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px; }
+.dialect input:indeterminate { background: var(--accent); border-color: var(--accent); }
+.dialect input:indeterminate::after { content: ''; width: 8px; height: 0; border-top: 2px solid #fff; }
+/* Main dialects: a disclosure button, then a tick box for all their sub-regions. */
+.group-row { display: flex; align-items: center; margin: 0 -8px; }
+.group-row .dialect { margin: 0; flex: 1; padding-left: 4px; }
+.group-label .dialect-name { font-weight: 600; }
+.group-toggle {
+  width: 22px; align-self: stretch; flex: none; margin-left: 2px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center;
+}
+.group-toggle::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform 0.15s; }
+.group-toggle[aria-expanded="true"]::before { transform: rotate(45deg) translate(-2px, -1px); }
+.group-toggle:hover { color: var(--text); background: #2b2e31; }
+.group-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.subs { list-style: none; margin: 0 0 4px; padding: 0 0 0 36px; }
+.dialect.isolates { padding-left: 28px; }
 .credit { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--faint); }
 
 /* ---------- village panel ---------- */
