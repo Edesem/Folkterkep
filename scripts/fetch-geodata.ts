@@ -82,6 +82,8 @@ const simplifyPolys = (g: any) => ({
 });
 const transleithania = simplifyPolys((await getJson(`${HISTOGIS}9951/?format=json`)).geometry);
 const hungaryProper = simplifyPolys((await getJson(`${HISTOGIS}9976/?format=json`)).geometry);
-write('historic.geojson', historicLayers(transleithania, hungaryProper, MAP_BOUNDS));
+// The dimmed "outside" area reaches far past the pan limits so its edge never comes into view.
+const MASK_FRAME: [[number, number], [number, number]] = [[0, 35], [42, 60]];
+write('historic.geojson', historicLayers(transleithania, hungaryProper, MASK_FRAME));
 
 writeFileSync(`${OUT}/sources.json`, JSON.stringify({ rivers: r.source }));
