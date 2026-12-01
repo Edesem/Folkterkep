@@ -32,6 +32,9 @@ export const DIALECT_PALETTE_SIZE = DIALECT_COLORS.length;
  */
 export const DIALECT_CONFUSABLE: [number, number][] = [[0, 6], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]];
 
+/** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
+export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
+
 const dialectColor: ExpressionSpecification = [
   'match', ['get', 'color'],
   ...DIALECT_COLORS.flatMap((c, i) => [i, c]),

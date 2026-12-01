@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR } from '../src/lib/style';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, REGION_LAYERS } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -15,6 +15,11 @@ describe('buildStyle', () => {
     const order = ['countries', 'dialect-fill', 'lakes', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('names every dialect region layer, so the regions toggle can hide them all', () => {
+    const regionLayers = style.layers.filter((l) => 'source' in l && l.source === 'dialects').map((l) => l.id);
+    expect([...REGION_LAYERS].sort()).toEqual(regionLayers.sort());
   });
 
   it('loads every layer from the static data folder', () => {
