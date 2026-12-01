@@ -84,3 +84,30 @@ describe('youtubeEmbedUrl', () => {
     expect(youtubeEmbedUrl('PHWyq2qqiYg')).toBe('https://www.youtube-nocookie.com/embed/PHWyq2qqiYg?autoplay=1&rel=0');
   });
 });
+
+describe('village dots', () => {
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const luminance = (c: number[]) => {
+    const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: number[], b: number[]) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  /** A dialect colour at the strongest fill opacity used on the map, over the land colour. */
+  const regionOverLand = (hex: string) => rgb(hex).map((v, i) => v * 0.34 + rgb(COLORS.land)[i] * 0.66);
+  const backgrounds = [COLORS.land, ...DIALECT_COLORS].map((c) => (c === COLORS.land ? rgb(c) : regionOverLand(c)));
+
+  it('are not the colour of the 1914 border', () => {
+    expect(COLORS.village.toLowerCase()).not.toBe(HISTORIC_COLOR.toLowerCase());
+  });
+
+  it('have a ring that stands out on bare land and on every dialect region', () => {
+    for (const bg of backgrounds) expect(contrast(rgb(COLORS.villageStroke), bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('have a fill that stands out from their ring', () => {
+    expect(contrast(rgb(COLORS.village), rgb(COLORS.villageStroke))).toBeGreaterThanOrEqual(2.5);
+  });
+});

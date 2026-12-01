@@ -8,8 +8,12 @@ export const COLORS = {
   borderCasing: '#141516',
   river: '#3d7bb0',
   lake: '#2f6894',
-  village: '#eb4d4a',
-  villageStroke: '#141516',
+  /**
+   * Villages: a brighter red than the 1914 border, ringed in cream. The ring keeps them apart
+   * from the border line and from the orange and magenta regions they sit on (see style.test.ts).
+   */
+  village: '#ff2e3b',
+  villageStroke: '#f2ede4',
   villageActive: '#ffd27a',
 };
 
@@ -127,7 +131,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
             10, ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
           ],
           'circle-stroke-color': COLORS.villageStroke,
-          'circle-stroke-width': 1.2,
+          'circle-stroke-width': 1,
         },
       },
     ],
