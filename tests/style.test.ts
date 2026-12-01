@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, REGION_LAYERS } from '../src/lib/style';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, REGION_LAYERS, regionsKey } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -20,6 +20,14 @@ describe('buildStyle', () => {
   it('names every dialect region layer, so the regions toggle can hide them all', () => {
     const regionLayers = style.layers.filter((l) => 'source' in l && l.source === 'dialects').map((l) => l.id);
     expect([...REGION_LAYERS].sort()).toEqual(regionLayers.sort());
+  });
+
+  it('builds the regions legend key from the dialect palette', () => {
+    const key = regionsKey();
+    expect(key.startsWith('linear-gradient(90deg, ')).toBe(true);
+    expect([...key.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0])).toEqual(DIALECT_COLORS.slice(0, 3));
+    expect(key).toMatch(/ 0% /);
+    expect(key).toMatch(/ 100%\)$/);
   });
 
   it('loads every layer from the static data folder', () => {

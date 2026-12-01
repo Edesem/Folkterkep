@@ -6,7 +6,7 @@ import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
 import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
-import { buildStyle, DIALECT_COLORS, REGION_LAYERS } from './lib/style';
+import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
@@ -203,6 +203,7 @@ function syncHistoric() {
 // Before the map has loaded, the change is applied by the load handler instead.
 $('historic-toggle').addEventListener('change', () => { if (ready) syncHistoric(); });
 // Region off: villages only.
+document.querySelector<HTMLElement>('.key-regions')?.style.setProperty('--regions-key', regionsKey());
 $('regions-toggle').addEventListener('change', () => { if (ready) syncRegions(); });
 
 const sidebarToggle = $('sidebar-toggle');

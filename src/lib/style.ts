@@ -39,6 +39,13 @@ export const DIALECT_CONFUSABLE: [number, number][] = [[0, 6], [1, 3], [1, 4], [
 /** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
 export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
 
+/** Legend key for the dialect regions: equal bands of the first palette colours. */
+export function regionsKey(bands = 3): string {
+  const colors = DIALECT_COLORS.slice(0, bands);
+  const stops = colors.map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`);
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+
 const dialectColor: ExpressionSpecification = [
   'match', ['get', 'color'],
   ...DIALECT_COLORS.flatMap((c, i) => [i, c]),
