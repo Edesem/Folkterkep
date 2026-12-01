@@ -212,10 +212,17 @@ $('sound-switch').addEventListener('click', (e) => {
   const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
   if (reopen >= 0) openVillage(reopen);
   else closePanel();
-  // Reframe only when nothing that is shown would be left in view.
-  const view = map.getBounds();
-  if (selected.size || !shown.some((v) => view.contains([v.lon, v.lat]))) frameVillages();
+  // Reframe only when none of the shown villages is left in the visible part of the map.
+  if (!shown.some(inOpenView)) frameVillages();
 });
+
+/** Whether a village is on screen and not under the floating sidebar. */
+function inOpenView(v: Village): boolean {
+  const el = map.getContainer();
+  const covered: { left?: number; top?: number } = coveredBySidebar();
+  const p = map.project([v.lon, v.lat]);
+  return p.x >= (covered.left ?? 0) && p.x <= el.clientWidth && p.y >= (covered.top ?? 0) && p.y <= el.clientHeight;
+}
 $('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
 
 /* ---------- 1914 border toggle ---------- */
