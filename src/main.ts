@@ -6,7 +6,7 @@ import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
 import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
-import { buildStyle, DIALECT_COLORS } from './lib/style';
+import { buildStyle, DIALECT_COLORS, REGION_LAYERS } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
 
@@ -72,6 +72,8 @@ map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribut
 let villages: Village[] = [];
 let shown: Village[] = [];
 const selected = new Set<string>();
+/** Whether the dialect region areas and their labels are drawn (villages always are). */
+let regionsOn = true;
 let activeId: number | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
@@ -109,9 +111,12 @@ async function addDialectRegions() {
 
 function syncRegions() {
   const filter = selected.size ? (['in', ['get', 'dialect'], ['literal', [...selected]]] as maplibregl.FilterSpecification) : null;
-  for (const id of ['dialect-fill', 'dialect-outline']) map.setFilter(id, filter);
+  for (const id of REGION_LAYERS) {
+    map.setFilter(id, filter);
+    map.setLayoutProperty(id, 'visibility', regionsOn ? 'visible' : 'none');
+  }
   for (const [d, el] of regionLabels) {
-    el.hidden = selected.size > 0 && !selected.has(d);
+    el.hidden = !regionsOn || (selected.size > 0 && !selected.has(d));
     el.querySelector('.region-name')!.textContent = displayDialect(d);
   }
   declutterLabels();
@@ -188,6 +193,12 @@ $<HTMLInputElement>('historic-toggle').addEventListener('change', (e) => {
   const on = (e.target as HTMLInputElement).checked;
   for (const id of HISTORIC_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   $('historic-sub').classList.toggle('off', !on);
+});
+
+/* ---------- dialect regions toggle: villages only when off ---------- */
+$<HTMLInputElement>('regions-toggle').addEventListener('change', (e) => {
+  regionsOn = (e.target as HTMLInputElement).checked;
+  syncRegions();
 });
 
 const sidebarToggle = $('sidebar-toggle');
