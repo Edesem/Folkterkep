@@ -1,6 +1,6 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
-/** Palette: charcoal ground, muted slate water, light borders and cream village dots. */
+/** Palette: charcoal ground, muted slate water, light borders and red village dots. */
 export const CHARCOAL = '#232527';
 export const COLORS = {
   land: '#2a2c2f',
@@ -8,7 +8,7 @@ export const COLORS = {
   borderCasing: '#141516',
   river: '#3d7bb0',
   lake: '#2f6894',
-  village: '#f2ede4',
+  village: '#eb4d4a',
   villageStroke: '#141516',
   villageActive: '#ffd27a',
 };
