@@ -25,7 +25,7 @@ describe('Hungarian', () => {
     expect(displayDialect('upper-tisza')).toBe('Felső-Tisza-vidék');
     expect(displayDialect('north-east')).toBe('Északkeleti Felvidék');
     expect(displayDialect('isolates')).toBe('Besorolatlan falvak');
-    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Keleti vagy erdélyi táncdialektus');
+    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Erdélyi táncdialektus');
     expect(displayType('circle dance')).toBe('körtánc');
     expect(displayType('csárdás')).toBe('csárdás');
     expect(countryName('ROU')).toBe('Románia');

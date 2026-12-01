@@ -15,8 +15,8 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 - **Dialect regions:** each dance dialect sub-region is drawn as a coloured, labelled region. The archive
   doesn't publish dialect boundaries, so they are approximated: every village takes the area
   closer to it than to any other village, up to 25 km, and these areas are merged by the dialect
-  most of the village's dances belong to. Each main dialect has its own hue (Western blue,
-  Central green, Eastern purple) and its sub-regions are shades of it, chosen so touching ones differ.
+  most of the village's dances belong to. Each main dialect has its own hue (Danubian blue,
+  Tisza green, Transylvanian purple) and its sub-regions are shades of it, chosen so touching ones differ.
   The map shows the three main dialects; hovering one (tapping on a touch screen) shows its
   sub-regions instead, and a dialect filter shows the ticked sub-regions.
 - **English and Hungarian:** an EN / HU switch under the title changes the whole interface,
@@ -27,7 +27,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and
   opens its dances, clearing any filter that would hide it.
 - **Dialect filter:** the archive's dialects are grouped into the three main dance dialects
-  (Western or Danubian, Central or Tisza, Eastern or Transylvanian), each with its sub-regions
+  (Danubian, Tisza and Transylvanian), each with its sub-regions
   (Kalotaszeg, Mezőség, Upper Tisza, …); see `src/lib/dialects.ts`. Tick a main dialect for all its
   sub-regions, or open it and tick single ones. *Isolates* are the villages whose films have no
   dialect. The map then shows and frames only the matching villages and regions.

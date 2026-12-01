@@ -13,7 +13,7 @@ const sub = (id: string, en: string, hu: string, tags: string[] = [en]): Subregi
 
 export const DIALECT_GROUPS: DialectGroup[] = [
   {
-    id: 'west', en: 'Western or Danubian dialect', hu: 'Nyugati vagy dunai táncdialektus',
+    id: 'west', en: 'Danubian dialect', hu: 'Dunai táncdialektus',
     subs: [
       sub('north-west', 'North-west (West Palóc)', 'Északnyugati (nyugati palóc)', ['West Palóc', 'north west']),
       sub('csallokoz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz'),
@@ -26,7 +26,7 @@ export const DIALECT_GROUPS: DialectGroup[] = [
     ],
   },
   {
-    id: 'central', en: 'Central or Tisza dialect', hu: 'Középső vagy tiszai táncdialektus',
+    id: 'central', en: 'Tisza dialect', hu: 'Tiszai táncdialektus',
     subs: [
       sub('upper-tisza', 'Upper Tisza', 'Felső-Tisza-vidék'),
       sub('north-east', 'North-east Upper Hungary', 'Északkeleti Felvidék', ['north east former Upper Hungary', 'north east']),
@@ -36,7 +36,7 @@ export const DIALECT_GROUPS: DialectGroup[] = [
     ],
   },
   {
-    id: 'east', en: 'Eastern or Transylvanian dialect', hu: 'Keleti vagy erdélyi táncdialektus',
+    id: 'east', en: 'Transylvanian dialect', hu: 'Erdélyi táncdialektus',
     subs: [
       sub('kalotaszeg', 'Kalotaszeg', 'Kalotaszeg'),
       sub('mezoseg', 'Mezőség', 'Mezőség'),
