@@ -11,15 +11,15 @@ describe('buildStyle', () => {
     expect(style.layers[0]).toMatchObject({ id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } });
   });
 
-  it('draws countries, dialect regions, rivers, borders and then villages on top', () => {
-    const order = ['countries', 'dialect-fill', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
+  it('draws countries, dialect regions, lakes, rivers, borders and then villages on top', () => {
+    const order = ['countries', 'dialect-fill', 'lakes', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it('loads every layer from the static data folder', () => {
     expect(Object.values(style.sources).map((s) => (s as { data: string }).data).sort()).toEqual(
-      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/historic.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
+      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/historic.geojson', 'data/lakes.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
     );
   });
 });

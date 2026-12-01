@@ -7,6 +7,7 @@ export const COLORS = {
   border: '#c9ccd1',
   borderCasing: '#141516',
   river: '#3d7bb0',
+  lake: '#2f6894',
   village: '#f2ede4',
   villageStroke: '#141516',
   villageActive: '#ffd27a',
@@ -45,6 +46,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
       dialects: { type: 'geojson', data: `${dataPath}dialects.geojson` },
       historic: { type: 'geojson', data: `${dataPath}historic.geojson` },
       rivers: { type: 'geojson', data: `${dataPath}rivers.geojson` },
+      lakes: { type: 'geojson', data: `${dataPath}lakes.geojson` },
       borders: { type: 'geojson', data: `${dataPath}borders.geojson` },
       villages: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
@@ -59,6 +61,11 @@ export function buildStyle(dataPath: string): StyleSpecification {
         id: 'historic-outside', type: 'fill', source: 'historic',
         filter: ['==', ['get', 'kind'], 'outside'],
         paint: { 'fill-color': '#0c0d0e', 'fill-opacity': 0.42 },
+      },
+      // Lakes sit above the dialect fills and the dimmed outside, so the Balaton stays clearly water.
+      {
+        id: 'lakes', type: 'fill', source: 'lakes',
+        paint: { 'fill-color': COLORS.lake, 'fill-outline-color': COLORS.river },
       },
       {
         id: 'rivers', type: 'line', source: 'rivers',
