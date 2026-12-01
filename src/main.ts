@@ -151,7 +151,8 @@ function renderFilters() {
   const list = $('dialects');
   const counts = dialectCounts(pool);
   // A selected dialect with no sound films stays listed (at 0) so it can be unticked.
-  for (const name of selected) if (!counts.some((c) => c.name === name)) counts.push({ name, count: 0 });
+  const missing = [...selected].filter((name) => !counts.some((c) => c.name === name)).sort((a, b) => a.localeCompare(b, 'hu'));
+  for (const name of missing) counts.push({ name, count: 0 });
   list.innerHTML = counts.map(({ name, count }) => `
     <li><label class="dialect ${selected.has(name) ? 'on' : ''}">
       <input type="checkbox" value="${esc(name)}" ${selected.has(name) ? 'checked' : ''}>
@@ -169,6 +170,7 @@ function renderStats() {
 function applyFilter() {
   // Clear the highlight before the villages are re-indexed, or it would stick to another village.
   setActive(null);
+  tooltip.remove();
   pool = audioOnly ? withAudioOnly(villages) : villages;
   shown = filterVillages(pool, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
@@ -298,7 +300,7 @@ function shownIndex(f: MapGeoJSONFeature | undefined): number | null {
 map.on('mousemove', 'villages', (e) => {
   const f = e.features?.[0] as MapGeoJSONFeature | undefined;
   const i = shownIndex(f);
-  if (!f || i === null) return;
+  if (!f || i === null) { map.getCanvas().style.cursor = ''; tooltip.remove(); return; }
   map.getCanvas().style.cursor = 'pointer';
   const v = shown[i];
   const n = v.dances.length;
