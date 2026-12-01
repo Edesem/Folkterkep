@@ -53,14 +53,6 @@ describe('hasAudio', () => {
     expect(hasAudio(d('Ft.277.5+'))).toBe(true);
     expect(hasAudio(d('Ft.277.3-4a-c+'))).toBe(true);
   });
-  it('treats "szinkron" in the name as a sound film', () => {
-    expect(hasAudio(d('Ft.1.1', 'verbunk szinkron'))).toBe(true);
-  });
-  it('only counts "szinkron" as a word at the end of the name', () => {
-    expect(hasAudio(d('Ft.1.1', 'verbunk (szinkron)'))).toBe(true);
-    expect(hasAudio(d('Ft.1.1', 'verbunk (aszinkron)'))).toBe(false);
-    expect(hasAudio(d('Ft.1.1', 'szinkron nélkül, verbunk'))).toBe(false);
-  });
   it('treats other films as silent', () => {
     expect(hasAudio(d('Ft.234.13'))).toBe(false);
     expect(hasAudio(d('Ft.2+3.1'))).toBe(false);
@@ -83,14 +75,13 @@ describe('withAudioOnly', () => {
     a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
     expect(withAudioOnly([a])[0].dialects).toEqual(['Kalotaszeg', 'Bácska']);
   });
-  it('counts a sound film without a dialect toward the village\'s main dialect', () => {
-    const a = v('a', ['Mezőség', 'Kalotaszeg', 'Bácska'], 3);
-    a.dances[0].dialect = 'Bácska';
+  it('adds no dialect for a sound film without one', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg'], 3);
     a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
     a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
-    expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség', 'Kalotaszeg']);
-    const b = v('b', ['Mezőség', 'Kalotaszeg'], 2);
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Kalotaszeg']);
+    const b = v('b', ['Mezőség'], 2);
     b.dances[1] = { ...b.dances[1], id: 'b.1+', dialect: null };
-    expect(withAudioOnly([b])[0].dialects).toEqual(['Mezőség']);
+    expect(withAudioOnly([b]).map((x) => [x.id, x.dialects])).toEqual([['b', []]]);
   });
 });

@@ -14,14 +14,16 @@ export function dialectCounts(villages: Village[]): DialectCount[] {
 
 /**
  * Whether a film has its original sound. The archive marks sound films with a "+" at the end of
- * the record id (e.g. "Ft.277.5+"); their YouTube titles end in "szinkron" (synchronised sound).
+ * the record id (e.g. "Ft.277.5+"); their YouTube titles end in "szinkron" (synchronised sound),
+ * but the titles are not in our data, so the id is the test.
  */
-export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id) || /(?:^|[^\p{L}])szinkron[^\p{L}]*$/iu.test(d.name);
+export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id);
 
 /**
  * Villages keeping only their sound films; villages without any sound film are dropped.
- * A village's dialects narrow to those of its remaining films, in their original order so the
- * main dialect stays first. A film without a dialect counts toward the village's main dialect.
+ * A village's dialects narrow to those its remaining films belong to, in their original order.
+ * A film without a dialect adds none, so a village whose sound films have no dialect is shown
+ * but not listed under any dialect.
  */
 export function withAudioOnly(villages: Village[]): Village[] {
   const out: Village[] = [];
@@ -29,8 +31,7 @@ export function withAudioOnly(villages: Village[]): Village[] {
     const dances = v.dances.filter(hasAudio);
     if (!dances.length) continue;
     if (dances.length === v.dances.length) { out.push(v); continue; }
-    const main = v.dialects[0] ?? null;
-    const dialects = v.dialects.filter((d) => dances.some((x) => (x.dialect ?? main) === d));
+    const dialects = v.dialects.filter((d) => dances.some((x) => x.dialect === d));
     out.push({ ...v, dances, dialects });
   }
   return out;
