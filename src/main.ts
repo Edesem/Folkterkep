@@ -185,12 +185,13 @@ function applyFilter() {
 /** When our own framing animation ends (not the user's drags or flicks). */
 let framingUntil = 0;
 const FRAME_MS = 900;
+// A move the user starts (drag, wheel, pinch) ends ours.
+map.on('movestart', (e) => { if (e.originalEvent) framingUntil = 0; });
 
 /**
  * Frame the shown villages: by default only while a dialect is ticked, else the whole map.
  * With nothing left to show (e.g. a ticked dialect has no sound films), zoom out to the whole map.
  */
-
 function frameVillages(toShown = selected.size > 0) {
   const b = (toShown ? boundsOf(shown) : null) ?? panLimits();
   const wide = innerWidth > 640;
@@ -228,17 +229,21 @@ $('sound-switch').addEventListener('click', (e) => {
     // Come back to the film the user was looking at if it is still listed, else to the top.
     const body = $('panel-body');
     const top = body.getBoundingClientRect().top + body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
-    const atFilm = [...body.querySelectorAll<HTMLElement>('li.dance')].find((li) => li.getBoundingClientRect().bottom > top);
-    const filmId = atFilm?.querySelector('.source')?.textContent;
+    const filmIdOf = (li: Element) => li.querySelector('.source')?.textContent ?? '';
+    const before = [...body.querySelectorAll<HTMLElement>('li.dance')];
+    const at = before.findIndex((li) => li.getBoundingClientRect().bottom > top);
+    // That film and the ones after it, in order: the first still listed is where to land.
+    const wanted = at < 0 ? [] : before.slice(at).map(filmIdOf);
     openVillage(reopen);
-    const again = [...body.querySelectorAll<HTMLElement>('li.dance')].find((li) => li.querySelector('.source')?.textContent === filmId);
+    const after = [...body.querySelectorAll<HTMLElement>('li.dance')];
+    const again = wanted.map((id) => after.find((li) => filmIdOf(li) === id)).find(Boolean);
     if (again) body.scrollTop = again.offsetTop - body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
     return;
   }
   closePanel();
   // Reframe on the matching villages when none is left in the visible part of the map, or while our
   // own dialect zoom is still running, since the current view says nothing about where it ends.
-  if (performance.now() < framingUntil || !shown.some(inOpenView)) frameVillages(true);
+  if (performance.now() < framingUntil || !shown.some(inOpenView)) frameVillages(selected.size > 0 || audioOnly);
 });
 
 /** Whether a village is on the map's screen area and not under the sidebar or village panel as they are now. */
