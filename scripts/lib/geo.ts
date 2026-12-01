@@ -94,3 +94,37 @@ export function pickCities(fc: FC<NEPlace['properties'], Point>, bounds: Bounds,
       })),
   };
 }
+
+type NELake = Feature<{ name?: string | null; name_hu?: string | null }, Geometry>;
+
+/**
+ * Natural Earth lakes inside the bounds as simplified MultiPolygons labelled in Hungarian.
+ * Pass several layers (e.g. the global and the European lake files); a lake present in more
+ * than one is kept once, by name.
+ */
+export function pickLakes(layers: FC<NELake['properties'], Geometry>[], bounds: Bounds, tolerance: number): FC<{ name: string | null; local: string | null }, { type: 'MultiPolygon'; coordinates: Pos[][][] }> {
+  const seen = new Set<string>();
+  const features: Feature<{ name: string | null; local: string | null }, { type: 'MultiPolygon'; coordinates: Pos[][][] }>[] = [];
+  for (const layer of layers) {
+    for (const f of featuresInBounds(layer, bounds).features) {
+      const g = f.geometry as { type: string; coordinates: Pos[][] | Pos[][][] };
+      if (g.type !== 'Polygon' && g.type !== 'MultiPolygon') continue;
+      const local = f.properties.name || null;
+      if (local) {
+        if (seen.has(local)) continue;
+        seen.add(local);
+      }
+      const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as Pos[][][];
+      const coordinates = polys
+        .map((poly) => poly.map((ring) => simplifyLine(ring.map((p) => p.map(round)), tolerance)).filter((ring) => ring.length >= 4))
+        .filter((poly) => poly.length > 0);
+      if (!coordinates.length) continue;
+      features.push({
+        type: 'Feature',
+        properties: { name: f.properties.name_hu || local, local },
+        geometry: { type: 'MultiPolygon', coordinates },
+      });
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}

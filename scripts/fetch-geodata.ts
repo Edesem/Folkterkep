@@ -1,13 +1,14 @@
 /**
  * Builds the static base-map layers in public/data/:
  *   rivers.geojson   – every OSM waterway=river (falls back to Natural Earth if Overpass is unreachable)
+ *   lakes.geojson    – lakes such as the Balaton, Fertő and Tisza-tó (Natural Earth lakes, global + Europe)
  *   borders.geojson  – present-day country borders (Natural Earth admin-0 boundary lines)
  *   cities.geojson   – major cities, labelled in Hungarian (Natural Earth populated places)
  *   historic.geojson – the Kingdom of Hungary before 1918, incl. Croatia-Slavonia (HistoGIS)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MAP_BOUNDS } from '../src/config';
-import { featuresInBounds, osmRiversToGeoJSON, pickCities, simplifyLine, type FC } from './lib/geo';
+import { featuresInBounds, osmRiversToGeoJSON, pickCities, pickLakes, simplifyLine, type FC } from './lib/geo';
 import { historicLayers } from './lib/historic';
 
 const NE = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/';
@@ -58,6 +59,9 @@ const write = (name: string, data: unknown) => {
 
 const r = await rivers();
 write('rivers.geojson', r.fc);
+
+const lakeLayers = await Promise.all(['ne_10m_lakes', 'ne_10m_lakes_europe'].map((f) => getJson(`${NE}${f}.geojson`)));
+write('lakes.geojson', pickLakes(lakeLayers, MAP_BOUNDS, 0.001));
 
 const borders = featuresInBounds(await getJson(`${NE}ne_10m_admin_0_boundary_lines_land.geojson`), MAP_BOUNDS);
 for (const f of borders.features) f.properties = {};

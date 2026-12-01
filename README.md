@@ -5,7 +5,7 @@ An interactive dark-mode map of village folk dances across the former Kingdom of
 [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.
 
-- **Map:** charcoal base, rivers, present-day country borders and major cities (Hungarian names).
+- **Map:** charcoal base, rivers, lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
 - **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
   is outlined in red, with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
@@ -38,7 +38,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | Step | Command | Output |
 | --- | --- | --- |
 | Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
-| Base map: rivers, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,borders,countries,cities,historic}.geojson` |
+| Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,lakes,borders,countries,cities,historic}.geojson` |
 | Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
@@ -48,6 +48,8 @@ The generated data is committed in `public/data/`, so you only need these steps 
 - **Rivers** come from OpenStreetMap (every `waterway=river`) through the Overpass API. If
   Overpass can't be reached, the script falls back to Natural Earth's river layers.
   `public/data/sources.json` records which source was used.
+- **Lakes** come from Natural Earth's global and European lake layers, labelled with their
+  Hungarian names where Natural Earth has one.
 
 Run the scripts with `NODE_USE_ENV_PROXY=1` if your network requires an HTTPS proxy.
 

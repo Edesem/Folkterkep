@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities } from '../scripts/lib/geo';
+import { simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities, pickLakes } from '../scripts/lib/geo';
 import type { Bounds } from '../src/config';
 
 const BOUNDS: Bounds = [[16, 45], [23, 49]];
@@ -55,5 +55,23 @@ describe('pickCities', () => {
       { name: 'Nagyvárad', local: 'Oradea', pop: 200000 },
       { name: 'Szeged', local: 'Szeged', pop: 170000 },
     ]);
+  });
+});
+
+describe('pickLakes', () => {
+  const square = (x: number, y: number) => [[[x, y], [x + 0.5, y], [x + 0.5, y + 0.2], [x, y + 0.2], [x, y]]];
+  const lake = (name: string | null, name_hu: string | null, x: number, y: number) => ({
+    type: 'Feature' as const, properties: { name, name_hu }, geometry: { type: 'Polygon', coordinates: square(x, y) },
+  });
+  const world = { type: 'FeatureCollection' as const, features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Lake Geneva', 'Genfi-tó', 6.5, 46.4)] };
+  const europe = { type: 'FeatureCollection' as const, features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Neusiedlersee', 'Fertő', 16.7, 47.8)] };
+
+  it('keeps lakes inside the bounds once, labelled in Hungarian, as MultiPolygons', () => {
+    const fc = pickLakes([world, europe], BOUNDS, 0.001);
+    expect(fc.features.map((f) => f.properties)).toEqual([
+      { name: 'Balaton', local: 'Lake Balaton' },
+      { name: 'Fertő', local: 'Neusiedlersee' },
+    ]);
+    expect(fc.features[0].geometry).toEqual({ type: 'MultiPolygon', coordinates: [square(17.5, 46.8)] });
   });
 });
