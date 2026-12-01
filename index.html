@@ -25,6 +25,13 @@
           <button type="button" data-lang="hu" lang="hu" aria-pressed="false">HU</button>
         </div>
       </header>
+      <div class="search" role="search">
+        <input id="search" type="search" autocomplete="off" spellcheck="false" disabled
+          placeholder="Find a village…" data-i18n-placeholder="searchPlaceholder"
+          aria-label="Find a village" data-i18n-aria-label="searchLabel"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+        <ul id="search-results" class="search-results" role="listbox" aria-label="Find a village" data-i18n-aria-label="searchLabel" hidden></ul>
+      </div>
       <div id="filters">
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
           <label class="legend-row toggle">

@@ -21,6 +21,9 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   including countries and the official Hungarian names of the dialects and dance types from the
   Hungarian Néptánc Tudástár catalogue, and points archive links there. Hungarian-language browsers get Hungarian by default; the choice is
   remembered, and `?lang=hu` or `?lang=en` in the URL picks one directly.
+- **Village search:** type in the box under the title to find a village by its Hungarian or
+  present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and
+  opens its dances, clearing any filter that would hide it.
 - **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
   The map then shows and frames only the matching villages and regions.
 - **Sound filter:** "With sound only" keeps just the films recorded with their original sound
