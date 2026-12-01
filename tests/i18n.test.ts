@@ -1,0 +1,62 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { countryName, detectLang, displayDialect, displayType, setLang, tn } from '../src/lib/i18n';
+import { renderVillagePanel } from '../src/lib/panel';
+import type { Village } from '../src/types';
+
+afterEach(() => setLang('en'));
+
+describe('detectLang', () => {
+  it('keeps an explicit choice', () => {
+    expect(detectLang('en', ['hu-HU'])).toBe('en');
+    expect(detectLang('hu', ['en-GB'])).toBe('hu');
+  });
+  it('picks Hungarian for Hungarian-speaking browsers, English otherwise', () => {
+    expect(detectLang(null, ['de-DE', 'hu'])).toBe('hu');
+    expect(detectLang(null, ['en-US'])).toBe('en');
+    expect(detectLang('fr', [])).toBe('en');
+  });
+});
+
+describe('Hungarian', () => {
+  it('translates dialects, dance types and countries, falling back to the archive name', () => {
+    setLang('hu');
+    expect(displayDialect('Upper Tisza')).toBe('Felső-Tisza vidék');
+    expect(displayDialect('north east former Upper Hungary')).toBe('Északkeleti Felvidék');
+    expect(displayDialect('Kalotaszeg')).toBe('Kalotaszeg');
+    expect(displayType('circle dance')).toBe('körtánc');
+    expect(displayType('csárdás')).toBe('csárdás');
+    expect(countryName('ROU')).toBe('Románia');
+  });
+
+  it('groups digits the Hungarian way (only from five digits)', () => {
+    setLang('hu');
+    expect(tn('danceFilms', 3485)).toBe('3485 táncfilm');
+    expect(tn('danceFilms', 12345).replace(/\s/g, ' ')).toBe('12 345 táncfilm');
+    setLang('en');
+    expect(tn('danceFilms', 3485)).toBe('3,485 dance films');
+    expect(tn('dances', 1)).toBe('1 dance');
+  });
+
+  it('renders the village panel in Hungarian, linking to the Hungarian archive', () => {
+    setLang('hu');
+    const v: Village = {
+      id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 0, lon: 0, dialects: ['Kalotaszeg'],
+      dances: [{ id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'Upper Tisza', type: 'circle dance', youtube: null, collectors: ['A', 'B', 'C', 'D', 'E'] }],
+    };
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel(v);
+    expect(el.querySelector('.place')!.textContent).toBe('Viştea, Románia · Kolozs vármegye');
+    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszeg');
+    expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza vidék · felvétel: 1951');
+    expect(el.querySelector('.collectors')!.textContent).toBe('Gyűjtötte: A, B, C és további 2 gyűjtő');
+    expect(el.textContent).toContain('Nincs videó');
+    expect(el.querySelector<HTMLAnchorElement>('a.source')!.href).toContain('/hu/dances?ItemId=');
+  });
+});
+
+describe('English', () => {
+  it('translates the few dance types the archive left in Hungarian', () => {
+    expect(displayType('gyermekjáték')).toBe("children's game");
+  });
+});

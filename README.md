@@ -17,6 +17,10 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   closer to it than to any other village, up to 25 km, and these areas are merged by the dialect
   most of the village's dances belong to. Touching regions get distinguishable colours, chosen
   from a palette checked for colour-blind readability.
+- **English and Hungarian:** an EN / HU switch under the title changes the whole interface,
+  including dialect names, dance types and countries, and points archive links at the Hungarian
+  Néptánc Tudástár. Hungarian-language browsers get Hungarian by default; the choice is
+  remembered, and `?lang=hu` or `?lang=en` in the URL picks one directly.
 - **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
   The map then shows and frames only the matching villages and regions.
 
