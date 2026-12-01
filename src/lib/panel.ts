@@ -20,10 +20,10 @@ function collectorsText(names: string[]): string {
 
 function renderDance(d: DanceRecord): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
-  const sound = hasAudio(d) ? `<span class="sound-badge" title="${esc(t('soundFilmTitle'))}">♪ ${esc(t('soundFilm'))}</span>` : '';
+  const sound = hasAudio(d) ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}">♪ ${esc(t('soundFilm'))}</span>` : '';
   const video = yt
-    ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: title(d.name) }))}">
-         <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>${sound}
+    ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: title(d.name) }))}${hasAudio(d) ? ` (${esc(t('soundFilmTitle'))})` : ''}">
+         <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>
        </a>`
     : `<div class="no-video">${esc(t('noVideo'))}</div>`;
   const type = d.type && d.type.toLocaleLowerCase('hu') !== d.name.toLocaleLowerCase('hu') ? d.type : null;
@@ -33,7 +33,7 @@ function renderDance(d: DanceRecord): string {
   return `<li class="dance">
     ${video}
     <div class="dance-body">
-      <h3>${esc(title(d.name))}</h3>
+      <h3><span class="dance-name">${esc(title(d.name))}</span>${sound}</h3>
       <p class="meta">${meta.join(' · ')}</p>
       ${collectors}
       <a class="source" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(d.id)}</a>
