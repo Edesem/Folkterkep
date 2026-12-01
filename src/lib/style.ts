@@ -28,8 +28,8 @@ export const HISTORIC_COLOR = '#eb4d4a';
 export const OUTSIDE_DIM = { color: '#0c0d0e', opacity: 0.42 } as const;
 
 /**
- * Dialect region colours: one hue per main dialect, in DIALECT_GROUPS order (Western blue,
- * Central green, Eastern purple), each in four shades from dark to light for its sub-regions.
+ * Dialect region colours: one hue per main dialect, in DIALECT_GROUPS order (Danubian blue,
+ * Tisza green, Transylvanian purple), each in four shades from dark to light for its sub-regions.
  * No red: that is the 1914 border's and the village dots' colour.
  */
 export const DIALECT_SHADES = [
