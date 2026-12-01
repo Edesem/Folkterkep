@@ -163,9 +163,9 @@ function renderStats() {
 }
 
 function applyFilter() {
-  // Clear the selection first: feature ids are indices into `shown`, so a stale one would
-  // highlight whichever village takes that index after filtering.
-  setActive(null);
+  // Close the open village first: feature ids and the panel's index point into `shown`, so a
+  // stale one would refer to whichever village takes that index after filtering.
+  closePanel();
   shown = filterVillages(villages, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
   renderStats();
@@ -190,10 +190,9 @@ $('dialects').addEventListener('change', (e) => {
   if (input.checked) selected.add(input.value);
   else selected.delete(input.value);
   applyFilter();
-  closePanel();
   frameVillages();
 });
-$('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
+$('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); frameVillages(); });
 
 /* ---------- layer toggles ---------- */
 const HISTORIC_LAYERS = ['historic-outside', 'historic-croatia', 'historic-casing', 'historic-border'];
@@ -203,7 +202,10 @@ function syncHistoric() {
   $('historic-sub').classList.toggle('off', !on);
 }
 // Before the map has loaded, the change is applied by the load handler instead.
-$('historic-toggle').addEventListener('change', () => { if (ready) syncHistoric(); });
+$('historic-toggle').addEventListener('change', () => {
+  $('historic-sub').classList.toggle('off', !historicOn()); // the legend can follow at once
+  if (ready) syncHistoric();
+});
 // Paint the regions legend key from the dialect palette; unticking the toggle leaves villages only.
 document.querySelector<HTMLElement>('.key-regions')?.style.setProperty('--regions-key', regionsKey());
 $('regions-toggle').addEventListener('change', () => { if (ready) syncRegions(); });

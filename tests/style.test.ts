@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, REGION_LAYERS, regionsKey } from '../src/lib/style';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR, OUTSIDE_DIM, REGION_LAYERS, regionsKey } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -103,9 +103,14 @@ describe('village dots', () => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  /** A dialect colour at the strongest fill opacity used on the map, over the land colour. */
-  const regionOverLand = (hex: string) => rgb(hex).map((v, i) => v * 0.34 + rgb(COLORS.land)[i] * 0.66);
-  const backgrounds = [COLORS.land, ...DIALECT_COLORS].map((c) => (c === COLORS.land ? rgb(c) : regionOverLand(c)));
+  const over = (top: number[], alpha: number, under: number[]) => top.map((v, i) => v * alpha + under[i] * (1 - alpha));
+  const land = rgb(COLORS.land);
+  /** Each dialect colour at the strongest fill opacity used on the map, over the land colour. */
+  const regions = DIALECT_COLORS.map((c) => over(rgb(c), 0.34, land));
+  const inside = [land, ...regions];
+  /** Outside the 1914 kingdom, the same ground under the dimming layer. */
+  const outside = inside.map((c) => over(rgb(OUTSIDE_DIM.color), OUTSIDE_DIM.opacity, c));
+  const backgrounds = [...inside, ...outside, rgb(COLORS.lake), rgb(COLORS.river)];
 
   it('are set apart from the 1914 border by their ring', () => {
     expect(COLORS.village.toLowerCase()).not.toBe(HISTORIC_COLOR.toLowerCase());
@@ -116,7 +121,7 @@ describe('village dots', () => {
     expect(contrast(rgb(COLORS.villageActive), rgb(COLORS.villageActiveStroke))).toBeGreaterThanOrEqual(3);
   });
 
-  it('have a ring that stands out on bare land and on every dialect region fill', () => {
+  it('have a ring that stands out on land (inside and outside the 1914 kingdom), dialect region fills, lakes and rivers', () => {
     for (const bg of backgrounds) expect(contrast(rgb(COLORS.villageStroke), bg)).toBeGreaterThanOrEqual(3);
   });
 

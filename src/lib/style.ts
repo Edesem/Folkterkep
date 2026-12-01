@@ -24,6 +24,8 @@ export const COLORS = {
  * competes with a region, and it echoes the Hungarian tricolour.
  */
 export const HISTORIC_COLOR = '#eb4d4a';
+/** Land outside the 1914 kingdom is dimmed with this colour at this opacity. */
+export const OUTSIDE_DIM = { color: '#0c0d0e', opacity: 0.42 } as const;
 
 /**
  * Dialect region colours: the dark-mode categorical hues of the data-viz reference palette,
@@ -76,7 +78,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
       {
         id: 'historic-outside', type: 'fill', source: 'historic',
         filter: ['==', ['get', 'kind'], 'outside'],
-        paint: { 'fill-color': '#0c0d0e', 'fill-opacity': 0.42 },
+        paint: { 'fill-color': OUTSIDE_DIM.color, 'fill-opacity': OUTSIDE_DIM.opacity },
       },
       // Lakes sit above the dialect fills and the dimmed outside, so the Balaton stays clearly water.
       {
