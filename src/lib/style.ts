@@ -140,7 +140,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
             10, ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
           ],
           'circle-stroke-color': ['case', ['boolean', ['feature-state', 'active'], false], COLORS.villageActiveStroke, COLORS.villageStroke],
-          'circle-stroke-width': 1,
+          'circle-stroke-width': 1.2,
         },
       },
     ],

@@ -73,6 +73,9 @@ a { color: inherit; }
 .legend-row input { appearance: none; width: 14px; height: 14px; margin: 0; border: 1.5px solid #5d6066; border-radius: 4px; flex: none; display: grid; place-items: center; cursor: pointer; }
 .legend-row input:checked { background: var(--historic); border-color: var(--historic); }
 .legend-row input:checked::after { content: ''; width: 6px; height: 3px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+/* The regions toggle is neutral: border red would tie it to the 1914 border. */
+.legend-row #regions-toggle:checked { background: var(--border-now); border-color: var(--border-now); }
+.legend-row #regions-toggle:checked::after { border-color: var(--card-solid); }
 .legend-row input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .legend-sub { padding-left: 22px; color: var(--muted); }
 .legend-sub.off { opacity: 0.4; }

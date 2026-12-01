@@ -72,7 +72,7 @@ map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribut
 let villages: Village[] = [];
 let shown: Village[] = [];
 const selected = new Set<string>();
-/** True once the style and data have loaded, so layers can be changed. */
+/** True once the map style has loaded, so its layers can be changed. */
 let ready = false;
 /**
  * Layer toggles. The checkboxes are the only record of their state: the browser may restore a
@@ -163,9 +163,11 @@ function renderStats() {
 }
 
 function applyFilter() {
+  // Clear the selection first: feature ids are indices into `shown`, so a stale one would
+  // highlight whichever village takes that index after filtering.
+  setActive(null);
   shown = filterVillages(villages, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
-  activeId = null;
   renderStats();
   renderFilters();
   syncRegions();
@@ -318,10 +320,12 @@ function switchLang(lang: Lang) {
 }
 
 map.on('load', async () => {
-  villages = await (await fetch(`${DATA}villages.json`)).json();
-  await addDialectRegions();
+  // Layer toggles only need the style; apply any change made while it loaded.
   ready = true;
   syncHistoric();
+  syncRegions();
+  villages = await (await fetch(`${DATA}villages.json`)).json();
+  await addDialectRegions();
   applyFilter();
   await addCities();
   declutterLabels();

@@ -116,7 +116,7 @@ describe('village dots', () => {
     expect(contrast(rgb(COLORS.villageActive), rgb(COLORS.villageActiveStroke))).toBeGreaterThanOrEqual(3);
   });
 
-  it('have a ring that stands out on bare land and on every dialect region', () => {
+  it('have a ring that stands out on bare land and on every dialect region fill', () => {
     for (const bg of backgrounds) expect(contrast(rgb(COLORS.villageStroke), bg)).toBeGreaterThanOrEqual(3);
   });
 
