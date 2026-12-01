@@ -424,11 +424,13 @@ searchInput.addEventListener('keydown', (e) => {
     if (!searchList.hidden) closeResults();
     else { searchInput.value = ''; searchInput.blur(); }
     e.preventDefault();
-  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && results.length) {
-    if (searchList.hidden) renderResults();
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    // A closed list reopens on its first result rather than stepping past it.
+    if (searchList.hidden) { renderResults(); return; }
+    if (!results.length) return;
     const step = e.key === 'ArrowDown' ? 1 : -1;
     setActiveResult((activeResult + step + results.length) % results.length);
-    e.preventDefault();
   } else if (e.key === 'Enter' && !searchList.hidden && activeResult >= 0) {
     goToVillage(results[activeResult].id);
     e.preventDefault();
