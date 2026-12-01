@@ -21,7 +21,7 @@ function collectorsText(names: string[]): string {
 function renderDance(d: DanceRecord): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
   const audio = hasAudio(d);
-  const sound = audio ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}">♪ ${esc(t('soundFilm'))}</span>` : '';
+  const sound = audio ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}"><span aria-hidden="true">♪</span> ${esc(t('soundFilm'))}</span>` : '';
   const video = yt
     ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: title(d.name) }))}${audio ? ` (${esc(t('soundFilmTitle'))})` : ''}">
          <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>
