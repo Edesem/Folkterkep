@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from '../src/lib/filter';
+import { boundsOf, dialectCounts, filterVillages, hasAudio, toGeoJSON, withAudioOnly } from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 const v = (id: string, dialects: string[], n = 1): Village => ({
@@ -44,5 +44,31 @@ describe('boundsOf', () => {
   });
   it('returns null for no villages', () => {
     expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe('hasAudio', () => {
+  const d = (id: string, name = 'csárdás') => ({ id, name, year: null, dialect: null, type: null, youtube: null, collectors: [] });
+  it('treats a record id ending in "+" as a sound film', () => {
+    expect(hasAudio(d('Ft.277.5+'))).toBe(true);
+    expect(hasAudio(d('Ft.277.3-4a-c+'))).toBe(true);
+  });
+  it('treats "szinkron" in the name as a sound film', () => {
+    expect(hasAudio(d('Ft.1.1', 'verbunk szinkron'))).toBe(true);
+  });
+  it('treats other films as silent', () => {
+    expect(hasAudio(d('Ft.234.13'))).toBe(false);
+    expect(hasAudio(d('Ft.2+3.1'))).toBe(false);
+  });
+});
+
+describe('withAudioOnly', () => {
+  it('keeps only sound films and drops villages left with none', () => {
+    const a = v('a', ['Mezőség'], 3);
+    a.dances[1].id = 'a.1+';
+    const out = withAudioOnly([a, v('b', ['Kalotaszeg'], 2)]);
+    expect(out.map((x) => x.id)).toEqual(['a']);
+    expect(out[0].dances.map((x) => x.id)).toEqual(['a.1+']);
+    expect(a.dances).toHaveLength(3);
   });
 });

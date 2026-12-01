@@ -1,5 +1,5 @@
 import type { Bounds } from '../config';
-import type { Village } from '../types';
+import type { DanceRecord, Village } from '../types';
 
 export interface DialectCount { name: string; count: number }
 
@@ -10,6 +10,25 @@ export function dialectCounts(villages: Village[]): DialectCount[] {
   return [...counts]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'hu'));
+}
+
+/**
+ * Whether a film has its original sound. The archive marks sound films with a "+" at the end of
+ * the record id (e.g. "Ft.277.5+"); their YouTube titles end in "szinkron" (synchronised sound).
+ */
+export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id) || /szinkron/i.test(d.name);
+
+/**
+ * Villages keeping only their sound films; villages without any sound film are dropped.
+ * The village's other fields (dialects, names) stay as they are.
+ */
+export function withAudioOnly(villages: Village[]): Village[] {
+  const out: Village[] = [];
+  for (const v of villages) {
+    const dances = v.dances.filter(hasAudio);
+    if (dances.length) out.push(dances.length === v.dances.length ? v : { ...v, dances });
+  }
+  return out;
 }
 
 /** Villages having at least one of the selected dialects; all villages when nothing is selected. */
