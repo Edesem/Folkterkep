@@ -76,6 +76,9 @@ a { color: inherit; }
 .legend-row input { appearance: none; width: 14px; height: 14px; margin: 0; border: 1.5px solid #5d6066; border-radius: 4px; flex: none; display: grid; place-items: center; cursor: pointer; }
 .legend-row input:checked { background: var(--historic); border-color: var(--historic); }
 .legend-row input:checked::after { content: ''; width: 6px; height: 3px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+/* The regions toggle is neutral: border red would tie it to the 1914 border. */
+.legend-row #regions-toggle:checked { background: var(--border-now); border-color: var(--border-now); }
+.legend-row #regions-toggle:checked::after { border-color: var(--card-solid); }
 .legend-row input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .legend-sub { padding-left: 22px; color: var(--muted); }
 .legend-sub.off { opacity: 0.4; }
@@ -83,6 +86,8 @@ a { color: inherit; }
 .key-historic { border-color: var(--historic); }
 .key-croatia { border-top: 2px dashed var(--historic); }
 .key-border { border-color: var(--border-now); }
+/* Its colours come from DIALECT_COLORS (see regionsKey in lib/style.ts). */
+.key-regions { height: 10px; border: 0; border-radius: 3px; background: var(--regions-key, var(--muted)); opacity: 0.8; }
 .filter-head { display: flex; align-items: baseline; justify-content: space-between; padding-right: 8px; }
 .filter-head h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 0; }
 .stats { margin: 4px 0 8px; font-size: 12px; color: var(--faint); }
@@ -149,8 +154,8 @@ body.zoomed-out .region-label { font-size: 9.5px; }
 .city { display: flex; align-items: center; gap: 5px; pointer-events: none; }
 .city-dot { width: 5px; height: 5px; border-radius: 1px; background: #cfcac2; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
 .city-name { font-size: 11.5px; color: #bdb8b0; text-shadow: 0 0 3px #1b1c1e, 0 0 3px #1b1c1e, 0 0 6px #1b1c1e; white-space: nowrap; letter-spacing: 0.02em; }
-.city-major .city-name { font-size: 13px; font-weight: 500; color: #ddd8d0; }
-.city-major .city-dot { width: 7px; height: 7px; }
+.city-major .city-name { font-size: 13px; font-weight: 500; color: #fff; }
+.city-major .city-dot { width: 7px; height: 7px; background: #fff; }
 body.zoomed-out .city:not(.city-major) { display: none; }
 .crowded { visibility: hidden; }
 
