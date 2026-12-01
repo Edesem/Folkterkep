@@ -9,8 +9,13 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
 - **Villages:** 325 villages with 3,485 dance films. The Hungarian name comes first, then the
   present-day name and country.
+- **Dialect regions:** each dance dialect is drawn as a coloured, labelled region. The archive
+  doesn't publish dialect boundaries, so they are approximated: every village takes the area
+  closer to it than to any other village, up to 25 km, and these areas are merged by the dialect
+  most of the village's dances belong to. Touching regions get distinguishable colours, chosen
+  from a palette checked for colour-blind readability.
 - **Dialect filter:** select one or more dance dialects (Kalotaszeg, Mezőség, Upper Tisza, …).
-  The map then shows and frames only the matching villages.
+  The map then shows and frames only the matching villages and regions.
 
 ## Development
 
@@ -31,7 +36,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | --- | --- | --- |
 | Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
 | Base map: rivers, borders, countries, cities | `npm run data:geo` | `public/data/{rivers,borders,countries,cities}.geojson` |
-| Geocode villages and build the app data | `npm run data:build` | `public/data/villages.json`, `data/unresolved.json` |
+| Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
   matched by its present-day name within its country. If that fails, the Hungarian alternate name

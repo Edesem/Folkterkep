@@ -2,9 +2,10 @@ import maplibregl, { type GeoJSONSource, type MapGeoJSONFeature } from 'maplibre
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
+import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from './lib/filter';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
-import { buildStyle } from './lib/style';
+import { buildStyle, DIALECT_COLORS } from './lib/style';
 import type { Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
@@ -30,6 +31,46 @@ let villages: Village[] = [];
 let shown: Village[] = [];
 const selected = new Set<string>();
 let activeId: number | null = null;
+/** Dialect → palette slot, from the generated region data. */
+const dialectColor = new Map<string, number>();
+const regionLabels = new Map<string, HTMLElement>();
+/** Every HTML map label with its placement priority (higher wins when labels overlap). */
+const labels: { el: HTMLElement; priority: number }[] = [];
+
+/** Hide labels that would overlap a more important one at the current view. */
+function declutterLabels() {
+  const boxes: LabelBox[] = [];
+  labels.forEach(({ el, priority }, i) => {
+    el.classList.remove('crowded');
+    if (el.hidden || getComputedStyle(el).display === 'none') return;
+    const r = el.getBoundingClientRect();
+    boxes.push({ id: String(i), x: r.left, y: r.top, w: r.width, h: r.height, priority });
+  });
+  const keep = declutter(boxes, 4);
+  for (const b of boxes) if (!keep.has(b.id)) labels[Number(b.id)].el.classList.add('crowded');
+}
+
+/* ---------- dialect regions ---------- */
+async function addDialectRegions() {
+  const fc = await (await fetch(`${DATA}dialects.geojson`)).json();
+  for (const f of fc.features) {
+    const { dialect, color, label } = f.properties;
+    dialectColor.set(dialect, color);
+    const el = document.createElement('div');
+    el.className = 'region-label';
+    el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span>${esc(displayDialect(dialect))}`;
+    regionLabels.set(dialect, el);
+    labels.push({ el, priority: 1000 + f.properties.villages });
+    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(label).addTo(map);
+  }
+}
+
+function syncRegions() {
+  const filter = selected.size ? (['in', ['get', 'dialect'], ['literal', [...selected]]] as maplibregl.FilterSpecification) : null;
+  for (const id of ['dialect-fill', 'dialect-outline']) map.setFilter(id, filter);
+  for (const [d, el] of regionLabels) el.hidden = selected.size > 0 && !selected.has(d);
+  declutterLabels();
+}
 
 /* ---------- cities (HTML labels: no glyph server needed) ---------- */
 async function addCities() {
@@ -40,6 +81,7 @@ async function addCities() {
     el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
     el.innerHTML = `<span class="city-dot"></span><span class="city-name">${esc(name)}</span>`;
     if (local && local !== name) el.title = local;
+    labels.push({ el, priority: pop >= 500_000 ? 5000 : pop / 1000 });
     new maplibregl.Marker({ element: el, anchor: 'left', offset: [-3, 0] }).setLngLat(f.geometry.coordinates).addTo(map);
   }
   const syncCityVisibility = () => document.body.classList.toggle('zoomed-out', map.getZoom() < 6.2);
@@ -53,6 +95,7 @@ function renderFilters() {
   list.innerHTML = dialectCounts(villages).map(({ name, count }) => `
     <li><label class="dialect ${selected.has(name) ? 'on' : ''}">
       <input type="checkbox" value="${esc(name)}" ${selected.has(name) ? 'checked' : ''}>
+      <span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(name) ?? -1] ?? 'transparent'}"></span>
       <span class="dialect-name">${esc(displayDialect(name))}</span><span class="dialect-count">${count}</span>
     </label></li>`).join('');
   $('clear-filter').hidden = selected.size === 0;
@@ -65,6 +108,7 @@ function applyFilter() {
   const dances = shown.reduce((n, v) => n + v.dances.length, 0);
   $('stats').textContent = `${shown.length} villages · ${dances.toLocaleString('en')} dance films`;
   renderFilters();
+  syncRegions();
 }
 
 /** After the user changes the filter, frame the matching villages (or the whole map when cleared). */
@@ -174,6 +218,9 @@ map.on('click', (e) => {
 
 map.on('load', async () => {
   villages = await (await fetch(`${DATA}villages.json`)).json();
+  await addDialectRegions();
   applyFilter();
   await addCities();
+  declutterLabels();
+  map.on('moveend', declutterLabels);
 });

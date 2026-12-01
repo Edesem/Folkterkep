@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, CHARCOAL } from '../src/lib/style';
+import { buildStyle, CHARCOAL, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE } from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -11,16 +11,44 @@ describe('buildStyle', () => {
     expect(style.layers[0]).toMatchObject({ id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } });
   });
 
-  it('draws countries, rivers, borders and then villages on top', () => {
-    const order = ['countries', 'rivers', 'borders', 'villages'].map((id) => ids.indexOf(id));
+  it('draws countries, dialect regions, rivers, borders and then villages on top', () => {
+    const order = ['countries', 'dialect-fill', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it('loads every layer from the static data folder', () => {
     expect(Object.values(style.sources).map((s) => (s as { data: string }).data).sort()).toEqual(
-      ['data/borders.geojson', 'data/countries.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
+      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
     );
+  });
+});
+
+describe('country borders', () => {
+  const borders = buildStyle('data/').layers.find((l) => l.id === 'borders') as { paint: Record<string, unknown> };
+  it('are solid lines at least 2px wide even fully zoomed out', () => {
+    expect(borders.paint['line-dasharray']).toBeUndefined();
+    const width = borders.paint['line-width'] as unknown[];
+    expect(width[3]).toBe(5); // stop at zoom 5
+    expect(width[4]).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('dialect colours', () => {
+  it('use the validated categorical hues, one per palette slot', () => {
+    expect(DIALECT_COLORS).toHaveLength(DIALECT_PALETTE_SIZE);
+    expect(new Set(DIALECT_COLORS).size).toBe(DIALECT_PALETTE_SIZE);
+  });
+  it('only list confusable pairs within the palette', () => {
+    for (const [a, b] of DIALECT_CONFUSABLE) {
+      expect(a).toBeLessThan(DIALECT_PALETTE_SIZE);
+      expect(b).toBeLessThan(DIALECT_PALETTE_SIZE);
+    }
+  });
+  it('colour each region by its assigned palette slot', () => {
+    const fill = buildStyle('data/').layers.find((l) => l.id === 'dialect-fill') as { paint: Record<string, unknown> };
+    expect(JSON.stringify(fill.paint['fill-color'])).toContain(DIALECT_COLORS[0]);
+    expect(JSON.stringify(fill.paint['fill-color'])).toContain('"color"');
   });
 });
 

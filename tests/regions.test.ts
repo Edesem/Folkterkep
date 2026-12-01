@@ -46,6 +46,12 @@ describe('buildDialectRegions', () => {
     expect(area(polygonClipping.intersection(region('A'), region('B')))).toBeLessThan(1e-6);
   });
 
+  it('places its label on the village nearest the middle of the region', () => {
+    const a = fc.features.find((f) => f.properties.dialect === 'A')!;
+    expect([[20, 47], [20.1, 47.05]]).toContainEqual(a.properties.label);
+    expect(contains(region('A'), a.properties.label as [number, number])).toBe(true);
+  });
+
   it('stays within the radius of its villages', () => {
     expect(contains(region('C'), [23, 46.3])).toBe(false); // ~33 km north
     expect(contains(region('C'), [23, 46.1])).toBe(true); // ~11 km north
@@ -59,6 +65,18 @@ describe('assignColors', () => {
     expect(colors.get('A')).not.toBe(colors.get('B'));
     expect(colors.get('A')).not.toBe(colors.get('C'));
     expect(colors.get('B')).not.toBe(colors.get('C'));
-    for (const c of colors.values()) expect(c).toBeGreaterThanOrEqual(0), expect(c).toBeLessThan(8);
+    for (const c of colors.values()) {
+      expect(c).toBeGreaterThanOrEqual(0);
+      expect(c).toBeLessThan(8);
+    }
+  });
+});
+
+describe('assignColors with confusable pairs', () => {
+  it('never gives touching regions a pair of colours that are hard to tell apart', () => {
+    const fc = buildDialectRegions([pt('A', 20, 47), pt('B', 20.2, 47)], 20);
+    // With 3 colours where 0↔1 and 0↔2 are confusable, A and B must take 1 and 2.
+    const colors = assignColors(fc, 3, [[0, 1], [0, 2]]);
+    expect([colors.get('A'), colors.get('B')].sort()).toEqual([1, 2]);
   });
 });

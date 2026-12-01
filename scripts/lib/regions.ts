@@ -13,7 +13,7 @@ import type { DanceRecord } from '../../src/types';
 export interface DialectPoint { dialect: string | null; lon: number; lat: number }
 export interface RegionFeature {
   type: 'Feature';
-  properties: { dialect: string; villages: number };
+  properties: { dialect: string; villages: number; label: [number, number]; color?: number };
   geometry: { type: 'MultiPolygon'; coordinates: MultiPolygon };
 }
 export interface RegionCollection { type: 'FeatureCollection'; features: RegionFeature[] }
@@ -55,9 +55,11 @@ export function buildDialectRegions(points: DialectPoint[], radiusKm: number): R
 
   const pieces = new Map<string, Polygon[]>();
   const counts = new Map<string, number>();
+  const members = new Map<string, DialectPoint[]>();
   points.forEach((p, i) => {
     if (!p.dialect) return;
     counts.set(p.dialect, (counts.get(p.dialect) ?? 0) + 1);
+    members.set(p.dialect, [...(members.get(p.dialect) ?? []), p]);
     const cell = voronoi.cellPolygon(i); // null for a duplicate location
     if (!cell) return;
     const clipped = polygonClipping.intersection([cell as [number, number][]], circle(xy[i], radiusKm));
@@ -67,14 +69,25 @@ export function buildDialectRegions(points: DialectPoint[], radiusKm: number): R
   const features: RegionFeature[] = [];
   for (const [dialect, polys] of pieces) {
     const merged = polygonClipping.union(polys[0], ...polys.slice(1));
+    // Label on the member village nearest the members' mean: always inside the region.
+    const ms = members.get(dialect)!;
+    const mx = ms.reduce((t, p) => t + p.lon, 0) / ms.length;
+    const my = ms.reduce((t, p) => t + p.lat, 0) / ms.length;
+    const mid = ms.reduce((a, b) => ((b.lon - mx) ** 2 + (b.lat - my) ** 2 < (a.lon - mx) ** 2 + (a.lat - my) ** 2 ? b : a));
     features.push({
       type: 'Feature',
-      properties: { dialect, villages: counts.get(dialect) ?? 0 },
+      properties: { dialect, villages: counts.get(dialect) ?? 0, label: [mid.lon, mid.lat] },
       geometry: { type: 'MultiPolygon', coordinates: merged.map((poly) => poly.map((ring) => ring.map(unproject))) },
     });
   }
   features.sort((a, b) => a.properties.dialect.localeCompare(b.properties.dialect, 'hu'));
   return { type: 'FeatureCollection', features };
+}
+
+/** Lexicographic a < b for equal-length number tuples. */
+function lexLess(a: number[], b: number[]): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
 }
 
 /** Do two regions touch? Checked on a slightly grown copy so shared Voronoi edges count. */
@@ -97,10 +110,12 @@ function touching(a: MultiPolygon, b: MultiPolygon): boolean {
 }
 
 /**
- * Colour index per dialect (0 … paletteSize-1) such that touching regions differ.
- * Greedy graph colouring, most-connected regions first, preferring the least-used colour.
+ * Colour index per dialect (0 … paletteSize-1) such that touching regions never share a colour
+ * nor take one of the `confusable` pairs (colours that fail colour-vision separation side by side).
+ * Greedy graph colouring, most-connected regions first, preferring the least-used colour; if no
+ * clean colour is left, the one with the fewest clashes is used.
  */
-export function assignColors(fc: RegionCollection, paletteSize: number): Map<string, number> {
+export function assignColors(fc: RegionCollection, paletteSize: number, confusable: [number, number][] = []): Map<string, number> {
   const feats = fc.features;
   const neighbours = feats.map(() => new Set<number>());
   for (let i = 0; i < feats.length; i++) {
@@ -111,19 +126,46 @@ export function assignColors(fc: RegionCollection, paletteSize: number): Map<str
       }
     }
   }
+  const clash = (a: number, b: number) =>
+    a === b ? 10 : confusable.some(([x, y]) => (x === a && y === b) || (x === b && y === a)) ? 1 : 0;
+
+  // Colours with fewer confusable partners are easier to place next to others: try them first.
+  const partners = (c: number) => confusable.filter(([x, y]) => x === c || y === c).length;
   const order = feats.map((_, i) => i).sort((a, b) => neighbours[b].size - neighbours[a].size);
   const color = new Array<number>(feats.length).fill(-1);
   const used = new Array<number>(paletteSize).fill(0);
-  for (const i of order) {
-    const taken = new Set([...neighbours[i]].map((j) => color[j]));
+  const costOf = (i: number, c: number) => {
+    let cost = 0;
+    for (const j of neighbours[i]) if (color[j] >= 0) cost += clash(c, color[j]);
+    return cost;
+  };
+  const pick = (i: number) => {
     let best = -1;
+    let bestKey: number[] = [];
     for (let c = 0; c < paletteSize; c++) {
-      if (taken.has(c)) continue;
-      if (best === -1 || used[c] < used[best]) best = c;
+      const key = [costOf(i, c), partners(c), used[c]];
+      if (best === -1 || lexLess(key, bestKey)) {
+        best = c;
+        bestKey = key;
+      }
     }
-    if (best === -1) best = used.indexOf(Math.min(...used)); // more neighbours than colours: unavoidable clash
-    color[i] = best;
-    used[best]++;
+    return best;
+  };
+  for (const i of order) {
+    color[i] = pick(i);
+    used[color[i]]++;
+  }
+  // Repair: recolour any region that still clashes with a neighbour while that lowers its cost.
+  for (let pass = 0; pass < 20; pass++) {
+    let changed = false;
+    for (const i of order) {
+      if (costOf(i, color[i]) === 0) continue;
+      used[color[i]]--;
+      const c = pick(i);
+      if (costOf(i, c) < costOf(i, color[i])) { color[i] = c; changed = true; }
+      used[color[i]]++;
+    }
+    if (!changed) break;
   }
   return new Map(feats.map((f, i) => [f.properties.dialect, color[i]]));
 }
