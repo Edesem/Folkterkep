@@ -202,7 +202,7 @@ function syncHistoric() {
 }
 // Before the map has loaded, the change is applied by the load handler instead.
 $('historic-toggle').addEventListener('change', () => { if (ready) syncHistoric(); });
-// Region off: villages only.
+// Paint the regions legend key from the dialect palette; unticking the toggle leaves villages only.
 document.querySelector<HTMLElement>('.key-regions')?.style.setProperty('--regions-key', regionsKey());
 $('regions-toggle').addEventListener('change', () => { if (ready) syncRegions(); });
 

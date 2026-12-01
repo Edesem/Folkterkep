@@ -15,6 +15,8 @@ export const COLORS = {
   village: '#ff2e3b',
   villageStroke: '#f2ede4',
   villageActive: '#ffd27a',
+  /** The selected village's gold fill needs a dark ring: on cream it would blur into one blob. */
+  villageActiveStroke: '#141516',
 };
 
 /**
@@ -39,9 +41,9 @@ export const DIALECT_CONFUSABLE: [number, number][] = [[0, 6], [1, 3], [1, 4], [
 /** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
 export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
 
-/** Legend key for the dialect regions: equal bands of the first palette colours. */
-export function regionsKey(bands = 3): string {
-  const colors = DIALECT_COLORS.slice(0, bands);
+/** Legend key for the dialect regions: equal bands of the first three palette colours. */
+export function regionsKey(): string {
+  const colors = DIALECT_COLORS.slice(0, 3);
   const stops = colors.map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`);
   return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
@@ -137,7 +139,7 @@ export function buildStyle(dataPath: string): StyleSpecification {
             5, ['interpolate', ['linear'], ['get', 'dances'], 1, 2.5, 40, 5, 150, 7],
             10, ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
           ],
-          'circle-stroke-color': COLORS.villageStroke,
+          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'active'], false], COLORS.villageActiveStroke, COLORS.villageStroke],
           'circle-stroke-width': 1,
         },
       },

@@ -107,8 +107,13 @@ describe('village dots', () => {
   const regionOverLand = (hex: string) => rgb(hex).map((v, i) => v * 0.34 + rgb(COLORS.land)[i] * 0.66);
   const backgrounds = [COLORS.land, ...DIALECT_COLORS].map((c) => (c === COLORS.land ? rgb(c) : regionOverLand(c)));
 
-  it('are not the colour of the 1914 border', () => {
+  it('are set apart from the 1914 border by their ring', () => {
     expect(COLORS.village.toLowerCase()).not.toBe(HISTORIC_COLOR.toLowerCase());
+    expect(contrast(rgb(COLORS.villageStroke), rgb(HISTORIC_COLOR))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('show the selected village as a gold dot with a ring that stands out from it', () => {
+    expect(contrast(rgb(COLORS.villageActive), rgb(COLORS.villageActiveStroke))).toBeGreaterThanOrEqual(3);
   });
 
   it('have a ring that stands out on bare land and on every dialect region', () => {
