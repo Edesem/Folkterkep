@@ -1,0 +1,81 @@
+import { describe, it, expect } from 'vitest';
+import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_PALETTE_SIZE, DIALECT_CONFUSABLE, HISTORIC_COLOR } from '../src/lib/style';
+import { youtubeEmbedUrl } from '../src/lib/panel';
+
+describe('buildStyle', () => {
+  const style = buildStyle('data/');
+  const ids = style.layers.map((l) => l.id);
+
+  it('uses a charcoal dark background', () => {
+    expect(CHARCOAL).toMatch(/^#2[0-9a-f]{5}$/i);
+    expect(style.layers[0]).toMatchObject({ id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } });
+  });
+
+  it('draws countries, dialect regions, rivers, borders and then villages on top', () => {
+    const order = ['countries', 'dialect-fill', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('loads every layer from the static data folder', () => {
+    expect(Object.values(style.sources).map((s) => (s as { data: string }).data).sort()).toEqual(
+      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/historic.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
+    );
+  });
+});
+
+describe('country borders', () => {
+  const borders = buildStyle('data/').layers.find((l) => l.id === 'borders') as { paint: Record<string, unknown> };
+  it('are solid lines at least 2px wide even fully zoomed out', () => {
+    expect(borders.paint['line-dasharray']).toBeUndefined();
+    const width = borders.paint['line-width'] as unknown[];
+    expect(width[3]).toBe(5); // stop at zoom 5
+    expect(width[4]).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('dialect colours', () => {
+  it('use the validated categorical hues, one per palette slot', () => {
+    expect(DIALECT_COLORS).toHaveLength(DIALECT_PALETTE_SIZE);
+    expect(new Set(DIALECT_COLORS).size).toBe(DIALECT_PALETTE_SIZE);
+  });
+  it('only list confusable pairs within the palette', () => {
+    for (const [a, b] of DIALECT_CONFUSABLE) {
+      expect(a).toBeLessThan(DIALECT_PALETTE_SIZE);
+      expect(b).toBeLessThan(DIALECT_PALETTE_SIZE);
+    }
+  });
+  it('colour each region by its assigned palette slot', () => {
+    const fill = buildStyle('data/').layers.find((l) => l.id === 'dialect-fill') as { paint: Record<string, unknown> };
+    expect(JSON.stringify(fill.paint['fill-color'])).toContain(DIALECT_COLORS[0]);
+    expect(JSON.stringify(fill.paint['fill-color'])).toContain('"color"');
+  });
+});
+
+describe('historic Kingdom of Hungary', () => {
+  const style = buildStyle('data/');
+  const ids = style.layers.map((l) => l.id);
+  const layer = (id: string) => style.layers.find((l) => l.id === id) as { filter?: unknown; paint: Record<string, unknown> };
+
+  it('has its own colour, unlike present-day borders and dialect regions', () => {
+    expect(HISTORIC_COLOR).not.toBe(COLORS.border);
+    expect(DIALECT_COLORS).not.toContain(HISTORIC_COLOR);
+    expect(layer('historic-border').paint['line-color']).toBe(HISTORIC_COLOR);
+  });
+
+  it('draws the old border above present-day borders but under the villages', () => {
+    expect(ids.indexOf('historic-border')).toBeGreaterThan(ids.indexOf('borders'));
+    expect(ids.indexOf('historic-border')).toBeLessThan(ids.indexOf('villages'));
+  });
+
+  it('dims the land outside the old kingdom and dashes the Croatia-Slavonia boundary', () => {
+    expect(JSON.stringify(layer('historic-outside').filter)).toContain('outside');
+    expect(layer('historic-croatia').paint['line-dasharray']).toBeDefined();
+  });
+});
+
+describe('youtubeEmbedUrl', () => {
+  it('uses the privacy-enhanced player and autoplays', () => {
+    expect(youtubeEmbedUrl('PHWyq2qqiYg')).toBe('https://www.youtube-nocookie.com/embed/PHWyq2qqiYg?autoplay=1&rel=0');
+  });
+});

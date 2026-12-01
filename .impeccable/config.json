@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/style.css"
+        ],
+        "createdAt": "2026-12-01T05:14:50.087Z",
+        "reason": "Claude: L94 is the .play::after CSS-triangle play icon (border-left 9px with transparent borders), not an accent border on a card"
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+import { describe, it, expect } from 'vitest';
+import { parseDance, groupByVillage } from '../scripts/lib/normalize';
+
+const lvl = (...names: string[]) => ({ level_1: names.map((name, i) => ({ id: i, name })) });
+
+const raw = (over: Record<string, unknown> = {}) => ({
+  id: 1,
+  item_id: 'Ft.8.1a-c',
+  name: 'legényes',
+  _research_year: 1951,
+  media_video_youtube_code: 'PHWyq2qqiYg',
+  taxonomy_1: lvl('Kalotaszeg'),
+  taxonomy_2: { level_1: [{ id: 1, name: 'man\'s dance', level_2: [{ id: 2, name: 'legényes' }] }] },
+  _filter_collectors: ['Martin György'],
+  location_1: lvl('Magyarvista'),
+  location_2: lvl('Viştea'),
+  location_3: lvl('Kolozs'),
+  location_4: lvl('ROU'),
+  ...over,
+});
+
+describe('parseDance', () => {
+  it('extracts the core dance fields', () => {
+    const d = parseDance(raw());
+    expect(d).toMatchObject({
+      id: 'Ft.8.1a-c',
+      name: 'legényes',
+      year: 1951,
+      youtube: 'PHWyq2qqiYg',
+      dialect: 'Kalotaszeg',
+      type: "man's dance",
+      collectors: ['Martin György'],
+    });
+  });
+
+  it('keeps the Hungarian and present-day place names with county and country', () => {
+    expect(parseDance(raw()).places).toEqual([
+      { hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU' },
+    ]);
+  });
+
+  it('pairs multiple places by index', () => {
+    const d = parseDance(raw({
+      location_1: lvl('Darnózseli', 'Lipót'),
+      location_2: lvl('Darnózseli', 'Lipót'),
+      location_3: lvl('Moson'),
+      location_4: lvl('HUN'),
+    }));
+    expect(d.places.map((p) => p.hu)).toEqual(['Darnózseli', 'Lipót']);
+    expect(d.places[1]).toMatchObject({ county: 'Moson', country: 'HUN' });
+  });
+
+  it('uses null for a missing dialect or video', () => {
+    const d = parseDance(raw({ taxonomy_1: null, media_video_youtube_code: null }));
+    expect(d.dialect).toBeNull();
+    expect(d.youtube).toBeNull();
+  });
+});
+
+describe('groupByVillage', () => {
+  it('collects every dance recorded in a village under one entry', () => {
+    const a = parseDance(raw());
+    const b = parseDance(raw({ item_id: 'Ft.8.2a-b' }));
+    const c = parseDance(raw({ item_id: 'Ft.13.1', location_1: lvl('Inaktelke'), location_2: lvl('Inucu') }));
+    const villages = groupByVillage([a, b, c]);
+    expect(villages).toHaveLength(2);
+    const vista = villages.find((v) => v.hu === 'Magyarvista')!;
+    expect(vista.dances.map((d) => d.id)).toEqual(['Ft.8.1a-c', 'Ft.8.2a-b']);
+    expect(vista.dialects).toEqual(['Kalotaszeg']);
+  });
+
+  it('lists a multi-village dance under each village', () => {
+    const d = parseDance(raw({ location_1: lvl('Darnózseli', 'Lipót'), location_2: lvl('Darnózseli', 'Lipót') }));
+    expect(groupByVillage([d]).map((v) => v.hu).sort()).toEqual(['Darnózseli', 'Lipót']);
+  });
+});

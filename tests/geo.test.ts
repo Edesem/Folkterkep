@@ -1,0 +1,59 @@
+import { describe, it, expect } from 'vitest';
+import { simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities } from '../scripts/lib/geo';
+import type { Bounds } from '../src/config';
+
+const BOUNDS: Bounds = [[16, 45], [23, 49]];
+
+describe('simplifyLine', () => {
+  it('drops points that lie within the tolerance of a straight line', () => {
+    expect(simplifyLine([[0, 0], [1, 0.001], [2, 0]], 0.01)).toEqual([[0, 0], [2, 0]]);
+  });
+  it('keeps a corner that sticks out beyond the tolerance', () => {
+    expect(simplifyLine([[0, 0], [1, 1], [2, 0]], 0.01)).toEqual([[0, 0], [1, 1], [2, 0]]);
+  });
+});
+
+describe('osmRiversToGeoJSON', () => {
+  const osm = {
+    elements: [
+      { type: 'way', tags: { waterway: 'river', name: 'Mureș', 'name:hu': 'Maros', 'name:en': 'Mureș' },
+        geometry: [{ lat: 46, lon: 22 }, { lat: 46.5, lon: 22.5 }] },
+      { type: 'way', tags: { waterway: 'river' }, geometry: [{ lat: 46, lon: 20 }] },
+    ],
+  };
+  it('turns river ways into line features labelled with their Hungarian name', () => {
+    const fc = osmRiversToGeoJSON(osm, 0.001);
+    expect(fc.features).toHaveLength(1);
+    expect(fc.features[0].properties).toEqual({ name: 'Maros', local: 'Mureș' });
+    expect(fc.features[0].geometry).toEqual({ type: 'LineString', coordinates: [[22, 46], [22.5, 46.5]] });
+  });
+});
+
+describe('featuresInBounds', () => {
+  it('keeps only features that touch the bounds', () => {
+    const line = (c: number[][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: c } });
+    const fc = { type: 'FeatureCollection' as const, features: [line([[0, 0], [1, 1]]), line([[10, 40], [18, 46]])] };
+    expect(featuresInBounds(fc, BOUNDS).features).toHaveLength(1);
+  });
+});
+
+describe('pickCities', () => {
+  const city = (name: string, name_hu: string | null, lon: number, lat: number, pop: number) =>
+    ({ type: 'Feature' as const, properties: { NAME: name, NAME_HU: name_hu, POP_MAX: pop }, geometry: { type: 'Point' as const, coordinates: [lon, lat] } });
+  const fc = {
+    type: 'FeatureCollection' as const,
+    features: [
+      city('Cluj-Napoca', 'Kolozsvár', 23.6, 46.77, 320000), // outside BOUNDS (lon 23.6)
+      city('Oradea', 'Nagyvárad', 21.92, 47.05, 200000),
+      city('Tinytown', null, 20, 47, 5000),
+      city('Szeged', 'Szeged', 20.15, 46.25, 170000),
+    ],
+  };
+  it('keeps large cities inside the bounds with Hungarian and local names', () => {
+    const out = pickCities(fc, BOUNDS, 50000);
+    expect(out.features.map((f) => f.properties)).toEqual([
+      { name: 'Nagyvárad', local: 'Oradea', pop: 200000 },
+      { name: 'Szeged', local: 'Szeged', pop: 170000 },
+    ]);
+  });
+});
