@@ -29,14 +29,13 @@ export const OUTSIDE_DIM = { color: '#0c0d0e', opacity: 0.42 } as const;
 
 /**
  * Dialect region colours: one hue per main dialect, in DIALECT_GROUPS order (Western blue,
- * Central gold, Eastern pink), each in four shades from dark to light for its sub-regions.
- * The Central dialect borders both others, so it takes the hue set furthest from them, also for
- * protan/deutan vision. No red: that is the 1914 border's and the village dots' colour.
+ * Central green, Eastern purple), each in four shades from dark to light for its sub-regions.
+ * No red: that is the 1914 border's and the village dots' colour.
  */
 export const DIALECT_SHADES = [
   ['#2b74d6', '#4d97f0', '#7db6f7', '#b0d3fb'],
-  ['#b87700', '#d9a01a', '#ebc04a', '#f5db8a'],
-  ['#c2386f', '#e2588f', '#ef87b0', '#f7b6d0'],
+  ['#2f9a3c', '#46b855', '#7dd087', '#b4e6b9'],
+  ['#7650d4', '#9670ec', '#b597f4', '#d5c4fa'],
 ] as const;
 export const SHADES_PER_GROUP = 4;
 /** Region colour slots: group index × SHADES_PER_GROUP + shade. */
