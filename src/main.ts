@@ -206,9 +206,15 @@ $('sound-switch').addEventListener('click', (e) => {
   document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!villages.length) return;
+  const openId = openIndex !== null ? shown[openIndex].id : null;
   applyFilter();
-  closePanel();
-  if (selected.size) frameVillages();
+  // Keep the open village if it is still shown, now listing only the films that match.
+  const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
+  if (reopen >= 0) openVillage(reopen);
+  else closePanel();
+  // Reframe only when nothing that is shown would be left in view.
+  const view = map.getBounds();
+  if (selected.size || !shown.some((v) => view.contains([v.lon, v.lat]))) frameVillages();
 });
 $('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
 
