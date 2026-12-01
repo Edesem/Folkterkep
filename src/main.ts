@@ -6,6 +6,7 @@ import { declutter, type LabelBox } from './lib/declutter';
 import { boundsOf, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { detectLang, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
+import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, DIALECT_COLORS, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import type { Village } from './types';
@@ -32,8 +33,8 @@ function translatePage() {
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n as Key); });
   // Trusted markup from our own string table (credit links).
   document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml as Key); });
-  for (const attr of ['aria-label', 'title'] as const) {
-    const data = attr === 'title' ? 'i18nTitle' : 'i18nAriaLabel';
+  for (const attr of ['aria-label', 'title', 'placeholder'] as const) {
+    const data = ({ 'aria-label': 'i18nAriaLabel', title: 'i18nTitle', placeholder: 'i18nPlaceholder' } as const)[attr];
     document.querySelectorAll<HTMLElement>(`[data-i18n-${attr}]`).forEach((el) => el.setAttribute(attr, t(el.dataset[data] as Key)));
   }
   document.querySelectorAll<HTMLButtonElement>('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -42,9 +43,9 @@ translatePage();
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
-/** Screen space the floating sidebar covers: a left column on desktop, a top card (collapsed) on phones. */
+/** Screen space the floating sidebar covers: a left column on desktop, a top card (collapsed, with the search box) on phones. */
 const PHONE = '(max-width: 640px)';
-const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 140 } : { left: 332 });
+const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 196 } : { left: 332 });
 const panLimits = () => {
   const el = $('map');
   return fitBoundsToViewport(MAP_BOUNDS, el.clientWidth || innerWidth, el.clientHeight || innerHeight, ZOOM_OUT_MARGIN, coveredBySidebar());
@@ -223,11 +224,15 @@ $('dialects').addEventListener('change', (e) => {
   applyFilter();
   frameVillages();
 });
+function syncSoundSwitch() {
+  const mode = audioOnly ? 'audio' : 'all';
+  document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
+}
 $('sound-switch').addEventListener('click', (e) => {
   const mode = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-sound]')?.dataset.sound;
   if (!mode || (mode === 'audio') === audioOnly) return;
   audioOnly = mode === 'audio';
-  document.querySelectorAll<HTMLButtonElement>('#sound-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sound === mode)));
+  syncSoundSwitch();
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!dataReady) return;
   // The panel is about to be rebuilt: close a playing film, leaving focus on the switch.
@@ -351,9 +356,91 @@ function closePlayer() {
 $('player-close').addEventListener('click', closePlayer);
 player.addEventListener('click', (e) => { if (e.target === player) closePlayer(); });
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || e.target === searchInput) return;
   if (!player.hidden) closePlayer();
   else if (!$('panel').hidden) closePanel();
+});
+
+/* ---------- village search ---------- */
+const searchInput = $<HTMLInputElement>('search');
+const searchList = $('search-results');
+let results: Village[] = [];
+let activeResult = -1;
+
+function setActiveResult(i: number) {
+  activeResult = i;
+  searchList.querySelectorAll('[role="option"]').forEach((el, j) => el.setAttribute('aria-selected', String(j === i)));
+  const el = i >= 0 ? searchList.querySelector<HTMLElement>(`#search-result-${i}`) : null;
+  el?.scrollIntoView({ block: 'nearest' });
+  if (el) searchInput.setAttribute('aria-activedescendant', el.id);
+  else searchInput.removeAttribute('aria-activedescendant');
+}
+
+function closeResults() {
+  searchList.hidden = true;
+  searchInput.setAttribute('aria-expanded', 'false');
+  setActiveResult(-1);
+}
+
+function renderResults() {
+  const q = searchInput.value;
+  if (!q.trim()) { results = []; closeResults(); return; }
+  results = searchVillages(villages, q);
+  searchList.innerHTML = renderSearchResults(results);
+  searchList.hidden = false;
+  searchInput.setAttribute('aria-expanded', 'true');
+  setActiveResult(results.length ? 0 : -1);
+}
+
+/** Open a village found by search, first clearing any filter that hides it, and fly to it. */
+function goToVillage(id: string) {
+  if (!shown.some((v) => v.id === id)) {
+    selected.clear();
+    if (audioOnly && !withAudioOnly(villages).some((v) => v.id === id)) { audioOnly = false; syncSoundSwitch(); }
+    applyFilter();
+  }
+  const i = shown.findIndex((v) => v.id === id);
+  if (i < 0) return;
+  openVillage(i);
+  const v = shown[i];
+  const phone = matchMedia(PHONE).matches;
+  map.flyTo({
+    center: [v.lon, v.lat],
+    zoom: Math.max(map.getZoom(), 9),
+    // Keep the village clear of the sidebar and the panel it just opened.
+    padding: phone ? { top: 200, bottom: innerHeight * 0.62, left: 0, right: 0 } : { top: 0, bottom: 0, left: 332, right: 396 },
+    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200,
+  });
+  searchInput.value = '';
+  closeResults();
+  searchInput.blur();
+}
+
+searchInput.addEventListener('input', renderResults);
+searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) renderResults(); });
+searchInput.addEventListener('blur', closeResults);
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!searchList.hidden) closeResults();
+    else { searchInput.value = ''; searchInput.blur(); }
+    e.preventDefault();
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    // A closed list reopens on its first result rather than stepping past it.
+    if (searchList.hidden) { renderResults(); return; }
+    if (!results.length) return;
+    const step = e.key === 'ArrowDown' ? 1 : -1;
+    setActiveResult((activeResult + step + results.length) % results.length);
+  } else if (e.key === 'Enter' && !searchList.hidden && activeResult >= 0) {
+    goToVillage(results[activeResult].id);
+    e.preventDefault();
+  }
+});
+// Keep focus in the box while clicking a result, so blur doesn't close the list first.
+searchList.addEventListener('mousedown', (e) => e.preventDefault());
+searchList.addEventListener('click', (e) => {
+  const id = (e.target as HTMLElement).closest<HTMLElement>('[role="option"]')?.dataset.id;
+  if (id) goToVillage(id);
 });
 
 /* ---------- map interaction ---------- */
@@ -411,6 +498,7 @@ function switchLang(lang: Lang) {
     $('panel-body').scrollTop = top;
   }
   tooltip.remove();
+  if (!searchList.hidden) renderResults();
 }
 
 map.on('load', async () => {
@@ -422,6 +510,7 @@ map.on('load', async () => {
   await addDialectRegions();
   applyFilter();
   dataReady = true;
+  searchInput.disabled = false;
   await addCities();
   declutterLabels();
   map.on('moveend', declutterLabels);
