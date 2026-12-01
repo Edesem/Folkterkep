@@ -53,22 +53,17 @@ a { color: inherit; }
 .brand h1 { font: 600 20px/1.2 var(--serif); margin: 0 0 4px; letter-spacing: 0.01em; }
 .lede { margin: 0; color: var(--muted); font-size: 12.5px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-.seg button { font: inherit; font-size: 12px; padding: 4px 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font: 600 11px/1 var(--sans); letter-spacing: 0.06em; padding: 5px 9px;
+}
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button:hover { color: var(--text); background: #2f3236; }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
 .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .sound-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 12px 0; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .sound-filter h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 0; }
-.lang-switch { display: inline-flex; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-.lang-switch button {
-  appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
-  font: 600 11px/1 var(--sans); letter-spacing: 0.06em; padding: 5px 9px;
-}
-.lang-switch button + button { border-left: 1px solid var(--line); }
-.lang-switch button:hover { color: var(--text); background: #2f3236; }
-.lang-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
-.lang-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.lang-switch { margin-top: 10px; }
 #sidebar-toggle { position: absolute; top: 12px; right: 10px; transition: transform 0.2s; }
 #sidebar.collapsed #sidebar-toggle { transform: rotate(-90deg); }
 #sidebar.collapsed #filters { display: none; }
