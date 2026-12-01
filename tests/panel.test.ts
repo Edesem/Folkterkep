@@ -69,4 +69,22 @@ describe('displayDialect', () => {
     expect(displayDialect('north east former Upper Hungary')).toBe('North east former Upper Hungary');
     expect(displayDialect('Mezőség')).toBe('Mezőség');
   });
+
+  it('badges films that have their original sound', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({ ...village, dances: [{ ...village.dances[0], id: 'Ft.8.1a-c+' }, village.dances[0]] });
+    const badges = el.querySelectorAll('.sound-badge');
+    expect(badges).toHaveLength(1);
+    expect(badges[0].closest('li.dance')!.querySelector('.source')!.textContent).toBe('Ft.8.1a-c+');
+    expect(el.querySelector('a.video')!.getAttribute('aria-label')).toMatch(/original sound/);
+    expect(el.querySelectorAll('a.video')[1].getAttribute('aria-label')).not.toMatch(/sound/);
+  });
+
+  it('badges a sound film that has no video', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({ ...village, dances: [{ ...village.dances[1], id: 'Ft.8.9+' }] });
+    expect(el.querySelector('.no-video')).not.toBeNull();
+    expect(el.querySelector('.sound-badge')).not.toBeNull();
+    expect(el.querySelector('.dance-name')!.textContent).toBe('<b>csárdás</b>');
+  });
 });

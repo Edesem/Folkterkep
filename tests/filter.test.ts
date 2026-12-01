@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boundsOf, dialectCounts, filterVillages, toGeoJSON } from '../src/lib/filter';
+import { boundsOf, dialectCounts, filterVillages, hasAudio, toGeoJSON, withAudioOnly } from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 const v = (id: string, dialects: string[], n = 1): Village => ({
@@ -29,7 +29,7 @@ describe('toGeoJSON', () => {
   it('makes one point per village carrying its name and dance count', () => {
     const fc = toGeoJSON([v('Szék', ['Mezőség'], 3)]);
     expect(fc.features[0]).toEqual({
-      type: 'Feature', id: 0,
+      type: 'Feature',
       properties: { id: 'Szék', name: 'Szék', dances: 3, dialect: 'Mezőség' },
       geometry: { type: 'Point', coordinates: [19, 47] },
     });
@@ -44,5 +44,50 @@ describe('boundsOf', () => {
   });
   it('returns null for no villages', () => {
     expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe('hasAudio', () => {
+  const d = (id: string, name = 'csárdás') => ({ id, name, year: null, dialect: null, type: null, youtube: null, collectors: [] });
+  it('treats a record id ending in "+" as a sound film', () => {
+    expect(hasAudio(d('Ft.277.5+'))).toBe(true);
+    expect(hasAudio(d('Ft.277.3-4a-c+'))).toBe(true);
+  });
+  it('treats other films as silent', () => {
+    expect(hasAudio(d('Ft.234.13'))).toBe(false);
+    expect(hasAudio(d('Ft.2+3.1'))).toBe(false);
+  });
+});
+
+describe('withAudioOnly', () => {
+  it('keeps only sound films and drops villages left with none', () => {
+    const a = v('a', ['Mezőség'], 3);
+    a.dances[1].id = 'a.1+';
+    const out = withAudioOnly([a, v('b', ['Kalotaszeg'], 2)]);
+    expect(out.map((x) => x.id)).toEqual(['a']);
+    expect(out[0].dances.map((x) => x.id)).toEqual(['a.1+']);
+    expect(a.dances).toHaveLength(3);
+  });
+  it('narrows a village to the dialects of its sound films, keeping their order', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg', 'Bácska'], 3);
+    a.dances[0].dialect = 'Mezőség';
+    a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: 'Bácska' };
+    a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Kalotaszeg', 'Bácska']);
+  });
+  it('adds no dialect for a sound film without one', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg'], 3);
+    a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
+    a.dances[2] = { ...a.dances[2], id: 'a.2+', dialect: 'Kalotaszeg' };
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Kalotaszeg']);
+    const b = v('b', ['Mezőség'], 2);
+    b.dances[1] = { ...b.dances[1], id: 'b.1+', dialect: null };
+    expect(withAudioOnly([b]).map((x) => [x.id, x.dialects])).toEqual([['b', []]]);
+  });
+  it('narrows the dialects the same way when every film has sound', () => {
+    const a = v('a', ['Mezőség', 'Kalotaszeg'], 2);
+    a.dances[0] = { ...a.dances[0], id: 'a.0+', dialect: 'Mezőség' };
+    a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
+    expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség']);
   });
 });

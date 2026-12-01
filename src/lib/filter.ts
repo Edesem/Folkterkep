@@ -1,5 +1,5 @@
 import type { Bounds } from '../config';
-import type { Village } from '../types';
+import type { DanceRecord, Village } from '../types';
 
 export interface DialectCount { name: string; count: number }
 
@@ -12,6 +12,30 @@ export function dialectCounts(villages: Village[]): DialectCount[] {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'hu'));
 }
 
+/**
+ * Whether a film has its original sound. The archive marks sound films with a "+" at the end of
+ * the record id (e.g. "Ft.277.5+"); their YouTube titles end in "szinkron" (synchronised sound),
+ * but the titles are not in our data, so the id is the test.
+ */
+export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id);
+
+/**
+ * Villages keeping only their sound films; villages without any sound film are dropped.
+ * A village's dialects narrow to those its remaining films belong to, in their original order.
+ * A film without a dialect adds none, so a village whose sound films have no dialect is shown
+ * but not listed under any dialect.
+ */
+export function withAudioOnly(villages: Village[]): Village[] {
+  const out: Village[] = [];
+  for (const v of villages) {
+    const dances = v.dances.filter(hasAudio);
+    if (!dances.length) continue;
+    const dialects = v.dialects.filter((d) => dances.some((x) => x.dialect === d));
+    out.push({ ...v, dances, dialects });
+  }
+  return out;
+}
+
 /** Villages having at least one of the selected dialects; all villages when nothing is selected. */
 export function filterVillages(villages: Village[], selected: ReadonlySet<string>): Village[] {
   if (selected.size === 0) return villages;
@@ -21,9 +45,9 @@ export function filterVillages(villages: Village[], selected: ReadonlySet<string
 export function toGeoJSON(villages: Village[]) {
   return {
     type: 'FeatureCollection' as const,
-    features: villages.map((v, i) => ({
+    // The map source promotes `properties.id` (the village id) to the feature id.
+    features: villages.map((v) => ({
       type: 'Feature' as const,
-      id: i,
       properties: { id: v.id, name: v.hu, dances: v.dances.length, dialect: v.dialects[0] ?? null },
       geometry: { type: 'Point' as const, coordinates: [v.lon, v.lat] },
     })),
