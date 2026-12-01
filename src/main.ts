@@ -208,6 +208,8 @@ $('historic-toggle').addEventListener('change', () => {
 });
 // Paint the regions legend key from the dialect palette; unticking the toggle leaves villages only.
 document.querySelector<HTMLElement>('.key-regions')?.style.setProperty('--regions-key', regionsKey());
+// The browser may have restored the 1914 box unticked: match its legend row before the map loads.
+$('historic-sub').classList.toggle('off', !historicOn());
 $('regions-toggle').addEventListener('change', () => { if (ready) syncRegions(); });
 
 const sidebarToggle = $('sidebar-toggle');
