@@ -167,10 +167,11 @@ function renderStats() {
 }
 
 function applyFilter() {
+  // Clear the highlight before the villages are re-indexed, or it would stick to another village.
+  setActive(null);
   pool = audioOnly ? withAudioOnly(villages) : villages;
   shown = filterVillages(pool, selected);
   (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
-  activeId = null;
   renderStats();
   renderFilters();
   syncRegions();
