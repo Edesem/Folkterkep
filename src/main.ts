@@ -76,7 +76,8 @@ const selected = new Set<string>();
 let audioOnly = false;
 /** Villages left after the sound filter, before the dialect filter (recomputed in applyFilter). */
 let pool: Village[] = [];
-let activeId: number | null = null;
+/** Village id of the highlighted dot. */
+let activeId: string | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
 const regionLabels = new Map<string, HTMLElement>();
@@ -216,12 +217,19 @@ $('sound-switch').addEventListener('click', (e) => {
   if (!shown.some(inOpenView)) frameVillages();
 });
 
-/** Whether a village is on screen and not under the floating sidebar. */
+/** Whether a village is on the map's screen area and not under the sidebar or village panel as they are now. */
 function inOpenView(v: Village): boolean {
-  const el = map.getContainer();
-  const covered: { left?: number; top?: number } = coveredBySidebar();
+  const box = map.getContainer().getBoundingClientRect();
   const p = map.project([v.lon, v.lat]);
-  return p.x >= (covered.left ?? 0) && p.x <= el.clientWidth && p.y >= (covered.top ?? 0) && p.y <= el.clientHeight;
+  const x = box.left + p.x;
+  const y = box.top + p.y;
+  if (x < box.left || x > box.right || y < box.top || y > box.bottom) return false;
+  return !['sidebar', 'panel'].some((id) => {
+    const el = $(id);
+    if (el.hidden) return false;
+    const r = el.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  });
 }
 $('clear-filter').addEventListener('click', () => { selected.clear(); applyFilter(); closePanel(); frameVillages(); });
 
@@ -242,7 +250,7 @@ sidebarToggle.addEventListener('click', () => {
 if (matchMedia(PHONE).matches) sidebarToggle.click();
 
 /* ---------- village panel ---------- */
-function setActive(id: number | null) {
+function setActive(id: string | null) {
   if (activeId !== null) map.setFeatureState({ source: 'villages', id: activeId }, { active: false });
   activeId = id;
   if (id !== null) map.setFeatureState({ source: 'villages', id }, { active: true });
@@ -254,7 +262,7 @@ function openVillage(index: number) {
   const v = shown[index];
   if (!v) return;
   openIndex = index;
-  setActive(index);
+  setActive(v.id);
   $('panel-body').innerHTML = renderVillagePanel(v);
   $('panel').hidden = false;
   $('panel-body').scrollTop = 0;

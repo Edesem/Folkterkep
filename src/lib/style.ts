@@ -48,7 +48,8 @@ export function buildStyle(dataPath: string): StyleSpecification {
       rivers: { type: 'geojson', data: `${dataPath}rivers.geojson` },
       lakes: { type: 'geojson', data: `${dataPath}lakes.geojson` },
       borders: { type: 'geojson', data: `${dataPath}borders.geojson` },
-      villages: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      // Keyed by village id, so highlights stay on the right village while new data is applied.
+      villages: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } },
