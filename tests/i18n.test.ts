@@ -29,10 +29,11 @@ describe('the page before any script has run', () => {
   });
   it('carries the Hungarian text of every marked element', () => {
     setLang('hu');
-    for (const m of html.matchAll(/data-i18n="(\w+)"[^>]*>([^<]*)</g)) {
-      const text = m[2].trim().replace(/\s+/g, ' ');
-      if (text) expect(text, m[1]).toBe(t(m[1] as Parameters<typeof t>[0]));
-    }
+    const pairs = [...html.matchAll(/data-i18n="(\w+)"[^>]*>([^<]*)</g)]
+      .map((m) => [m[1], m[2].trim().replace(/\s+/g, ' ')])
+      .filter(([, text]) => text);
+    expect(pairs.length).toBeGreaterThan(20);
+    expect(pairs).toEqual(pairs.map(([key]) => [key, t(key as Parameters<typeof t>[0])]));
     setLang('en');
   });
 });
