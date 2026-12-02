@@ -445,17 +445,26 @@ html[data-theme='archive'] .village-tip-open strong {
 }
 
 /* ---------- labels on the map ---------- */
+/* Dialect names sit on a paper plate, like a label pasted on the sheet: the hatching behind is too busy to read on. */
 html[data-theme='archive'] .region-label {
   font: 700 12px/1 var(--sans);
-  letter-spacing: 0.17em;
+  letter-spacing: 0.15em;
   color: #1d140d;
+  background: rgba(251, 246, 228, 0.94);
+  padding: 4px 9px 4px 7px;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px #5a4c3a;
+  text-shadow: none;
 }
 html[data-theme='archive'] body.zoomed-out .region-label {
   font-size: 11px;
 }
+/* City and river names are outlined in paper (stroke under fill), so they hold up on the hatching. */
 html[data-theme='archive'] .city-name {
   font: 400 13.5px var(--serif);
   letter-spacing: 0.01em;
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
 }
 html[data-theme='archive'] .city-major .city-name {
   font: 700 15px var(--serif);
@@ -481,6 +490,8 @@ html[data-theme='archive'] .city-major .city-dot {
 html[data-theme='archive'] .river-label {
   font: italic 500 13.5px/1 var(--serif);
   letter-spacing: 0.1em;
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
 }
 html[data-theme='archive'] .river-major {
   font-size: 16px;

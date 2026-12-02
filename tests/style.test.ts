@@ -116,12 +116,16 @@ describe('dialect colours', () => {
 });
 
 describe('pattern layer', () => {
-  it.each(THEME_IDS)('fades in with zoom as the %s palette says', (id) => {
+  it.each(THEME_IDS)('ramps up with zoom as the %s palette says', (id) => {
     const pat = buildStyle('data/', PALETTES[id]).layers.find((l) => l.id === 'dialect-pattern') as {
       paint: Record<string, unknown>;
     };
-    const [from, to] = PALETTES[id].patternFade;
-    expect(pat.paint['fill-opacity']).toEqual(['interpolate', ['linear'], ['zoom'], from, 0, to, 1]);
+    expect(pat.paint['fill-opacity']).toEqual([
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      ...PALETTES[id].patternRamp.flat(),
+    ]);
   });
 });
 

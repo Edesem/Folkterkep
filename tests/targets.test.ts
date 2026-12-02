@@ -97,24 +97,28 @@ describe('film-to-card gap matches the dialog edge gap', () => {
   });
 });
 
-describe('Kékfestő map labels', () => {
-  const kekfesto = readFileSync('src/themes/kekfesto.css', 'utf8');
-  const label = declarations("html[data-theme='kekfesto'] .region-label", kekfesto);
+describe.each(['archive', 'kekfesto'] as const)('%s map labels', (id) => {
+  const css = readFileSync(`src/themes/${id}.css`, 'utf8');
+  const label = declarations(`html[data-theme='${id}'] .region-label`, css);
   const plate = /background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(label);
-  it('sit on a dark plate, so the busy fills behind them do not matter', () => {
+  const hexColor = /(?:^|[\s;])color:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/i.exec(label)![1];
+  const text = rgb(`#${hexColor.length === 3 ? [...hexColor].map((c) => c + c).join('') : hexColor}`);
+  it('sit on a solid plate, so the busy fills behind them do not matter', () => {
     expect(plate).not.toBeNull();
     expect(Number(plate![4])).toBeGreaterThanOrEqual(0.7);
   });
-  it('are readable (7:1) on the plate over the brightest region wash', () => {
-    const p = PALETTES.kekfesto;
+  it('are readable (7:1) on the plate over the brightest and the darkest region wash', () => {
+    const p = PALETTES[id];
     const land = rgb(p.land);
     const washes = p.shades.flat().map((c) => over(rgb(c), p.fillOpacity[0], land));
-    const bright = washes.sort((a, b) => b[0] + b[1] + b[2] - (a[0] + a[1] + a[2]))[0];
+    const sum = (c: number[]) => c[0] + c[1] + c[2];
+    const sorted = [...washes].sort((a, b) => sum(b) - sum(a));
     const plateRgb = [Number(plate![1]), Number(plate![2]), Number(plate![3])];
-    expect(contrast([255, 255, 255], over(plateRgb, Number(plate![4]), bright))).toBeGreaterThanOrEqual(7);
+    for (const under of [sorted[0], sorted[sorted.length - 1]])
+      expect(contrast(text, over(plateRgb, Number(plate![4]), under))).toBeGreaterThanOrEqual(7);
   });
-  it('outline city and river names so they hold up on the fills', () => {
-    expect(declarations("html[data-theme='kekfesto'] .city-name", kekfesto)).toMatch(/-webkit-text-stroke/);
-    expect(declarations("html[data-theme='kekfesto'] .river-label", kekfesto)).toMatch(/-webkit-text-stroke/);
+  it('outline city and river names in the ground colour so they hold up on the fills', () => {
+    expect(declarations(`html[data-theme='${id}'] .city-name`, css)).toMatch(/-webkit-text-stroke/);
+    expect(declarations(`html[data-theme='${id}'] .river-label`, css)).toMatch(/-webkit-text-stroke/);
   });
 });

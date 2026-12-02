@@ -70,7 +70,7 @@ export function buildStyle(dataPath: string, p: Palette = getPalette()): StyleSp
         type: 'fill',
         source: 'dialects',
         paint: {
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], p.patternFade[0], 0, p.patternFade[1], 1],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], ...p.patternRamp.flat()],
           'fill-pattern': [
             'match',
             ['get', 'color'],

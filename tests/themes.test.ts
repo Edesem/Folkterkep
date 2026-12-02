@@ -107,23 +107,51 @@ describe('the new directions', () => {
   });
 });
 
-describe('Kékfestő keeps its motifs quiet', () => {
-  const k = PALETTES.kekfesto;
-  it('draws the motifs faint and small', () => {
-    expect(k.patternOpacity).toBeLessThanOrEqual(0.5);
-    expect(k.motifScale).toBeLessThanOrEqual(1.3);
+/** Opacity of a pattern at a zoom: the tile's own opacity times the layer's ramp (linear between stops). */
+const effectiveOpacity = (p: Palette, zoom: number): number => {
+  const r = p.patternRamp;
+  let layer = r[r.length - 1][1];
+  if (zoom <= r[0][0]) layer = r[0][1];
+  else
+    for (let i = 1; i < r.length; i++)
+      if (zoom <= r[i][0]) {
+        const [z0, o0] = r[i - 1];
+        const [z1, o1] = r[i];
+        layer = o0 + ((o1 - o0) * (zoom - z0)) / (z1 - z0);
+        break;
+      }
+  return p.patternOpacity * layer;
+};
+
+describe.each(['archive', 'kekfesto'] as const)('%s keeps its patterns quiet', (id) => {
+  const p = PALETTES[id];
+  it('shows no pattern zoomed out, where regions are small and tiles would be cut off', () => {
+    expect(p.patternRamp[0][1]).toBe(0);
+    expect(p.patternRamp[0][0]).toBeGreaterThanOrEqual(5.5);
+    expect(effectiveOpacity(p, 5.5)).toBe(0);
   });
-  it('fades the motifs in only once zoomed in, so small regions are not full of cut-off tiles', () => {
-    expect(k.patternFade[0]).toBeGreaterThanOrEqual(6);
-    expect(k.patternFade[1]).toBeGreaterThan(k.patternFade[0]);
+  it('grows steadily more visible as you zoom in, but only a little', () => {
+    const at = [7, 8, 9, 10, 11].map((z) => effectiveOpacity(p, z));
+    for (let i = 1; i < at.length; i++) expect(at[i]).toBeGreaterThanOrEqual(at[i - 1]);
+    expect(at[1]).toBeGreaterThanOrEqual(0.35);
+    expect(at[1]).toBeLessThanOrEqual(0.55);
+    expect(at[4]).toBeLessThanOrEqual(0.75);
+    expect(at[4] / at[1]).toBeLessThanOrEqual(1.6);
+  });
+  it('has a ramp that starts at nothing, rises in zoom order and ends fully on', () => {
+    const r = p.patternRamp;
+    expect(r[r.length - 1][1]).toBe(1);
+    for (let i = 1; i < r.length; i++) {
+      expect(r[i][0]).toBeGreaterThan(r[i - 1][0]);
+      expect(r[i][1]).toBeGreaterThanOrEqual(r[i - 1][1]);
+    }
   });
   it('keeps the washes light enough that labels stay readable', () => {
-    expect(k.fillOpacity[0]).toBeLessThanOrEqual(0.38);
+    expect(p.fillOpacity[0]).toBeLessThanOrEqual(0.42);
   });
 });
-describe('every palette gives a pattern fade-in', () => {
-  it.each(THEME_IDS)('%s has an increasing zoom range', (id) => {
-    const [a, b] = PALETTES[id].patternFade;
-    expect(b).toBeGreaterThan(a);
+describe('Kékfestő motifs are small', () => {
+  it('are drawn near their design size', () => {
+    expect(PALETTES.kekfesto.motifScale).toBeLessThanOrEqual(1.3);
   });
 });
