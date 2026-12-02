@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, it, expect } from 'vitest';
 import { setLang } from '../src/lib/i18n';
 import { renderSearchResults, searchDialects, searchVillages } from '../src/lib/search';
@@ -70,6 +71,16 @@ describe('renderSearchResults', () => {
     expect(list([{ ...v('Méra'), county: 'Kolozs', dances: [dance] }]).querySelector('.result-meta')!.textContent).toBe(
       'Kolozs vármegye · 1 film',
     );
+  });
+
+  it('puts the empty-search message and its hint on separate lines, in the same face', () => {
+    const li = list([]).querySelector('.no-results')!;
+    const parts = [...li.children];
+    expect(parts.map((p) => p.className)).toEqual(['no-results-title', 'no-results-hint']);
+    expect(parts[0].textContent).toBe('No village found');
+    expect(li.querySelector('.result-meta')).toBeNull();
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toMatch(/\.no-results-title,\s*\.no-results-hint \{[^}]*display: block;/);
   });
 
   it('makes one option per village with its id, Hungarian name, present-day name and country', () => {

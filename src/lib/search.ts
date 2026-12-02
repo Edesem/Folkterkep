@@ -79,7 +79,7 @@ export function searchDialects(pool: Village[], query: string, limit = 3): Diale
  */
 export function renderSearchResults(villages: Village[], dialects: DialectMatch[] = []): string {
   if (!villages.length && !dialects.length)
-    return `<li class="no-results">${esc(t('noVillageFound'))}<span class="result-meta">${esc(t('searchHint'))}</span></li>`;
+    return `<li class="no-results"><span class="no-results-title">${esc(t('noVillageFound'))}</span><span class="no-results-hint">${esc(t('searchHint'))}</span></li>`;
   const dialectOptions = dialects.map(
     (
       d,
