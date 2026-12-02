@@ -45,6 +45,8 @@ export interface Palette {
   /** Pattern drawn on each shade, so sub-regions differ by more than lightness. */
   patternKinds: readonly PatternKind[];
   patternOpacity: number;
+  /** Device pixels per CSS pixel of a pattern tile: below 2 draws its motifs larger on screen. */
+  patternScale: number;
 }
 
 /**
@@ -77,6 +79,7 @@ const archive: Palette = {
   patternInks: ['#1e4f48', '#6e5008', '#4b2446'],
   patternKinds: ['crosshatch', 'hatch', 'hatch-wide', 'stipple'],
   patternOpacity: 0.55,
+  patternScale: 2,
 };
 
 /**
@@ -108,7 +111,8 @@ const kekfesto: Palette = {
   fillOpacity: [0.46, 0.32],
   patternInks: ['#dbe7ff', '#fff4d2', '#ffe3ea'],
   patternKinds: ['dotstar', 'quatrefoil', 'leaf', 'flower'],
-  patternOpacity: 0.8,
+  patternOpacity: 0.85,
+  patternScale: 1.25,
 };
 
 export const PALETTES: Record<ThemeId, Palette> = { archive, kekfesto };

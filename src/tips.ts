@@ -11,6 +11,8 @@ export const selectedTip = new maplibregl.Popup({
   closeButton: false,
   closeOnClick: false,
   className: 'village-tip village-tip-open',
+  // Below the dot, so on a phone it falls in the band between the title card and the film list.
+  anchor: 'top',
   offset: 12,
   focusAfterOpen: false,
 });

@@ -46,8 +46,11 @@ describe('patternImage', () => {
     const p = PALETTES.kekfesto;
     const img = patternImage('rg-1', p);
     expect(img).not.toBeNull();
-    expect(img!.pixelRatio).toBe(2);
+    expect(img!.pixelRatio).toBe(p.patternScale);
     expect(img!.width).toBeGreaterThan(0);
+  });
+  it('draws the printed Kékfestő motifs larger on screen than the survey hatching', () => {
+    expect(PALETTES.kekfesto.patternScale).toBeLessThan(PALETTES.archive.patternScale);
   });
   it('ignores ids that are not region patterns', () => {
     expect(patternImage('marker-15', PALETTES.archive)).toBeNull();

@@ -159,6 +159,7 @@ a:focus-visible,
   font: 600 11px/1 var(--sans);
   letter-spacing: 0.06em;
   padding: 5px 9px;
+  min-height: 26px;
 }
 .seg button + button {
   border-left: 1px solid var(--line);
@@ -334,6 +335,7 @@ a:focus-visible,
 }
 .legend-row.toggle {
   cursor: pointer;
+  min-height: 26px;
 }
 .legend-row input {
   appearance: none;
@@ -417,7 +419,7 @@ a:focus-visible,
 }
 .stats {
   margin: 4px 0 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--faint);
 }
 .stats.error {
@@ -437,6 +439,7 @@ a:focus-visible,
   border-radius: 7px;
   cursor: pointer;
   color: var(--text);
+  min-height: 28px;
 }
 .dialect:hover {
   background: var(--hover-row);
@@ -474,7 +477,7 @@ a:focus-visible,
 .dialect-count {
   color: var(--faint);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dialect input:indeterminate {
   background: var(--accent);
@@ -680,21 +683,23 @@ a:focus-visible,
 }
 .dance-body p {
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .dance-body .collectors {
   color: var(--faint);
 }
 .source {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12.5px;
   color: var(--faint);
-  text-decoration: none;
-  border-bottom: 1px dotted var(--faint);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 .source:hover {
   color: var(--gold);
-  border-color: var(--gold);
 }
 
 /* ---------- player ---------- */
@@ -866,6 +871,7 @@ body.zoomed-out .river-label:not(.river-major) {
 .maplibregl-ctrl-attrib {
   background: var(--attrib-bg) !important;
   color: var(--faint);
+  font-size: 12px;
 }
 .maplibregl-ctrl-attrib,
 .maplibregl-ctrl-attrib-inner {
@@ -910,19 +916,23 @@ body.zoomed-out .river-label:not(.river-major) {
     bottom: 0;
     width: auto;
     /* Short screens (a phone in landscape) keep a band of map below the title card for the village. */
-    max-height: min(62vh, 100vh - 260px);
+    max-height: min(62vh, 100vh - 338px);
     border-radius: 16px 16px 0 0;
   }
   .dance {
     grid-template-columns: 112px 1fr;
   }
+  /* Keep the attribution clear of the zoom buttons: it wraps instead of running under them. */
   .maplibregl-ctrl-bottom-left {
     left: 0;
+    right: calc(var(--edge) * 2 + 31px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
@@ -932,4 +942,29 @@ body.zoomed-out .river-label:not(.river-major) {
   margin-top: 10px;
   font-size: 12.5px;
   color: var(--gold);
+}
+
+/* ---------- touch screens: bigger targets than a mouse needs ---------- */
+@media (pointer: coarse) {
+  .seg button {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+  .dialect,
+  .legend-row.toggle {
+    min-height: 40px;
+  }
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  #search {
+    min-height: 40px;
+  }
+  .group-toggle {
+    width: 36px;
+  }
+  .source {
+    min-height: 32px;
+  }
 }

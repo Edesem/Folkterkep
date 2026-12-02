@@ -22,12 +22,13 @@ export const LAYOUT = {
   /** Compact screens: the most of the screen height the #panel bottom sheet takes (62vh). */
   sheetHeight: 0.62,
   /** Compact screens: map height always left between the title card and the sheet, for the open village. */
-  minVillageBand: 80,
+  minVillageBand: 150,
   /**
    * Compact screens: bottom edge of the collapsed title card with the search box (rendered, not set
-   * in CSS). 159px when the title fits on one line; 176px on a 360px-wide phone, where it wraps.
+   * in CSS): 178–183px in both themes on a 390px phone with the title on one line. A 360px phone in
+   * Kékfestő wraps the English title and reaches 198px.
    */
-  compactCardHeight: 176,
+  compactCardHeight: 184,
 } as const;
 
 export const COMPACT_QUERY = `(max-width: ${LAYOUT.compactMaxWidth}px)`;

@@ -173,5 +173,5 @@ export function patternImage(id: string, palette: Palette): (PatternImage & { pi
   const ink = palette.patternInks[Math.floor(slot / perGroup)];
   if (ink === undefined) return null;
   const kind = palette.patternKinds[slot % perGroup];
-  return { ...renderPattern(kind, ink, palette.patternOpacity), pixelRatio: SCALE };
+  return { ...renderPattern(kind, ink, palette.patternOpacity), pixelRatio: palette.patternScale };
 }

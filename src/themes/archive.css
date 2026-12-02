@@ -109,8 +109,8 @@ html[data-theme='archive'] .seg button[aria-pressed='true'] {
 html[data-theme='archive'] .look h2,
 html[data-theme='archive'] .sound-filter h2,
 html[data-theme='archive'] .filter-head h2 {
-  font: 700 11.5px/1 var(--typed);
-  letter-spacing: 0.14em;
+  font: 700 12.5px/1 var(--sans);
+  letter-spacing: 0.1em;
   color: var(--muted);
 }
 html[data-theme='archive'] #search {
@@ -267,11 +267,9 @@ html[data-theme='archive'] .dance-body .collectors {
 html[data-theme='archive'] .source {
   font: 400 12.5px var(--typed);
   color: var(--muted);
-  border-bottom: 1px dotted var(--muted);
 }
 html[data-theme='archive'] .source:hover {
   color: var(--gold);
-  border-color: var(--gold);
 }
 /* The thumbnail is a frame of film: dark gate with a sprocket edge each side. */
 html[data-theme='archive'] .video {
@@ -331,7 +329,6 @@ html[data-theme='archive'] .sound-badge {
   color: var(--stamp);
   border: 1.5px solid var(--stamp);
   border-radius: 2px;
-  transform: rotate(-2deg);
   vertical-align: 3px;
   margin-left: 6px;
 }
@@ -389,9 +386,7 @@ html[data-theme='archive'] dl.record {
   margin: 0;
 }
 html[data-theme='archive'] dl.record dt {
-  font: 700 11px/1.2 var(--typed);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: italic 500 14.5px/1.2 var(--serif);
   color: var(--muted);
   margin: 0;
   padding-top: 6px;
@@ -422,7 +417,7 @@ html[data-theme='archive'] .record-card::after {
 html[data-theme='archive'] .village-tip .maplibregl-popup-content {
   position: relative;
   min-width: 132px;
-  padding: 7px 11px 18px;
+  padding: 7px 11px 8px;
   background: var(--grain), #fbf6e4;
   color: var(--text);
   border: 1px solid #2a1f16;
@@ -449,18 +444,6 @@ html[data-theme='archive'] .village-tip em {
   display: block;
   font: 400 12px var(--typed);
   color: var(--gold);
-}
-html[data-theme='archive'] .village-tip .maplibregl-popup-content::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  width: 7px;
-  height: 7px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: #33281d;
-  box-shadow: inset 0 1px 1px #000;
 }
 /* The open village's card is the filed one: ink head, heavier edge. */
 html[data-theme='archive'] .village-tip-open .maplibregl-popup-content {
@@ -547,12 +530,17 @@ html[data-theme='archive'] .maplibregl-ctrl-attrib-button {
   html[data-theme='archive'] .panel-head h2 {
     font-size: 26px;
   }
+  html[data-theme='archive'] .player-frame .close {
+    top: 6px;
+    right: 6px;
+  }
   html[data-theme='archive'] .player-frame {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'film'
       'card';
     padding: 10px;
+    padding-top: 50px;
   }
   html[data-theme='archive'] .record-card {
     margin: 12px 0 0;

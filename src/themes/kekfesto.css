@@ -13,8 +13,9 @@ html[data-theme='kekfesto'] {
   --muted: #b7c4e8;
   --faint: #93a6d6;
   --accent: #efe6c8;
-  --accent-soft: rgba(242, 182, 63, 0.16);
-  --gold: #f6cd6b;
+  --accent-soft: rgba(159, 180, 226, 0.16);
+  /* Linen, not saffron: saffron is kept for the villages and the one open village. */
+  --gold: #efe6c8;
   --historic: #efe5c8;
   --border-now: #9fb4e2;
   --radius: 5px;
@@ -60,19 +61,14 @@ html[data-theme='kekfesto'] .card {
   backdrop-filter: none;
   background: var(--card);
   border: 1px solid rgba(166, 188, 235, 0.45);
-  /* a second fine line, inset like the edge of a printed cloth */
-  box-shadow:
-    inset 0 0 0 4px var(--card-solid),
-    inset 0 0 0 5px rgba(166, 188, 235, 0.22),
-    var(--shadow);
+  box-shadow: var(--shadow);
 }
 html[data-theme='kekfesto'] .brand {
   padding: 22px 22px 14px;
   position: relative;
 }
 /* Printed band across the top of the sidebar. */
-html[data-theme='kekfesto'] #sidebar::before,
-html[data-theme='kekfesto'] .panel-head::before {
+html[data-theme='kekfesto'] #sidebar::before {
   content: '';
   display: block;
   height: 8px;
@@ -92,18 +88,7 @@ html[data-theme='kekfesto'] .find {
   padding: 0 14px 14px 22px;
 }
 html[data-theme='kekfesto'] #sidebar:not(.collapsed) .find {
-  border-bottom: 0;
-  position: relative;
-}
-html[data-theme='kekfesto'] #sidebar:not(.collapsed) .find::after {
-  content: '';
-  position: absolute;
-  left: 9px;
-  right: 9px;
-  bottom: 0;
-  height: 10px;
-  background: var(--print-vine) repeat-x center / 24px 10px;
-  opacity: 0.6;
+  border-bottom: 1px solid var(--line);
 }
 html[data-theme='kekfesto'] #filters {
   padding: 18px 22px 16px;
@@ -118,7 +103,7 @@ html[data-theme='kekfesto'] .seg {
   border-radius: 4px;
 }
 html[data-theme='kekfesto'] .seg button {
-  font: 600 11.5px/1 var(--sans);
+  font: 600 12.5px/1 var(--sans);
   letter-spacing: 0.02em;
   padding-inline: 6px;
 }
@@ -132,9 +117,9 @@ html[data-theme='kekfesto'] .seg button + button {
 html[data-theme='kekfesto'] .look h2,
 html[data-theme='kekfesto'] .sound-filter h2,
 html[data-theme='kekfesto'] .filter-head h2 {
-  font: 600 11.5px/1 var(--sans);
-  letter-spacing: 0.16em;
-  color: var(--gold);
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.14em;
+  color: var(--muted);
 }
 html[data-theme='kekfesto'] #search {
   background: var(--field);
@@ -156,7 +141,7 @@ html[data-theme='kekfesto'] .search-results [role='option'] {
 }
 html[data-theme='kekfesto'] .search-results [aria-selected='true'] {
   background: #1d2f70;
-  box-shadow: inset 0 0 0 1px rgba(246, 205, 107, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(239, 230, 200, 0.6);
 }
 html[data-theme='kekfesto'] .result-name {
   font-weight: 600;
@@ -216,14 +201,11 @@ html[data-theme='kekfesto'] .swatch {
 html[data-theme='kekfesto'] .panel-head {
   background: var(--card-solid);
   border-bottom: 0;
-  padding: 0 52px 16px 0;
+  padding: 20px 52px 16px 0;
   z-index: 1;
 }
 html[data-theme='kekfesto'] .panel-head > * {
   margin-left: 22px;
-}
-html[data-theme='kekfesto'] .panel-head::before {
-  margin: 9px 9px 14px;
 }
 html[data-theme='kekfesto'] .panel-head::after {
   content: '';
@@ -284,7 +266,7 @@ html[data-theme='kekfesto'] .dance:hover .video,
 html[data-theme='kekfesto'] .video:focus-visible {
   box-shadow:
     0 0 0 3px #0a1230,
-    0 0 0 4px #f2b63f;
+    0 0 0 4px #efe6c8;
 }
 html[data-theme='kekfesto'] .play {
   background: rgba(239, 230, 200, 0.94);
@@ -293,7 +275,7 @@ html[data-theme='kekfesto'] .play::after {
   border-left-color: #0a1230;
 }
 html[data-theme='kekfesto'] .video:hover .play {
-  background: #f2b63f;
+  background: #fff;
 }
 html[data-theme='kekfesto'] .sound-badge {
   color: var(--gold);
@@ -303,7 +285,6 @@ html[data-theme='kekfesto'] .sound-badge {
 }
 html[data-theme='kekfesto'] .source {
   letter-spacing: 0.02em;
-  border-bottom-color: var(--faint);
 }
 html[data-theme='kekfesto'] .no-video {
   border-radius: 2px;
@@ -319,10 +300,7 @@ html[data-theme='kekfesto'] .player-frame {
   background: var(--card);
   border: 1px solid rgba(166, 188, 235, 0.45);
   border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 7px var(--card-solid),
-    inset 0 0 0 8px rgba(166, 188, 235, 0.22),
-    0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   padding: 20px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
@@ -367,10 +345,10 @@ html[data-theme='kekfesto'] dl.record {
   margin: 0;
 }
 html[data-theme='kekfesto'] dl.record dt {
-  font: 600 11px/1.2 var(--sans);
+  font: 600 12px/1.2 var(--sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--muted);
   padding-top: 9px;
 }
 html[data-theme='kekfesto'] dl.record dd {
@@ -471,8 +449,19 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
   html[data-theme='kekfesto'] #panel {
     border-radius: 14px 14px 0 0;
   }
+  html[data-theme='kekfesto'] #sidebar::before {
+    height: 6px;
+    margin: 6px 9px 0;
+  }
   html[data-theme='kekfesto'] .brand {
-    padding: 14px 18px 10px;
+    padding: 8px 18px 8px;
+    row-gap: 4px;
+  }
+  html[data-theme='kekfesto'] .lede {
+    font-size: 13.5px;
+  }
+  html[data-theme='kekfesto'] .find {
+    padding-bottom: 10px;
   }
   html[data-theme='kekfesto'] .brand h1 {
     font-size: 19px;
@@ -480,12 +469,17 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
   html[data-theme='kekfesto'] .panel-head h2 {
     font-size: 26px;
   }
+  html[data-theme='kekfesto'] .player-frame .close {
+    top: 8px;
+    right: 8px;
+  }
   html[data-theme='kekfesto'] .player-frame {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'film'
       'card';
     padding: 14px;
+    padding-top: 54px;
   }
   html[data-theme='kekfesto'] .record-card {
     margin: 14px 0 0;
