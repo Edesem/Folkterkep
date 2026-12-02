@@ -63,7 +63,7 @@ export function buildDialectRegions(points: DialectPoint[], radiusKm: number): R
     members.set(p.dialect, [...(members.get(p.dialect) ?? []), p]);
     const cell = voronoi.cellPolygon(i); // null for a duplicate location
     if (!cell) return;
-    const clipped = polygonClipping.intersection([cell as [number, number][]], circle(xy[i], radiusKm));
+    const clipped = polygonClipping.intersection([cell], circle(xy[i], radiusKm));
     if (clipped.length) pieces.set(p.dialect, [...(pieces.get(p.dialect) ?? []), ...clipped]);
   });
 

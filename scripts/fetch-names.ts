@@ -10,6 +10,7 @@
 import { chromium, type Page } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Village } from '../src/types';
+import type { ArchiveSearchResponse } from './lib/normalize';
 
 const PAGE_SIZE = 36;
 const MAX_PAGES = 200;
@@ -18,7 +19,7 @@ type Level = { level_1?: Term[] | null } | null | undefined;
 type Kind = 'dialects' | 'types';
 const TAXONOMY: Record<Kind, 'taxonomy_1' | 'taxonomy_2'> = { dialects: 'taxonomy_1', types: 'taxonomy_2' };
 
-const villages: Village[] = JSON.parse(readFileSync('public/data/villages.json', 'utf8'));
+const villages = JSON.parse(readFileSync('public/data/villages.json', 'utf8')) as Village[];
 const needed: Record<Kind, Set<string>> = {
   dialects: new Set(villages.flatMap((v) => v.dances.map((d) => d.dialect).filter((x): x is string => !!x))),
   types: new Set(villages.flatMap((v) => v.dances.map((d) => d.type).filter((x): x is string => !!x))),
@@ -32,12 +33,12 @@ function listen(page: Page, lang: 'en' | 'hu') {
   page.on('response', async (res) => {
     if (!res.url().includes('_msearch') || !(res.request().postData() ?? '').includes('"SearchResult"')) return;
     try {
-      const body = await res.json();
+      const body = (await res.json()) as ArchiveSearchResponse<Partial<Record<'taxonomy_1' | 'taxonomy_2', Level>>>;
       for (const r of body.responses) {
         total = r.hits.total.value;
         for (const h of r.hits.hits) {
           for (const kind of ['dialects', 'types'] as const) {
-            for (const t of (h._source[TAXONOMY[kind]] as Level)?.level_1 ?? []) names[lang][kind].set(t.id, t.name);
+            for (const t of h._source[TAXONOMY[kind]]?.level_1 ?? []) names[lang][kind].set(t.id, t.name);
           }
         }
       }

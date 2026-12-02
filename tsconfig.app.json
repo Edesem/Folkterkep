@@ -1,0 +1,9 @@
+{
+  // The browser app: DOM types, no Node types, so app code cannot use Node APIs.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

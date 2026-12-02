@@ -49,7 +49,7 @@ describe('buildDialectRegions', () => {
   it('places its label on the village nearest the middle of the region', () => {
     const a = fc.features.find((f) => f.properties.dialect === 'A')!;
     expect([[20, 47], [20.1, 47.05]]).toContainEqual(a.properties.label);
-    expect(contains(region('A'), a.properties.label as [number, number])).toBe(true);
+    expect(contains(region('A'), a.properties.label)).toBe(true);
   });
 
   it('stays within the radius of its villages', () => {

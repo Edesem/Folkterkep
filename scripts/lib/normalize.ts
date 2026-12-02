@@ -43,6 +43,11 @@ export interface RawDance {
   location_4?: Level | null;
 }
 
+/** What the archive's search endpoint (`_msearch`) answers for one listing page; `S` is the record shape read. */
+export interface ArchiveSearchResponse<S = RawDance> {
+  responses: { hits: { total: { value: number }; hits: { _id: string; _source: S }[] } }[];
+}
+
 const names = (l: Level | null | undefined): string[] => (l?.level_1 ?? []).map((x) => x.name);
 /** Value at index i, or the last value when the list is shorter (one county shared by several villages). */
 const at = (xs: string[], i: number): string => xs[Math.min(i, xs.length - 1)] ?? '';

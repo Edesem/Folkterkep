@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { IMPORTANT_RIVERS, pickRivers, riverNames, type River } from '../scripts/lib/rivers';
 
-type Props = { name: string | null; local: string | null };
 const line = (name: string | null, coordinates: number[][], local: string | null = name) =>
-  ({ type: 'Feature' as const, properties: { name, local } as Props, geometry: { type: 'LineString' as const, coordinates } });
+  ({ type: 'Feature' as const, properties: { name, local }, geometry: { type: 'LineString' as const, coordinates } });
 const fc = (...features: ReturnType<typeof line>[]) => ({ type: 'FeatureCollection' as const, features });
 
 describe('pickRivers', () => {

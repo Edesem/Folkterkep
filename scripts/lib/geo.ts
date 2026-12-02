@@ -2,11 +2,11 @@
 import type { Bounds } from '../../src/config';
 
 type Pos = number[];
-interface Geometry { type: string; coordinates: unknown }
+export interface Geometry { type: string; coordinates: unknown }
 export interface Feature<P = Record<string, unknown>, G extends Geometry = Geometry> { type: 'Feature'; properties: P; geometry: G }
 export interface FC<P = Record<string, unknown>, G extends Geometry = Geometry> { type: 'FeatureCollection'; features: Feature<P, G>[] }
 interface LineString { type: 'LineString'; coordinates: Pos[] }
-interface Point { type: 'Point'; coordinates: Pos }
+export interface Point { type: 'Point'; coordinates: Pos }
 
 /** Perpendicular distance from p to segment a–b (planar degrees; fine for simplification). */
 function segDist(p: Pos, a: Pos, b: Pos): number {
@@ -41,7 +41,10 @@ export function simplifyLine(coords: Pos[], tolerance: number): Pos[] {
 
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
-interface OsmWay { type: string; tags?: Record<string, string | undefined>; geometry?: { lat: number; lon: number }[] }
+/** An Overpass API answer (`out geom`); `remark` is set when the answer is partial. */
+export interface OverpassResponse { remark?: string; elements: OsmWay[] }
+
+export interface OsmWay { type: string; tags?: Record<string, string | undefined>; geometry?: { lat: number; lon: number }[] }
 
 /**
  * Throws unless an Overpass answer is complete and non-empty. A remark (e.g. a runtime timeout)
@@ -88,7 +91,7 @@ export function featuresInBounds<P, G extends Geometry>(fc: FC<P, G>, bounds: Bo
   };
 }
 
-type NEPlace = Feature<{ NAME: string; NAME_HU?: string | null; POP_MAX: number }, Point>;
+export type NEPlace = Feature<{ NAME: string; NAME_HU?: string | null; POP_MAX: number }, Point>;
 
 /** Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in Hungarian. */
 export function pickCities(fc: FC<NEPlace['properties'], Point>, bounds: Bounds, minPop: number): FC<{ name: string; local: string; pop: number }, Point> {
@@ -104,7 +107,7 @@ export function pickCities(fc: FC<NEPlace['properties'], Point>, bounds: Bounds,
   };
 }
 
-type NELake = Feature<{ name?: string | null; name_hu?: string | null }, Geometry>;
+export type NELake = Feature<{ name?: string | null; name_hu?: string | null }, Geometry>;
 
 /**
  * Natural Earth lakes inside the bounds as simplified MultiPolygons labelled in Hungarian.
