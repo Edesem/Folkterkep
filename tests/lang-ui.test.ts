@@ -33,6 +33,26 @@ describe('wireLangSwitch', () => {
     localStorage.clear();
   });
 
+  it('keeps a ?lang= in the address in step with the chosen language, so a reload keeps it', () => {
+    history.replaceState(null, '', '/?lang=hu&v=x#kekfesto');
+    document.body.innerHTML = PAGE;
+    setLang('hu');
+    wireLangSwitch(() => {});
+    document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click();
+    expect(location.search).toBe('?lang=en&v=x');
+    expect(location.hash).toBe('#kekfesto');
+    history.replaceState(null, '', '/');
+  });
+
+  it('adds no ?lang= to an address that had none', () => {
+    history.replaceState(null, '', '/?v=x');
+    document.body.innerHTML = PAGE;
+    wireLangSwitch(() => {});
+    document.querySelector<HTMLButtonElement>('[data-lang="hu"]')!.click();
+    expect(location.search).toBe('?v=x');
+    history.replaceState(null, '', '/');
+  });
+
   it('switches, saves and translates on a click, then lets the app re-render', () => {
     document.body.innerHTML = PAGE;
     let rerendered = 0;
