@@ -41,20 +41,37 @@ describe('renderPattern', () => {
   });
 });
 
+describe('motif size and sharpness', () => {
+  it('draws a tile larger when the motif scale is larger, at the same density', () => {
+    const small = renderPattern('quatrefoil', '#ffffff', 1, 2, 1);
+    const big = renderPattern('quatrefoil', '#ffffff', 1, 2, 2);
+    expect(big.width).toBeGreaterThan(small.width * 1.9);
+  });
+  it('keeps edges hard: most inked pixels are fully opaque or fully clear at high density', () => {
+    const img = renderPattern('quatrefoil', '#ffffff', 1, 3, 2);
+    const alphas = img.data.filter((_, i) => i % 4 === 3);
+    const inked = alphas.filter((a) => a > 0);
+    const solid = inked.filter((a) => a > 200);
+    expect(solid.length / inked.length).toBeGreaterThan(0.6);
+  });
+});
+
 describe('patternImage', () => {
-  it('builds the image for a region slot from the active palette, at double resolution', () => {
+  it('builds the image for a region slot from the palette, at the pixel ratio of the screen', () => {
     const p = PALETTES.kekfesto;
-    const img = patternImage('rg-1', p);
+    const img = patternImage('rg-1', p, 3);
     expect(img).not.toBeNull();
-    expect(img!.pixelRatio).toBe(p.patternScale);
+    // Drawn at the screen's own density and registered at that ratio, so MapLibre never resamples it.
+    expect(img!.pixelRatio).toBe(3);
+    expect(img!.width % 3).toBe(0);
     expect(img!.width).toBeGreaterThan(0);
   });
   it('draws the printed Kékfestő motifs larger on screen than the survey hatching', () => {
-    expect(PALETTES.kekfesto.patternScale).toBeLessThan(PALETTES.archive.patternScale);
+    expect(PALETTES.kekfesto.motifScale).toBeGreaterThan(PALETTES.archive.motifScale);
   });
   it('ignores ids that are not region patterns', () => {
-    expect(patternImage('marker-15', PALETTES.archive)).toBeNull();
-    expect(patternImage('rg-99', PALETTES.archive)).toBeNull();
+    expect(patternImage('marker-15', PALETTES.archive, 2)).toBeNull();
+    expect(patternImage('rg-99', PALETTES.archive, 2)).toBeNull();
   });
   it('draws the printed Kékfestő motifs: dot-star, four-petal cross, dotted leaf and six-petal flower', () => {
     expect(PALETTES.kekfesto.patternKinds).toEqual(['dotstar', 'quatrefoil', 'leaf', 'flower']);
@@ -66,7 +83,7 @@ describe('patternImage', () => {
   });
   it('gives different shades of one main dialect different motifs', () => {
     for (const p of [PALETTES.archive, PALETTES.kekfesto]) {
-      const sums = [0, 1, 2, 3].map((s) => patternImage(`rg-${s}`, p)!.data.join(','));
+      const sums = [0, 1, 2, 3].map((s) => patternImage(`rg-${s}`, p, 2)!.data.join(','));
       expect(new Set(sums).size).toBe(4);
     }
     expect(THEME_IDS).toContain('archive');

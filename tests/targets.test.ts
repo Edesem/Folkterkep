@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync('src/style.css', 'utf8');
 /** Declarations of the rule(s) for `selector` in a stylesheet (selector lists allowed). */
 const declarations = (selector: string, source = css) =>
-  [...source.matchAll(/(^|\n)([^{}@]+)\{([^}]*)\}/g)]
+  [...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(^|\n)([^{}@]+)\{([^}]*)\}/g)]
     .filter((m) => m[2].split(',').some((s) => s.trim() === selector))
     .map((m) => m[3])
     .join('\n');
@@ -27,5 +27,23 @@ describe('tap targets', () => {
     for (const sel of ['.source', '.stats', '.dance-body p', '.dialect-count'])
       expect(px(declarations(sel), 'font-size'), sel).toBeGreaterThanOrEqual(12);
     expect(px(declarations('.maplibregl-ctrl-attrib'), 'font-size')).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe('the open film dialog', () => {
+  const archive = readFileSync('src/themes/archive.css', 'utf8');
+  const kekfesto = readFileSync('src/themes/kekfesto.css', 'utf8');
+  it.each([
+    ['archive', archive],
+    ['kekfesto', kekfesto],
+  ])('centres the film and its record card against each other (%s)', (id, source) => {
+    expect(declarations(`html[data-theme='${id}'] .player-frame`, source)).toContain('align-items: center');
+  });
+  it('does not push the film frame wider than its column (no layout border on it)', () => {
+    expect(declarations("html[data-theme='archive'] .ratio", archive)).not.toMatch(/(^|\s)border:/);
+  });
+  it('has no punched hole on the Archive record card', () => {
+    expect(archive).not.toContain('.record-card::after');
+    expect(archive).not.toMatch(/punched hole/i);
   });
 });

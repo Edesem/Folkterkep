@@ -22,8 +22,6 @@ export const PATTERN_KINDS = [
 ] as const;
 export type PatternKind = (typeof PATTERN_KINDS)[number];
 
-/** Tiles are drawn at this many device pixels per CSS pixel, and registered with the same pixelRatio. */
-const SCALE = 2;
 const SQRT2 = Math.SQRT2;
 
 /** Position inside the tile, wrapped to [0, size). */
@@ -137,18 +135,33 @@ export interface PatternImage {
   data: Uint8ClampedArray;
 }
 
-/** One tile of `kind` in `ink` (#rrggbb) at `opacity` (0–1), with anti-aliased edges. */
-export function renderPattern(kind: PatternKind, ink: string, opacity: number): PatternImage {
+/**
+ * One tile of `kind` in `ink` (#rrggbb) at `opacity` (0–1), with anti-aliased edges.
+ *
+ * `ratio` is device pixels per CSS pixel: draw at the screen's own density and register the image
+ * at that pixelRatio, so MapLibre never resamples (resampling is what makes a small motif look
+ * like a blurry picture). `motifScale` enlarges the motif itself; the tile is rounded to a whole
+ * number of device pixels and the motif stretched by that rounding, so the tile still repeats.
+ */
+export function renderPattern(
+  kind: PatternKind,
+  ink: string,
+  opacity: number,
+  ratio = 2,
+  motifScale = 1,
+): PatternImage {
   const spec = kind === 'none' ? null : KINDS[kind];
-  const edge = spec?.size ?? 8;
-  const px = edge * SCALE;
+  const design = spec?.size ?? 8;
+  const px = Math.max(1, Math.round(design * motifScale * ratio));
   const data = new Uint8ClampedArray(px * px * 4);
   if (!spec) return { width: px, height: px, data };
+  // Device pixels per design unit, after rounding the tile to whole pixels.
+  const k = px / design;
   const [r, g, b] = hex(ink);
   for (let j = 0; j < px; j++)
     for (let i = 0; i < px; i++) {
-      const d = spec.dist((i + 0.5) / SCALE, (j + 0.5) / SCALE);
-      const a = Math.min(1, Math.max(0, 0.5 - (d - spec.half) * SCALE)) * opacity;
+      const d = spec.dist((i + 0.5) / k, (j + 0.5) / k);
+      const a = Math.min(1, Math.max(0, 0.5 - (d - spec.half) * k)) * opacity;
       const o = (j * px + i) * 4;
       data[o] = Math.round(r * a);
       data[o + 1] = Math.round(g * a);
@@ -163,9 +176,14 @@ export const patternId = (slot: number): string => `rg-${slot}`;
 
 /**
  * The image MapLibre asked for by id (`styleimagemissing`), or null for an id that is not a region
- * pattern. The slot's main dialect picks the ink, its shade picks the motif.
+ * pattern. The slot's main dialect picks the ink, its shade picks the motif. `ratio` is the screen's
+ * device pixel ratio (see renderPattern).
  */
-export function patternImage(id: string, palette: Palette): (PatternImage & { pixelRatio: number }) | null {
+export function patternImage(
+  id: string,
+  palette: Palette,
+  ratio: number,
+): (PatternImage & { pixelRatio: number }) | null {
   const m = /^rg-(\d+)$/.exec(id);
   if (!m) return null;
   const slot = Number(m[1]);
@@ -173,5 +191,5 @@ export function patternImage(id: string, palette: Palette): (PatternImage & { pi
   const ink = palette.patternInks[Math.floor(slot / perGroup)];
   if (ink === undefined) return null;
   const kind = palette.patternKinds[slot % perGroup];
-  return { ...renderPattern(kind, ink, palette.patternOpacity), pixelRatio: palette.patternScale };
+  return { ...renderPattern(kind, ink, palette.patternOpacity, ratio, palette.motifScale), pixelRatio: ratio };
 }

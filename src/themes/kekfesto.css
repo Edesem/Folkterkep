@@ -297,6 +297,7 @@ html[data-theme='kekfesto'] .player-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
   grid-template-areas: 'film card';
+  align-items: center;
   background: var(--card);
   border: 1px solid rgba(166, 188, 235, 0.45);
   border-radius: 6px;
@@ -315,7 +316,6 @@ html[data-theme='kekfesto'] .player-frame .close {
 }
 html[data-theme='kekfesto'] .ratio {
   grid-area: film;
-  align-self: start;
   border-radius: 2px;
   box-shadow:
     0 0 0 3px #0a1230,
@@ -326,7 +326,6 @@ html[data-theme='kekfesto'] .record-card {
   grid-area: card;
   margin: 0 0 0 22px;
   padding: 0;
-  align-self: stretch;
 }
 html[data-theme='kekfesto'] .record-card::before {
   content: '';
@@ -470,16 +469,20 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
     font-size: 26px;
   }
   html[data-theme='kekfesto'] .player-frame .close {
-    top: 8px;
-    right: 8px;
+    position: fixed;
+    top: 10px;
+    right: 10px;
+  }
+  html[data-theme='kekfesto'] .player {
+    padding-top: 64px;
   }
   html[data-theme='kekfesto'] .player-frame {
+    max-height: calc(100dvh - 80px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'film'
       'card';
     padding: 14px;
-    padding-top: 54px;
   }
   html[data-theme='kekfesto'] .record-card {
     margin: 14px 0 0;

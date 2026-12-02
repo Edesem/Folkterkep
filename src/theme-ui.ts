@@ -37,7 +37,8 @@ export function initTheme(): void {
 /** Draw region pattern tiles from the active palette when the style first asks for them. */
 export function registerPatterns(map: MapLibreMap): void {
   map.on('styleimagemissing', (e) => {
-    const img = patternImage(e.id, getPalette());
+    // Draw at the screen's own density, so the tile is never resampled.
+    const img = patternImage(e.id, getPalette(), Math.min(3, Math.max(2, Math.ceil(devicePixelRatio))));
     if (img && !map.hasImage(e.id)) map.addImage(e.id, img, { pixelRatio: img.pixelRatio });
   });
 }
