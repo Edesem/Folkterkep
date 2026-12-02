@@ -39,8 +39,8 @@
   --edge: 16px;
   --sidebar-width: 300px;
   --panel-width: 380px;
-  /* MapLibre's zoom in / zoom out buttons, stacked (2 × 29px) in a 1px border. */
-  --zoom-height: 60px;
+  /* The map controls stacked bottom right: whole kingdom, then zoom in / out (3 × 29px, borders), an edge apart. */
+  --zoom-height: calc(90px + var(--edge));
   color-scheme: dark;
 }
 
@@ -1101,6 +1101,11 @@ body.villages-far .village-label {
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
   filter: var(--ctrl-icon);
 }
+.maplibregl-ctrl-group .home-btn {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
 .maplibregl-ctrl-attrib {
   background: var(--attrib-bg) !important;
   color: var(--faint);
@@ -1218,19 +1223,19 @@ body.villages-far .village-label {
 /* ---------- touch screens: bigger targets than a mouse needs ---------- */
 @media (pointer: coarse) {
   .seg button {
-    min-height: 40px;
+    min-height: 44px;
     padding-inline: 12px;
   }
   .dialect,
   .legend-row.toggle {
-    min-height: 40px;
+    min-height: 44px;
   }
   .icon-btn {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
   #search {
-    min-height: 40px;
+    min-height: 44px;
   }
   .group-toggle {
     width: 36px;
@@ -1240,9 +1245,9 @@ body.villages-far .village-label {
     align-items: center;
     min-height: 44px;
   }
-  /* MapLibre's zoom buttons are 29px; the side sheet's bottom edge clears the taller pair. */
+  /* The map buttons grow to 44px; the side sheet's bottom edge clears the taller stack. */
   :root {
-    --zoom-height: 90px;
+    --zoom-height: calc(135px + var(--edge));
   }
   .maplibregl-ctrl-group button {
     width: 44px;

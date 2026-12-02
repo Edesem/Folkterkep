@@ -60,10 +60,17 @@ const MAX_START_ZOOM_IN = 2;
  * The opening view inside `limits` (the pan limits for a `width`×`height` px screen, part of it
  * covered by `insets`). On a portrait screen the wide region fills only a thin band, so zoom in by
  * the screen's height-to-width ratio (at most twice) around the centre of the free area, which stays
- * in place. Other screens open on the whole map.
+ * in place. Other screens open on the whole map. With a `region`, zoom in no further than keeps all of
+ * it across the screen, so a phone never opens with part of the kingdom cut off at the sides.
  */
-export function startBounds(limits: Bounds, width: number, height: number, insets: Insets = {}): Bounds {
-  const k = Math.min(MAX_START_ZOOM_IN, height / width);
+export function startBounds(
+  limits: Bounds,
+  width: number,
+  height: number,
+  insets: Insets = {},
+  region?: Bounds,
+): Bounds {
+  let k = Math.min(MAX_START_ZOOM_IN, height / width);
   if (k <= 1) return limits;
   const top = insets.top ?? 0;
   const left = insets.left ?? 0;
@@ -75,6 +82,10 @@ export function startBounds(limits: Bounds, width: number, height: number, inset
   // The centre of the free area, in Mercator units.
   const fx = x0 + ((left + (width - left) / 2) / width) * (x1 - x0);
   const fy = y1 - ((top + (height - top) / 2) / height) * (y1 - y0);
+  if (region) {
+    const [rw, re] = [toX(region[0][0]), toX(region[1][0])];
+    k = Math.max(1, Math.min(k, (fx - x0) / Math.max(fx - rw, 1e-12), (x1 - fx) / Math.max(re - fx, 1e-12)));
+  }
   return [
     [fromX(fx - (fx - x0) / k), fromY(fy - (fy - y0) / k)],
     [fromX(fx + (x1 - fx) / k), fromY(fy + (y1 - fy) / k)],

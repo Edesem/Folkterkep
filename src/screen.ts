@@ -1,0 +1,11 @@
+/** What the screen is like now: its layout size, the space the cards cover, and the user's motion setting. */
+import { COMPACT_QUERY, flyToPadding, sidebarInsets } from './lib/layout';
+
+/** Phones and tablets in portrait: the sidebar is a card on top, the village panel a bottom sheet. */
+export const isCompact = (): boolean => matchMedia(COMPACT_QUERY).matches;
+/** Screen space the sidebar covers. */
+export const insets = () => sidebarInsets(isCompact(), innerHeight, innerWidth);
+/** Padding that keeps a place clear of the sidebar and village panel. */
+export const cover = () => flyToPadding(isCompact(), innerHeight, innerWidth);
+/** Animation length, or none when the user asks for reduced motion. */
+export const motionMs = (ms: number): number => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);

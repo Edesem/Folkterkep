@@ -81,6 +81,18 @@ describe('startBounds', () => {
     expect(b[1][1]).toBeLessThan(50);
   });
 
+  it('never zooms in so far that the region is cut off at the sides', () => {
+    const region: Bounds = [
+      [12, 42],
+      [28, 48],
+    ];
+    const b = startBounds(limits, 390, 844, {}, region);
+    expect(b[0][0]).toBeLessThanOrEqual(12 + EPS);
+    expect(b[1][0]).toBeGreaterThanOrEqual(28 - EPS);
+    // Still zoomed in a little: the region is narrower than the limits.
+    expect(b[1][0] - b[0][0]).toBeLessThan(20);
+  });
+
   it('zooms in at most twice on a tall phone', () => {
     const b = startBounds(limits, 390, 844);
     expect(b[1][0] - b[0][0]).toBeCloseTo(10, 6);

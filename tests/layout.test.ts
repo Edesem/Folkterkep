@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COMPACT_QUERY, flyToPadding, framePadding, LAYOUT, SIDE_SHEET_QUERY, sidebarInsets } from '../src/lib/layout';
+import {
+  COMPACT_QUERY,
+  flyToPadding,
+  framePadding,
+  LAYOUT,
+  SIDE_SHEET_QUERY,
+  sidebarInsets,
+  VILLAGE_ZOOM,
+} from '../src/lib/layout';
 
 const css = readFileSync('src/style.css', 'utf8');
 /** Declarations of the first rule for `selector` (the wide-screen one; compact rules come later in a media query). */
@@ -35,8 +43,9 @@ describe('layout constants match style.css', () => {
   it('the attribution sits beside the sidebar instead of under it', () => {
     expect(rule('.maplibregl-ctrl-bottom-left')).toContain('left: calc(var(--edge) + var(--sidebar-width));');
   });
-  it('the village panel stops above the zoom buttons (two 29px buttons in a 1px border)', () => {
-    expect(rule(':root')).toContain('--zoom-height: 60px;');
+  it('the village panel stops above the map buttons (whole kingdom, zoom in and out)', () => {
+    // Three 30px buttons in two groups (whole kingdom; zoom in and out), with an edge between them.
+    expect(rule(':root')).toContain('--zoom-height: calc(90px + var(--edge));');
     expect(rule('#panel')).toContain('max-height: calc(100vh - 3 * var(--edge) - var(--zoom-height));');
   });
   it('short landscape screens put the village panel in a side sheet beside a narrower title card', () => {
@@ -105,5 +114,11 @@ describe('map padding', () => {
   });
   it('never asks for negative padding, even on a very short screen', () => {
     expect(flyToPadding(true, 200).bottom).toBe(0);
+  });
+});
+
+describe('VILLAGE_ZOOM', () => {
+  it('opens a searched village close enough to read its neighbours, not so close the region is lost', () => {
+    expect(VILLAGE_ZOOM).toBe(8);
   });
 });

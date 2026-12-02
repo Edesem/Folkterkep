@@ -22,8 +22,8 @@ describe('tap targets', () => {
   it('are larger again on touch screens', () => {
     const touch = css.slice(css.indexOf('@media (pointer: coarse)'));
     expect(touch.length).toBeGreaterThan(0);
-    for (const sel of ['.seg button', '.dialect', '.icon-btn'])
-      expect(px(declarations(sel, touch), 'min-height')).toBeGreaterThanOrEqual(40);
+    for (const sel of ['.seg button', '.dialect', '.legend-row.toggle', '.icon-btn', '#search'])
+      expect(px(declarations(sel, touch), 'min-height'), sel).toBeGreaterThanOrEqual(44);
   });
   it('keeps small text at 12px or more', () => {
     for (const sel of ['.source', '.stats', '.dance-body p', '.dialect-count'])

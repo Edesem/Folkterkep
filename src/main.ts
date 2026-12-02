@@ -14,7 +14,9 @@ import { inOpenView as inView } from './open-view';
 import { wireGroupToggles } from './dialect-groups';
 import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
-import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
+import { framePadding, VILLAGE_ZOOM } from './lib/layout';
+import { HomeControl } from './home-control';
+import { cover, insets, isCompact, motionMs } from './screen';
 import { fitBoundsToViewport, startBounds } from './lib/viewport';
 import { loadJson } from './load';
 import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
@@ -38,10 +40,6 @@ initTheme(() => restyleMap(map, buildStyle(DATA), restyled));
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
-const isCompact = () => matchMedia(COMPACT_QUERY).matches;
-const cover = () => flyToPadding(isCompact(), innerHeight, innerWidth);
-/** Animation length, or none when the user asks for reduced motion. */
-const motionMs = (ms: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 const panLimits = () => {
   const el = $('map');
   return fitBoundsToViewport(
@@ -49,15 +47,15 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    sidebarInsets(isCompact(), innerHeight, innerWidth),
+    insets(),
   );
 };
 
 const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
-  // Open on the whole kingdom; a portrait phone opens zoomed in, as the kingdom is wide.
-  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth)),
+  // Open on the whole kingdom; a portrait phone zooms in only as far as keeps all of it across the screen.
+  bounds: startBounds(panLimits(), innerWidth, innerHeight, insets(), MAP_BOUNDS),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,
@@ -71,6 +69,8 @@ registerPatterns(map);
 // Reshape the pan limits when the screen changes shape (resize, phone rotation).
 map.on('resize', () => map.setMaxBounds(panLimits()));
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+// Above the zoom buttons: back to the whole kingdom after a search or a zoom.
+map.addControl(new HomeControl(() => frameVillages(false)), 'bottom-right');
 map.addControl(
   new maplibregl.AttributionControl({
     compact: true,
@@ -379,7 +379,7 @@ function goToVillage(id: string) {
   panel.open(id, true);
   map.flyTo({
     center: [v.lon, v.lat],
-    zoom: Math.max(map.getZoom(), 9),
+    zoom: Math.max(map.getZoom(), VILLAGE_ZOOM),
     // Keep the village clear of the sidebar and the panel it just opened.
     padding: cover(),
     duration: motionMs(1200),
