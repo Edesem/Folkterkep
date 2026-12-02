@@ -122,3 +122,20 @@ describe('the Folktérkép brand', () => {
     expect(html).toContain('data-i18n="tagline"');
   });
 });
+
+describe('the theme switch', () => {
+  it('is called Theme in English and Téma in Hungarian', () => {
+    setLang('en');
+    expect(t('themeHeading')).toBe('Theme');
+    setLang('hu');
+    expect(t('themeHeading')).toBe('Téma');
+    setLang('en');
+  });
+
+  it('is labelled Theme in the page markup, before any script has run', () => {
+    const html = readFileSync('index.html', 'utf8');
+    expect(html).toContain('<h2 data-i18n="themeHeading">Theme</h2>');
+    expect(html).toContain('aria-label="Theme" data-i18n-aria-label="themeHeading"');
+    expect(html).not.toContain('lookHeading');
+  });
+});

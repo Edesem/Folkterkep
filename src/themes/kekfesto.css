@@ -114,7 +114,7 @@ html[data-theme='kekfesto'] .seg button[aria-pressed='true'] {
 html[data-theme='kekfesto'] .seg button + button {
   border-left-color: rgba(166, 188, 235, 0.5);
 }
-html[data-theme='kekfesto'] .look h2,
+html[data-theme='kekfesto'] .theme-choice h2,
 html[data-theme='kekfesto'] .sound-filter h2,
 html[data-theme='kekfesto'] .filter-head h2 {
   font: 600 12px/1 var(--sans);

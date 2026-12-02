@@ -8,9 +8,9 @@ const PAGE = `<div class="lang-switch">
 </div>
 <h1 data-i18n="title"></h1>
 <p data-i18n="tagline"></p>
-<h2 data-i18n="lookHeading"></h2>
+<h2 data-i18n="themeHeading"></h2>
 <p data-i18n-html="credit"></p>
-<input data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="lookHeading" />`;
+<input data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="themeHeading" />`;
 
 describe('translatePage', () => {
   afterEach(() => setLang('en'));
@@ -20,10 +20,10 @@ describe('translatePage', () => {
     setLang('hu');
     translatePage();
     expect(document.documentElement.lang).toBe('hu');
-    expect(document.querySelector('h2')!.textContent).toBe('Megjelenés');
+    expect(document.querySelector('h2')!.textContent).toBe('Téma');
     expect(document.querySelector('p a')).not.toBeNull();
     expect(document.querySelector('input')!.getAttribute('placeholder')).not.toBe('');
-    expect(document.querySelector('input')!.getAttribute('aria-label')).toBe('Megjelenés');
+    expect(document.querySelector('input')!.getAttribute('aria-label')).toBe('Téma');
     const pressed = [...document.querySelectorAll('.lang-switch button')].map((b) => b.getAttribute('aria-pressed'));
     expect(pressed).toEqual(['false', 'true']);
   });
@@ -77,7 +77,7 @@ describe('wireLangSwitch', () => {
     document.querySelector<HTMLButtonElement>('[data-lang="hu"]')!.click();
     expect(getLang()).toBe('hu');
     expect(localStorage.getItem('lang')).toBe('hu');
-    expect(document.querySelector('h2')!.textContent).toBe('Megjelenés');
+    expect(document.querySelector('h2')!.textContent).toBe('Téma');
     expect(rerendered).toBe(1);
     document.querySelector<HTMLButtonElement>('[data-lang="hu"]')!.click();
     expect(rerendered).toBe(1);
