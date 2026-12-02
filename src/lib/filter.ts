@@ -76,3 +76,7 @@ export function boundsOf(villages: Village[]): Bounds | null {
     [Math.max(...lons), Math.max(...lats)],
   ];
 }
+
+/** Distinct films among these villages: a film recorded in several villages counts once. */
+export const countFilms = (villages: Village[]): number =>
+  new Set(villages.flatMap((v) => v.dances.map((d) => d.id))).size;
