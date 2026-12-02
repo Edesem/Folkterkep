@@ -23,3 +23,40 @@ export interface Village {
   dialects: string[];
   dances: DanceRecord[];
 }
+
+/* ---------- generated map data (public/data, written by scripts/) ---------- */
+
+export interface Feature<P, G = unknown> {
+  type: 'Feature';
+  properties: P;
+  geometry: G;
+}
+export interface FeatureCollection<P, G = unknown> {
+  type: 'FeatureCollection';
+  features: Feature<P, G>[];
+}
+export interface PointGeometry {
+  type: 'Point';
+  coordinates: [number, number];
+}
+
+/** dialects.geojson (scripts/build-regions.ts): a main dialect has no `group`, a sub-region names its main dialect. */
+export interface RegionProps {
+  dialect: string;
+  villages: number;
+  label: [number, number];
+  color: number;
+  group?: string;
+}
+/** cities.geojson (scripts/fetch-geodata.ts). */
+export interface CityProps {
+  name: string;
+  local: string;
+  pop: number;
+}
+/** river-labels.geojson (scripts/lib/rivers.ts). */
+export interface RiverLabelProps {
+  name: string;
+  local: string | null;
+  major: boolean;
+}

@@ -10,7 +10,8 @@ import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, DIALECT_COLORS, groupColor, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
-import type { Village } from './types';
+import { loadJson } from './load';
+import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -111,7 +112,7 @@ function declutterLabels() {
 
 /* ---------- dialect regions ---------- */
 async function addDialectRegions() {
-  const fc = await (await fetch(`${DATA}dialects.geojson`)).json();
+  const fc = await loadJson<FeatureCollection<RegionProps>>(`${DATA}dialects.geojson`);
   for (const f of fc.features) {
     const { dialect, color, label } = f.properties;
     dialectColor.set(dialect, color);
@@ -171,7 +172,7 @@ function setOpenGroup(f: MapGeoJSONFeature | undefined) {
 
 /* ---------- cities (HTML labels: no glyph server needed) ---------- */
 async function addCities() {
-  const fc = await (await fetch(`${DATA}cities.geojson`)).json();
+  const fc = await loadJson<FeatureCollection<CityProps, PointGeometry>>(`${DATA}cities.geojson`);
   for (const f of fc.features) {
     const { name, local, pop } = f.properties;
     const el = document.createElement('div');
@@ -188,7 +189,7 @@ async function addCities() {
 
 /* ---------- rivers (HTML labels, like the cities) ---------- */
 async function addRiverLabels() {
-  const fc = await (await fetch(`${DATA}river-labels.geojson`)).json();
+  const fc = await loadJson<FeatureCollection<RiverLabelProps, PointGeometry>>(`${DATA}river-labels.geojson`);
   for (const f of fc.features) {
     const { name, major } = f.properties;
     const el = document.createElement('div');
@@ -264,7 +265,7 @@ function applyFilter() {
   tooltip.remove();
   pool = audioOnly ? withAudioOnly(villages) : villages;
   shown = filterVillages(pool, selected);
-  (map.getSource('villages') as GeoJSONSource | undefined)?.setData(toGeoJSON(shown));
+  map.getSource<GeoJSONSource>('villages')?.setData(toGeoJSON(shown));
   renderStats();
   renderFilters();
   syncRegions();
@@ -546,7 +547,7 @@ function shownIndex(f: MapGeoJSONFeature | undefined): number | null {
 }
 
 map.on('mousemove', 'villages', (e) => {
-  const f = e.features?.[0] as MapGeoJSONFeature | undefined;
+  const f = e.features?.[0];
   const i = shownIndex(f);
   if (!f || i === null) { map.getCanvas().style.cursor = ''; tooltip.remove(); return; }
   map.getCanvas().style.cursor = 'pointer';
@@ -597,19 +598,30 @@ function switchLang(lang: Lang) {
   if (!searchList.hidden) renderResults();
 }
 
-map.on('load', async () => {
+/** Tell the user the data is missing, instead of leaving an empty map and a disabled search box. */
+function reportLoadError(err: unknown) {
+  console.error('map data unavailable', err);
+  $('stats').textContent = t('loadError');
+  $('stats').classList.add('error');
+}
+
+map.on('load', () => {
+  start().catch(reportLoadError);
+});
+
+async function start() {
   // Layer toggles only need the style; apply any change made while it loaded.
   ready = true;
   syncHistoric();
   syncRegions();
-  villages = toSubregions(await (await fetch(`${DATA}villages.json`)).json());
+  villages = toSubregions(await loadJson<Village[]>(`${DATA}villages.json`));
   await addDialectRegions();
   applyFilter();
   dataReady = true;
   searchInput.disabled = false;
-  await addCities();
-  // Optional layer: a missing file must not stop the label declutter below from being set up.
-  await addRiverLabels().catch((err) => console.warn('river labels unavailable', err));
+  // Optional layers: a missing file must not stop the label declutter below from being set up.
+  await addCities().catch((err: unknown) => console.warn('city labels unavailable', err));
+  await addRiverLabels().catch((err: unknown) => console.warn('river labels unavailable', err));
   declutterLabels();
   map.on('moveend', declutterLabels);
-});
+}
