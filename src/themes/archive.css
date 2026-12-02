@@ -289,7 +289,7 @@ html[data-theme='archive'] .video {
   background: var(--video-bg);
   padding: 0 8px;
   box-shadow: 0 0 0 1px #1b1510;
-  /* Keep the sprockets (z-index 1) and play button (2) inside the thumbnail, under the sticky panel header. */
+  /* Keep the sprockets (z-index 1) and play button (2) inside the thumbnail, below the sticky panel head. */
   isolation: isolate;
 }
 html[data-theme='archive'] .video img {

@@ -176,10 +176,15 @@ describe('search results', () => {
   });
 });
 
-describe('the Archive film-strip thumbnail in the village panel', () => {
-  const archive = readFileSync('src/themes/archive.css', 'utf8');
-  it('is its own stacking context, so its sprockets and play button cannot paint over the sticky panel header', () => {
-    const decl = declarations("html[data-theme='archive'] .video", archive);
-    expect(decl).toMatch(/isolation:\s*isolate|z-index:\s*0/);
+describe('the sticky village header in the panel', () => {
+  it('stacks above the dance thumbnails that scroll under it', () => {
+    expect(Number(/z-index:\s*(\d+)/.exec(declarations('.panel-head'))?.[1])).toBeGreaterThan(0);
+  });
+  it('is not out-stacked by the Archive film-strip sprockets and play button', () => {
+    const archive = readFileSync('src/themes/archive.css', 'utf8');
+    expect(declarations("html[data-theme='archive'] .video", archive)).toContain('isolation: isolate');
+  });
+  it('stays below the close button, which sits outside the scrolling body', () => {
+    expect(declarations('#panel-body')).toContain('isolation: isolate');
   });
 });
