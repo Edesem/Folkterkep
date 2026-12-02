@@ -145,7 +145,7 @@ in good shape: small pure functions with tests and clear comments. Most of the r
    `src/lib/layout.ts`, and `tests/layout.test.ts` checks them against `style.css`. Countries live
    in `src/lib/countries.ts`, shared by the app and the pipeline.
 4. **Generated data must match the code.** If you change anything the pipeline reads (sub-region ids
-   or tags in `dialects.ts`, `SHADES_PER_GROUP` or `SHADE_CONFUSABLE` in `style.ts`, `rivers.ts`,
+   or tags in `dialects.ts`, `SHADES_PER_GROUP` or `SHADE_CONFUSABLE` in `style.ts`, the sound rule `hasAudio` in `filter.ts`, `rivers.ts`,
    `MAP_BOUNDS`), run the matching `npm run data:*` step and commit the regenerated files in the same
    PR. Each committed data file should have a test that reads it and checks it against the code,
    like `tests/dialects.test.ts`, `tests/dialects-data.test.ts`, `tests/rivers.test.ts` and

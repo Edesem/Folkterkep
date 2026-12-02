@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
-import { primaryDialect, buildDialectRegions, assignColors, type DialectPoint } from '../scripts/lib/regions';
+import {
+  primaryDialect,
+  buildDialectRegions,
+  assignColors,
+  dialectRegionData,
+  type DialectPoint,
+} from '../scripts/lib/regions';
+import { GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
+import type { Village } from '../src/types';
 
 const dance = (dialect: string | null) => ({
   id: 'x',
@@ -106,5 +114,99 @@ describe('assignColors with confusable pairs', () => {
       [0, 2],
     ]);
     expect([colors.get('A'), colors.get('B')].sort()).toEqual([1, 2]);
+  });
+});
+
+describe('dialectRegionData', () => {
+  const at = (id: string, dialect: string | null, lon: number, lat: number): Village => ({
+    id,
+    hu: id,
+    local: id,
+    county: '',
+    country: 'HUN',
+    lat,
+    lon,
+    dialects: dialect ? [dialect] : [],
+    dances: [dance(dialect)],
+  });
+  const villages = [
+    at('a', 'kalotaszeg', 23, 46.8),
+    at('b', 'mezoseg', 24, 46.8),
+    at('c', 'rabakoz', 17.2, 47.6),
+    at('d', null, 20, 47),
+  ];
+  const fc = dialectRegionData(villages, 25);
+  const byId = new Map(fc.features.map((f) => [f.properties.dialect, f.properties]));
+
+  it('has a region per main dialect with villages, in its own colour, and no group', () => {
+    expect(byId.get('east')).toMatchObject({ villages: 2, color: 2 * SHADES_PER_GROUP + GROUP_SHADE });
+    expect(byId.get('east')?.group).toBeUndefined();
+    expect(byId.get('west')).toMatchObject({ villages: 1, color: GROUP_SHADE });
+    expect(byId.has('central')).toBe(false);
+  });
+
+  it('has a region per sub-region with villages, in a shade of its main dialect', () => {
+    for (const id of ['kalotaszeg', 'mezoseg']) {
+      const p = byId.get(id)!;
+      expect(p.group).toBe('east');
+      expect(Math.floor(p.color! / SHADES_PER_GROUP)).toBe(2);
+    }
+    expect(byId.get('rabakoz')).toMatchObject({ group: 'west', villages: 1 });
+  });
+
+  it('lists the main dialects first, then the sub-regions', () => {
+    expect(fc.features.map((f) => f.properties.group === undefined)).toEqual([true, true, false, false, false]);
+  });
+});
+
+describe('assignColors with preferred colours', () => {
+  it('keeps a preferred colour when it does not clash', () => {
+    const fc = buildDialectRegions([pt('A', 20, 47), pt('B', 20.2, 47)], 20);
+    const colors = assignColors(
+      fc,
+      4,
+      [],
+      new Map([
+        ['A', 3],
+        ['B', 2],
+      ]),
+    );
+    expect([colors.get('A'), colors.get('B')]).toEqual([3, 2]);
+  });
+  it('gives up a preferred colour that would clash with a neighbour', () => {
+    const fc = buildDialectRegions([pt('A', 20, 47), pt('B', 20.2, 47)], 20);
+    const colors = assignColors(
+      fc,
+      4,
+      [],
+      new Map([
+        ['A', 3],
+        ['B', 3],
+      ]),
+    );
+    expect(colors.get('A')).not.toBe(colors.get('B'));
+  });
+});
+
+describe('dialectRegionData with the colours of another region set', () => {
+  it('keeps each sub-region in its colour from that set where it does not clash', () => {
+    const v = (id: string, dialect: string, lon: number): Village => ({
+      id,
+      hu: id,
+      local: id,
+      county: '',
+      country: 'HUN',
+      lat: 46.8,
+      lon,
+      dialects: [dialect],
+      dances: [dance(dialect)],
+    });
+    const full = dialectRegionData([v('a', 'kalotaszeg', 23), v('b', 'mezoseg', 23.3), v('c', 'moldva', 27)], 25);
+    const colorOf = (fc: typeof full, d: string) =>
+      fc.features.find((f) => f.properties.dialect === d)!.properties.color;
+    // Without Mezőség, Kalotaszeg would take the least used shade; it keeps its own instead.
+    const sub = dialectRegionData([v('a', 'kalotaszeg', 23), v('c', 'moldva', 27)], 25, full);
+    expect(colorOf(sub, 'kalotaszeg')).toBe(colorOf(full, 'kalotaszeg'));
+    expect(colorOf(sub, 'moldva')).toBe(colorOf(full, 'moldva'));
   });
 });
