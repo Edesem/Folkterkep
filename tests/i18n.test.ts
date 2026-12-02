@@ -223,3 +223,17 @@ describe('the Map layers labels', () => {
     setLang('en');
   });
 });
+
+describe('the keyboard help', () => {
+  it('names the keys in both languages, in the sidebar footer, for screens with a keyboard', () => {
+    setLang('en');
+    expect(t('keysHelp')).toBe('Keys: N / P next or previous village · ← → films · Esc close');
+    setLang('hu');
+    expect(t('keysHelp')).toBe('Billentyűk: N / P következő vagy előző falu · ← → filmek · Esc bezárás');
+    setLang('en');
+    const html = readFileSync('index.html', 'utf8');
+    expect(html.indexOf('data-i18n="keysHelp"')).toBeGreaterThan(html.indexOf('data-i18n-html="credit"'));
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?\.keys-help \{\s*display: none;/);
+  });
+});

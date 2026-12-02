@@ -5,6 +5,7 @@
 import type { Map as MapLibreMap, Popup } from 'maplibre-gl';
 import { firstStillListed } from './lib/dialect-filter';
 import { renderVillagePanel, renderVillageTip } from './lib/panel';
+import { motionMs } from './screen';
 import type { Village } from './types';
 
 export interface VillagePanelOptions {
@@ -110,5 +111,16 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
     },
   };
   o.closeButton.addEventListener('click', () => panel.close());
+  // The dance index at the top of a long list: open the group and bring it to the top of the panel.
+  o.body.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest<HTMLElement>('.dance-chip');
+    const group = chip && o.body.querySelector<HTMLDetailsElement>(`details[data-group-index="${chip.dataset.jump}"]`);
+    if (!group) return;
+    group.open = true;
+    // Its heading lands just under the village header, which stays at the top of the list.
+    const top =
+      o.body.scrollTop + group.getBoundingClientRect().top - o.body.getBoundingClientRect().top - headHeight();
+    o.body.scrollTo({ top, behavior: motionMs(1) ? 'smooth' : 'auto' });
+  });
   return panel;
 }

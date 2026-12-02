@@ -988,6 +988,41 @@ a:focus-visible,
 .player-help a {
   color: var(--gold);
 }
+/* The dance index at the top of a long village list. */
+.dance-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 12px;
+}
+.dance-chip {
+  appearance: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dance-chip:hover {
+  background: var(--hover-row);
+}
+.dance-chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.chip-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The keys, named in the sidebar footer (hidden on touch screens, below). */
+.keys-help {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 /* The village keys, named while the map has keyboard focus. */
 .key-hint {
   display: none;
@@ -1358,6 +1393,9 @@ body.villages-far .village-label {
 
 /* ---------- touch screens: bigger targets than a mouse needs ---------- */
 @media (pointer: coarse) {
+  .keys-help {
+    display: none;
+  }
   .seg button {
     min-height: 44px;
     padding-inline: 12px;

@@ -89,6 +89,29 @@ describe('village panel', () => {
     expect(declutter).toHaveBeenCalledTimes(2);
   });
 
+  it('jumps to a dance group from the index at the top of the panel, opening it', () => {
+    const panel = createVillagePanel(o);
+    panel.open('Szék');
+    $('panel-body').insertAdjacentHTML(
+      'afterbegin',
+      '<nav class="dance-index"><button class="dance-chip" data-jump="1">B</button></nav><details data-group-index="1"></details>',
+    );
+    const body = $('panel-body');
+    const group = body.querySelector<HTMLDetailsElement>('details[data-group-index="1"]')!;
+    // The group sits 300px down the screen, the list starts at 100px and has scrolled 40px already.
+    group.getBoundingClientRect = () => ({ top: 300 }) as DOMRect;
+    body.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
+    body.scrollTop = 40;
+    let to: number | undefined;
+    body.scrollTo = ((opts: ScrollToOptions) => {
+      to = opts.top;
+    }) as typeof body.scrollTo;
+    body.querySelector<HTMLButtonElement>('.dance-chip')!.click();
+    expect(group.open).toBe(true);
+    // Its heading lands just under the village header (no header in this page, so at the list's top).
+    expect(to).toBe(240);
+  });
+
   it('ignores a village the filter hides', () => {
     const panel = createVillagePanel(o);
     panel.open('Nowhere');
