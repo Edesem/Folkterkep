@@ -15,6 +15,7 @@ html[data-theme='archive'] {
   --muted: #55473a;
   --faint: #6b5b47;
   --accent: #2a1f16;
+  --error: #9e2316;
   --accent-soft: rgba(147, 109, 16, 0.18);
   --gold: #7a3f0f;
   --historic: #c24a32;

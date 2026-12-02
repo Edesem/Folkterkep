@@ -1,0 +1,47 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, it, expect } from 'vitest';
+import { hideBrokenImages, showLoaded, showLoadError } from '../src/page-status';
+import { setLang } from '../src/lib/i18n';
+
+const PAGE = `<p id="status" class="status" data-i18n="loading">Loading villages…</p>
+<button id="reload" type="button" hidden></button>`;
+
+describe('page status', () => {
+  beforeEach(() => {
+    setLang('en');
+    document.body.innerHTML = PAGE;
+  });
+  const status = () => document.getElementById('status')!;
+
+  it('hides the loading message once the data is in', () => {
+    showLoaded();
+    expect(status().hidden).toBe(true);
+  });
+
+  it('turns the loading message into an error the language switch can translate, with a Reload button', () => {
+    let reloads = 0;
+    showLoadError(() => reloads++);
+    expect(status().textContent).toMatch(/could not be loaded/);
+    expect(status().dataset.i18n).toBe('loadError');
+    expect(status().classList.contains('error')).toBe(true);
+    expect(status().getAttribute('role')).toBe('alert');
+    const reload = document.getElementById('reload')!;
+    expect(reload.hidden).toBe(false);
+    reload.click();
+    expect(reloads).toBe(1);
+  });
+});
+
+describe('hideBrokenImages', () => {
+  it('hides an image that fails to load inside the given element, leaving others', () => {
+    document.body.innerHTML = '<div id="list"><img id="a"><img id="b"></div><img id="outside">';
+    hideBrokenImages(document.getElementById('list')!);
+    document.getElementById('a')!.dispatchEvent(new Event('error'));
+    document.getElementById('outside')!.dispatchEvent(new Event('error'));
+    expect(['a', 'b', 'outside'].map((id) => (document.getElementById(id) as HTMLImageElement).hidden)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+});

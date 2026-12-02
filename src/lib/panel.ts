@@ -118,7 +118,10 @@ export function renderRecordCard(v: Village, d: DanceRecord): string {
     .filter((r): r is [string, string] => Boolean(r[1]))
     .map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`)
     .join('');
-  return `<p class="record-title">${esc(capitalise(d.name))}</p><dl class="record">${fields}</dl><a class="record-link" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(t('viewInArchive'))}</a>`;
+  const youtube = d.youtube
+    ? `<a class="record-link youtube-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(d.youtube)}" target="_blank" rel="noopener">${esc(t('openOnYoutube'))}</a>`
+    : '';
+  return `<p class="record-title">${esc(capitalise(d.name))}</p><dl class="record">${fields}</dl><a class="record-link" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(t('viewInArchive'))}</a>${youtube}`;
 }
 
 /** Label for a village on the map: its Hungarian name, its present-day name and its film count. */
