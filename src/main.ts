@@ -11,7 +11,7 @@ import { searchDialects, searchVillages } from './lib/search';
 import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
-import { fitBoundsToViewport } from './lib/viewport';
+import { fitBoundsToViewport, startBounds } from './lib/viewport';
 import { loadJson } from './load';
 import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
 import { selectedTip, tooltip } from './tips';
@@ -48,8 +48,8 @@ const panLimits = () => {
 const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
-  // Open fully zoomed out, so the whole kingdom is visible on any screen.
-  bounds: panLimits(),
+  // Open on the whole kingdom; a portrait phone opens zoomed in, as the kingdom is wide.
+  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth).top),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,

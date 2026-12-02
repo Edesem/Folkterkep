@@ -52,3 +52,29 @@ export function fitBoundsToViewport(
     [fromX(x0 + width * upp), fromY(y1)],
   ];
 }
+
+/** The most the opening view zooms in on a portrait screen. */
+const MAX_START_ZOOM_IN = 2;
+
+/**
+ * The opening view inside `limits` (the pan limits for a `width`×`height` px screen whose top `top`
+ * px a panel covers). On a portrait screen the wide region fills only a thin band, so zoom in by the
+ * screen's height-to-width ratio (at most twice) around the centre of the free area below the panel.
+ * Other screens open on the whole map.
+ */
+export function startBounds(limits: Bounds, width: number, height: number, top = 0): Bounds {
+  const k = Math.min(MAX_START_ZOOM_IN, height / width);
+  if (k <= 1) return limits;
+  const [[w, s], [e, n]] = limits;
+  const x0 = toX(w),
+    x1 = toX(e),
+    y0 = toY(s),
+    y1 = toY(n);
+  // The point that stays put: halfway across, and halfway down the free area.
+  const fx = (x0 + x1) / 2;
+  const fy = y1 - ((top + (height - top) / 2) / height) * (y1 - y0);
+  return [
+    [fromX(fx - (fx - x0) / k), fromY(fy - (fy - y0) / k)],
+    [fromX(fx + (x1 - fx) / k), fromY(fy + (y1 - fy) / k)],
+  ];
+}
