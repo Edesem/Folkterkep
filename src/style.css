@@ -219,11 +219,11 @@ a:focus-visible,
   display: none;
 }
 
-/* The look switch (a trial control: it goes when one direction is chosen). */
+/* The look switch (a trial control: it goes when one direction is chosen), so it sits last, under the filters. */
 .look {
   display: grid;
   gap: 7px;
-  margin-bottom: 16px;
+  margin-top: 18px;
 }
 .look .seg {
   display: flex;
