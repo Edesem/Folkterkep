@@ -150,6 +150,41 @@ describe('repairPlaces', () => {
     expect(fixed[1].places.map((p) => `${p.hu}|${p.local}`)).toEqual(['Magyarvista|Viştea', 'Méra|Mera']);
   });
 
+  it('gives the one Hungarian name left the one present-day name left, once the others are paired', () => {
+    const film = parseDance(
+      raw({
+        item_id: 'Ft.690.30',
+        location_1: lvl('Andrásháza', 'Bogártelke', 'Magyarvista', 'Méra'),
+        location_2: lvl('Băgara', 'Mera', 'Rădaia', 'Viştea'),
+        location_3: lvl('Kolozs'),
+      }),
+    );
+    const known = [
+      one('Ft.1', 'Bogártelke', 'Băgara', 'Kolozs'),
+      one('Ft.2', 'Magyarvista', 'Viştea', 'Kolozs'),
+      one('Ft.3', 'Méra', 'Mera', 'Kolozs'),
+    ];
+    const fixed = repairPlaces([...known, film])[3];
+    expect(fixed.places.map((p) => `${p.hu}|${p.local}`)).toEqual([
+      'Andrásháza|Rădaia',
+      'Bogártelke|Băgara',
+      'Magyarvista|Viştea',
+      'Méra|Mera',
+    ]);
+  });
+
+  it('leaves the archive pairing when more than one name is left unknown', () => {
+    const film = parseDance(
+      raw({
+        item_id: 'Ft.6',
+        location_1: lvl('Alfalu', 'Felfalu'),
+        location_2: lvl('Sat', 'Oraş'),
+        location_3: lvl('Csík'),
+      }),
+    );
+    expect(repairPlaces([film])[0].places.map((p) => p.local)).toEqual(['Sat', 'Oraş']);
+  });
+
   it('corrects the present-day name of places the archive names wrongly in every film', () => {
     const fixed = repairPlaces([one('Ft.1', 'Nádasdaróc', 'Cluj', 'Kolozs')]);
     expect(fixed[0].places[0].local).toBe('Dorolțu');
