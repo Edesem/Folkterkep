@@ -10,7 +10,7 @@ const PAGE = `<div id="map"></div><div id="sidebar"></div>
   <a class="video" id="f3" href="#" data-youtube="three"></a>
 </div></div>
 <div id="player" hidden><button id="player-close"></button><div id="player-iframe"></div>
-<button id="player-prev"></button><button id="player-next"></button><div id="player-caption"></div></div>`;
+<button id="player-prev"></button><a id="player-youtube"></a><button id="player-next"></button><div id="player-caption"></div></div>`;
 
 describe('createPlayer', () => {
   let changes = 0;
@@ -32,6 +32,15 @@ describe('createPlayer', () => {
     document.body.innerHTML = PAGE;
     changes = 0;
     played = [];
+  });
+
+  it('links the open film on YouTube under the frame, for when the embedded player cannot load', () => {
+    const player = setup();
+    player.open('PHWyq2qqiYg', '', $('from'));
+    const a = $('player-youtube') as HTMLAnchorElement;
+    expect(a.href).toBe('https://www.youtube.com/watch?v=PHWyq2qqiYg');
+    player.open('x y', '', $('from'));
+    expect(a.href).toBe('https://www.youtube.com/watch?v=x%20y');
   });
 
   it('opens the film with its record card, makes the page behind inert and focuses Close', () => {

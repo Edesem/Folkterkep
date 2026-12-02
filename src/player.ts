@@ -19,6 +19,7 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
   const $ = (id: string) => document.getElementById(id)!;
   const dialog = $('player');
   const iframe = $('player-iframe') as HTMLIFrameElement;
+  const youtubeLink = $('player-youtube') as HTMLAnchorElement;
   let film: string | null = null;
   let lastFocus: HTMLElement | null = null;
 
@@ -47,6 +48,8 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
       film = youtube;
       lastFocus = from;
       iframe.src = youtubeEmbedUrl(youtube);
+      // Under the frame: an embed that a network blocks shows only an error page, never an event we can catch.
+      youtubeLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(youtube)}`;
       $('player-caption').innerHTML = caption;
       setOpen(true);
       prev.disabled = !neighbour(-1);

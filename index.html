@@ -182,6 +182,10 @@
           <button id="player-prev" type="button" class="step">
             <span aria-hidden="true">‹</span> <span data-i18n="prevFilm">Previous film</span>
           </button>
+          <p class="player-help">
+            <span data-i18n="notPlaying">Film not playing?</span>
+            <a id="player-youtube" target="_blank" rel="noopener" data-i18n="openOnYoutube">Watch on YouTube</a>
+          </p>
           <button id="player-next" type="button" class="step">
             <span data-i18n="nextFilm">Next film</span> <span aria-hidden="true">›</span>
           </button>
@@ -192,6 +196,9 @@
 
     <!-- After the cards, so keyboard users reach the search box before the map. -->
     <div id="map" role="application" aria-label="Map of village folk dances" data-i18n-aria-label="mapLabel"></div>
+
+    <!-- Shown while the map has keyboard focus (style.css); the map's own label says the same to screen readers. -->
+    <p id="key-hint" class="key-hint" data-i18n="keyHint" aria-hidden="true">N / P: next or previous village in view</p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

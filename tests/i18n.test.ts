@@ -139,3 +139,25 @@ describe('the theme switch', () => {
     expect(html).not.toContain('lookHeading');
   });
 });
+
+describe('help the page gives in both languages', () => {
+  const html = readFileSync('index.html', 'utf8');
+  it('offers YouTube under the film when it does not play', () => {
+    setLang('en');
+    expect(t('notPlaying')).toBe('Film not playing?');
+    setLang('hu');
+    expect(t('notPlaying')).toBe('Nem indul a film?');
+    setLang('en');
+    expect(html).toMatch(/<span data-i18n="notPlaying">Film not playing\?<\/span>\s*<a id="player-youtube"/);
+  });
+  it('names the N and P village keys while the map has keyboard focus', () => {
+    setLang('en');
+    expect(t('keyHint')).toBe('N / P: next or previous village in view');
+    setLang('hu');
+    expect(t('keyHint')).toBe('N / P: következő vagy előző látható falu');
+    setLang('en');
+    expect(html).toContain('<p id="key-hint" class="key-hint" data-i18n="keyHint" aria-hidden="true">');
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toMatch(/body:has\(\.maplibregl-canvas:focus-visible\) \.key-hint \{[^}]*display: block;/);
+  });
+});

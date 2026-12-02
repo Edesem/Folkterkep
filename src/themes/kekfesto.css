@@ -297,6 +297,11 @@ html[data-theme='kekfesto'] .no-video {
 }
 
 /* ---------- the open film ---------- */
+/* Dark before the film loads, and dark if a network blocks it, instead of a white page. */
+html[data-theme='kekfesto'] .ratio iframe {
+  color-scheme: dark;
+  background: #0a1230;
+}
 html[data-theme='kekfesto'] .player-frame {
   width: min(1100px, 100%);
   display: grid;
@@ -324,6 +329,7 @@ html[data-theme='kekfesto'] .player-frame .close {
 }
 html[data-theme='kekfesto'] .ratio {
   grid-area: film;
+  background: #0a1230;
   border-radius: 2px;
   box-shadow:
     0 0 0 3px #0a1230,
