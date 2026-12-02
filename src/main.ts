@@ -20,7 +20,7 @@ import { cover, insets, isCompact, motionMs } from './screen';
 import { fitBoundsToViewport, startBounds } from './lib/viewport';
 import { loadJson } from './load';
 import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
-import { selectedTip, tooltip } from './tips';
+import { openTipBoxes, selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
@@ -97,10 +97,10 @@ let ready = false;
 const regionsOn = () => $<HTMLInputElement>('regions-toggle').checked;
 const historicOn = () => $<HTMLInputElement>('historic-toggle').checked;
 /** Every HTML map label; MapLibre markers place them. */
-const labels = createMapLabels((el, at, anchor, offset) =>
-  new maplibregl.Marker({ element: el, anchor, offset }).setLngLat(at).addTo(map),
+const labels = createMapLabels(
+  (el, at, anchor, offset) => new maplibregl.Marker({ element: el, anchor, offset }).setLngLat(at).addTo(map),
+  openTipBoxes,
 );
-const declutterLabels = () => labels.declutter();
 /** Shows the name labels of the villages on the map (set once the villages are loaded). */
 let showVillageLabels: (shown: Village[]) => void = () => {};
 
@@ -132,7 +132,7 @@ function syncRegions() {
     map.setLayoutProperty(id, 'visibility', regionsOn() ? 'visible' : 'none');
   }
   regions.sync(visible, regionsOn());
-  declutterLabels();
+  labels.declutter();
 }
 
 /** Open the main dialect of the region under the pointer (null: none); only while no dialect filter is on. */
@@ -166,6 +166,7 @@ function renderFilters() {
     i.indeterminate = true;
   });
   $('clear-filter').hidden = selected.size === 0;
+  renderStats();
 }
 
 function renderStats() {
@@ -190,7 +191,6 @@ function applyFilter() {
   shown = filterVillages(pool, selected);
   map.getSource<GeoJSONSource>('villages')?.setData(toGeoJSON(shown));
   showVillageLabels(shown);
-  renderStats();
   renderFilters();
   syncRegions();
   hideNotice();
@@ -304,6 +304,7 @@ const panel = createVillagePanel({
   hoverTip: tooltip,
   villages: () => shown,
   onChange: syncUrl,
+  labels,
 });
 
 /** The shown village with this id, if the filter has not hidden it. */
@@ -438,7 +439,6 @@ map.on('click', (e) => {
 wireLangSwitch(() => {
   if (!dataReady) return;
   // Re-render everything built from data; keep the filter, view and open village as they are.
-  renderStats();
   renderFilters();
   typeFilter.render();
   syncRegions();
@@ -490,6 +490,6 @@ async function start() {
   // Optional layers: a missing file must not stop the label declutter below from being set up.
   await addCities().catch((err: unknown) => console.warn('city labels unavailable', err));
   await addRivers().catch((err: unknown) => console.warn('river labels unavailable', err));
-  declutterLabels();
-  map.on('moveend', declutterLabels);
+  labels.declutter();
+  map.on('moveend', () => labels.declutter());
 }

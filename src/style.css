@@ -188,8 +188,44 @@ a:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 16px;
+  margin: 18px 0 14px;
 }
+/* The map legend and layer toggles: a closed section under the filters, opened when wanted. */
+.layers {
+  margin-bottom: 4px;
+}
+.layers summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+}
+.layers summary::-webkit-details-marker {
+  display: none;
+}
+.layers summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.layers[open] summary::after {
+  transform: rotate(45deg) translate(-2px, -1px);
+}
+.layers summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.layers .legend {
+  margin: 8px 0 0;
+}
+.layers h2,
 .sound-filter h2 {
   font-size: 11px;
   font-weight: 600;
@@ -356,7 +392,6 @@ a:focus-visible,
 .legend {
   display: grid;
   gap: 4px;
-  margin-bottom: 22px;
   font-size: 12.5px;
 }
 .legend-row {

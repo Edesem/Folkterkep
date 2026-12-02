@@ -250,27 +250,33 @@ describe('renderVillagePanel grouping a long list by dance', () => {
 
   it('groups the films of a long list by dance name, alphabetically, with a film count', () => {
     const groups = [...grouped(many).querySelectorAll('details.dance-group')];
-    expect(groups.map((g) => g.querySelector('summary .group-name')!.textContent)).toEqual([
-      'Árvátfalvi',
-      'Csárdás',
-      'Lassú',
-      'Ritka tempó',
-    ]);
-    expect(groups[3].querySelector('summary .group-count')!.textContent).toBe('3 films');
-    expect(groups[3].querySelectorAll('li.dance .source').length).toBe(3);
-    expect([...groups[3].querySelectorAll('li.dance .source')].map((a) => a.textContent)).toEqual(['1', '3', '6']);
+    expect(groups.map((g) => g.querySelector('summary .group-name')!.textContent)).toEqual(['Csárdás', 'Ritka tempó']);
+    expect(groups[1].querySelector('summary .group-count')!.textContent).toBe('3 films');
+    expect([...groups[1].querySelectorAll('li.dance .source')].map((a) => a.textContent)).toEqual(['1', '3', '6']);
+  });
+
+  it('lists a dance with one film on its own, in alphabetical place, without a group header repeating its name', () => {
+    const el = grouped(many);
+    const order = [...el.children]
+      .slice(1)
+      .flatMap((c) =>
+        c.matches('details')
+          ? [c.querySelector('.group-name')!.textContent]
+          : [...c.querySelectorAll('.dance-name')].map((n) => n.textContent),
+      );
+    expect(order).toEqual(['Árvátfalvi', 'Csárdás', 'Lassú', 'Ritka tempó']);
   });
 
   it('opens every group and still lists every film once', () => {
     const el = grouped(many);
-    expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
+    expect(el.querySelectorAll('details.dance-group')).toHaveLength(2);
     expect([...el.querySelectorAll('details.dance-group')].every((g) => g.hasAttribute('open'))).toBe(true);
     expect(el.querySelectorAll('li.dance')).toHaveLength(7);
   });
 
   it('puts names that differ only in spacing in one group', () => {
     const el = grouped({ ...many, dances: [...many.dances, film('8', ' ritka  tempó ')] });
-    expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
+    expect(el.querySelectorAll('details.dance-group')).toHaveLength(2);
   });
 
   it('counts films in the panel head, the same unit as the groups', () => {
@@ -279,16 +285,17 @@ describe('renderVillagePanel grouping a long list by dance', () => {
 
   it('numbers the films of a group, so takes with the same title can be told apart', () => {
     const groups = grouped(many).querySelectorAll('details.dance-group');
-    const takes = [...groups[3].querySelectorAll('li.dance .take [aria-hidden="true"]')].map((x) => x.textContent);
+    const takes = [...groups[1].querySelectorAll('li.dance .take [aria-hidden="true"]')].map((x) => x.textContent);
     expect(takes).toEqual(['1/3', '2/3', '3/3']);
     // Screen readers get words instead of "1/3" (an aria-label on a plain span is not read).
-    expect(groups[3].querySelector('.take .sr-only')!.textContent).toBe('film 1 of 3');
-    // A group of one film needs no number.
-    expect(groups[0].querySelector('.take')).toBeNull();
+    expect(groups[1].querySelector('.take .sr-only')!.textContent).toBe('film 1 of 3');
+    // A film on its own needs no number.
+    const flat = [...grouped(many).children].filter((c) => c.matches('ul.dances'));
+    expect(flat.some((ul) => ul.querySelector('.take'))).toBe(false);
   });
 
   it('escapes the group name', () => {
-    const el = grouped({ ...many, dances: [...many.dances, film('8', '<b>x</b>')] });
+    const el = grouped({ ...many, dances: [...many.dances, film('8', '<b>x</b>'), film('9', '<b>x</b>')] });
     expect(el.querySelector('details.dance-group b')).toBeNull();
   });
 });

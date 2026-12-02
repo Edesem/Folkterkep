@@ -70,9 +70,10 @@ const tidy = (name: string): string => name.trim().replace(/\s+/g, ' ');
 const GROUP_FROM = 7;
 
 /**
- * The village's films. A long list is grouped by dance name (case-insensitive), groups in
- * alphabetical order, each film keeping its archive order, so a teacher can go straight to the
- * village's csárdás or lassú. Each group is an open, collapsible section with its film count.
+ * The village's films. A long list is grouped by dance name (case-insensitive), in alphabetical
+ * order, each film keeping its archive order, so a teacher can go straight to the village's csárdás
+ * or lassú. A name with several films is an open, collapsible section with its film count; a name
+ * with one film is listed on its own in its alphabetical place, so no header repeats its title.
  */
 function renderDanceList(dances: DanceRecord[]): string {
   if (dances.length < GROUP_FROM) return `<ul class="dances">${dances.map((d) => renderDance(d)).join('')}</ul>`;
@@ -81,16 +82,28 @@ function renderDanceList(dances: DanceRecord[]): string {
     const key = tidy(d.name).toLocaleLowerCase('hu');
     groups.set(key, [...(groups.get(key) ?? []), d]);
   }
-  return [...groups.values()]
+  const sorted = [...groups.values()]
     .map((films) => ({ name: capitalise(tidy(films[0].name)), films }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'hu'))
-    .map(
-      ({ name, films }) => `<details class="dance-group" open>
+    .sort((a, b) => a.name.localeCompare(b.name, 'hu'));
+  const out: string[] = [];
+  let singles: string[] = [];
+  const flush = () => {
+    if (singles.length) out.push(`<ul class="dances">${singles.join('')}</ul>`);
+    singles = [];
+  };
+  for (const { name, films } of sorted) {
+    if (films.length === 1) {
+      singles.push(renderDance(films[0]));
+      continue;
+    }
+    flush();
+    out.push(`<details class="dance-group" open>
     <summary><span class="group-name">${esc(name)}</span> <span class="group-count">${esc(tn('films', films.length))}</span></summary>
-    <ul class="dances">${films.map((d, i) => renderDance(d, films.length > 1 ? [i + 1, films.length] : undefined)).join('')}</ul>
-  </details>`,
-    )
-    .join('');
+    <ul class="dances">${films.map((d, i) => renderDance(d, [i + 1, films.length])).join('')}</ul>
+  </details>`);
+  }
+  flush();
+  return out.join('');
 }
 
 /** The film of this village with this YouTube id. */

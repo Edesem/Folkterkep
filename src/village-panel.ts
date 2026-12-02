@@ -21,6 +21,8 @@ export interface VillagePanelOptions {
   villages: () => readonly Village[];
   /** After a village opens or closes (main.ts updates the address bar). */
   onChange: () => void;
+  /** The other map labels: they give way to the open village's tag (src/map-labels.ts). */
+  labels: { declutter(): void };
 }
 
 export interface VillagePanel {
@@ -72,6 +74,7 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
       o.hoverTip.remove();
       o.tip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(o.map);
       if (focus) o.body.querySelector<HTMLElement>('h2')?.focus();
+      o.labels.declutter();
       o.onChange();
     },
     close() {
@@ -79,6 +82,7 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
       o.tip.remove();
       o.root.hidden = true;
       mark(null);
+      o.labels.declutter();
       o.onChange();
     },
     rerender() {

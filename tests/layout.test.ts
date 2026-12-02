@@ -122,3 +122,20 @@ describe('VILLAGE_ZOOM', () => {
     expect(VILLAGE_ZOOM).toBe(8);
   });
 });
+
+describe('the filter column order', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const at = (s: string) => {
+    const i = html.indexOf(s);
+    if (i < 0) throw new Error(`${s} not in index.html`);
+    return i;
+  };
+  it('puts the dance dialects first, then sound, then the map layers legend', () => {
+    expect(at('id="dialects"')).toBeLessThan(at('class="sound-filter"'));
+    expect(at('class="sound-filter"')).toBeLessThan(at('class="layers"'));
+  });
+  it('folds the legend into a closed "Map layers" section', () => {
+    expect(html).toMatch(/<details class="layers">\s*<summary><h2 data-i18n="layersLabel">Map layers<\/h2><\/summary>/);
+    expect(html.slice(at('class="layers"'))).toMatch(/^[^>]*>\s*<summary>[\s\S]*?<div class="legend"/);
+  });
+});

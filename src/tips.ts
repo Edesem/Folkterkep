@@ -16,3 +16,6 @@ export const selectedTip = new maplibregl.Popup({
   offset: 12,
   focusAfterOpen: false,
 });
+
+/** The open village's tag, while it is on the map: other map labels give way to it. */
+export const openTipBoxes = (): HTMLElement[] => (selectedTip.isOpen() ? [selectedTip.getElement()] : []);
