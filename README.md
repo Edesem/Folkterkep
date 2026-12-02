@@ -17,7 +17,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 - **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
   is outlined (carmine in Archive, cream in Kékfestő), with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
   sidebar toggle shows or hides it.
-- **Villages:** 299 villages with 3,481 dance films. The Hungarian name comes first, then the
+- **Villages:** 303 places with 3,484 dance films. The Hungarian name comes first, then the
   present-day name and country.
 - **Dialect regions:** each dance dialect sub-region is drawn as a coloured, labelled region. The archive
   doesn't publish dialect boundaries, so they are approximated: every village takes the area

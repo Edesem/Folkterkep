@@ -30,12 +30,9 @@ describe('villages.json sound films', () => {
 });
 
 describe('villages.json places', () => {
-  it('has one record per Hungarian village name, so a village is one dot', () => {
-    const names = villages.map((v) => v.hu);
+  it('has one record per Hungarian place name in each country, so a village is one dot', () => {
+    // Per country: the regions Orava and Spiš lie on both sides of the Slovak–Polish border.
+    const names = villages.map((v) => `${v.hu}|${v.country}`);
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
-  });
-
-  it('lists no regions as villages', () => {
-    expect(villages.filter((v) => ['Orava', 'Spiš'].includes(v.hu))).toEqual([]);
   });
 });

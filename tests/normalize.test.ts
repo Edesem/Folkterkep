@@ -155,11 +155,33 @@ describe('repairPlaces', () => {
     expect(fixed[0].places[0].local).toBe('Dorolțu');
   });
 
-  it('drops names that are regions, not villages', () => {
+  it('never moves a place to another country than the film gives', () => {
+    const polish = parseDance(
+      raw({
+        item_id: 'Ft.8',
+        location_1: lvl('Orava', 'Spiš'),
+        location_2: null,
+        location_3: null,
+        location_4: lvl('POL'),
+      }),
+    );
+    const slovak = parseDance(
+      raw({
+        item_id: 'Ft.7',
+        location_1: lvl('Orava'),
+        location_2: lvl('Orava'),
+        location_3: null,
+        location_4: lvl('SVK'),
+      }),
+    );
+    expect(repairPlaces([slovak, polish])[1].places.map((p) => p.country)).toEqual(['POL', 'POL']);
+  });
+
+  it('keeps place names that are regions (Orava, Spiš), as the archive gives them', () => {
     const region = parseDance(
       raw({ item_id: 'Ft.9', location_1: lvl('Orava', 'Szék'), location_2: lvl('Orava', 'Sic') }),
     );
-    expect(repairPlaces([region])[0].places.map((p) => p.hu)).toEqual(['Szék']);
+    expect(repairPlaces([region])[0].places.map((p) => p.hu)).toEqual(['Orava', 'Szék']);
   });
 });
 
