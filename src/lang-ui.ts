@@ -36,13 +36,19 @@ export function translatePage(): void {
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
 }
 
-/** On a click on the language switch: switch, save, translate the page, then let the app re-render. */
+/** On a click on the language switch: switch, save (and update a ?lang= in the address), translate the page, then let the app re-render. */
 export function wireLangSwitch(rerender: () => void): void {
   document.querySelector('.lang-switch')!.addEventListener('click', (e) => {
     const lang = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-lang]')?.dataset.lang;
     if (!isLang(lang) || lang === getLang()) return;
     setLang(lang);
     storage.set(lang);
+    // An address naming a language beats the saved choice on reload: keep it naming this one.
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', lang);
+      history.replaceState(history.state, '', url);
+    }
     translatePage();
     rerender();
   });
