@@ -2,11 +2,11 @@ import maplibregl, { type GeoJSONSource, type MapGeoJSONFeature } from 'maplibre
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
-import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
+import { idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, countFilms, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { displayGroup, t, tn } from './lib/i18n';
-import { displayDialect, findDanceByFilm, renderRecordCard, renderVillagePanel, renderVillageTip } from './lib/panel';
+import { displayDialect, findDanceByFilm, renderRecordCard, renderVillageTip } from './lib/panel';
 import { searchDialects, searchVillages } from './lib/search';
 import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
@@ -19,6 +19,7 @@ import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
 import { wirePageKeys } from './page-keys';
+import { createVillagePanel } from './village-panel';
 import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
@@ -90,8 +91,6 @@ let ready = false;
  */
 const regionsOn = () => $<HTMLInputElement>('regions-toggle').checked;
 const historicOn = () => $<HTMLInputElement>('historic-toggle').checked;
-/** Village id of the highlighted dot. */
-let activeId: string | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
 const regionLabels = new Map<string, HTMLElement>();
@@ -183,7 +182,7 @@ function renderStats() {
 
 function applyFilter() {
   // Close the open village first: the filter may hide it. This also clears the highlight.
-  closePanel();
+  panel.close();
   tooltip.remove();
   pool = audioOnly ? withAudioOnly(villages) : villages;
   shown = filterVillages(pool, selected);
@@ -254,26 +253,12 @@ $('sound-switch').addEventListener('click', (e) => {
   if (!dataReady) return;
   // The panel is about to be rebuilt: close a playing film, leaving focus on the switch.
   player.close(false);
-  const reopen = openId;
+  // Read where the reader is while the panel is still open: the filter closes it.
+  const reopen = panel.openId;
+  const place = panel.place();
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
-  if (reopen !== null && shown.some((v) => v.id === reopen)) {
-    // Come back to the film the user was looking at if it is still listed, else to the top.
-    const body = $('panel-body');
-    const top = body.getBoundingClientRect().top + body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
-    const filmIdOf = (li: Element) => li.querySelector('.source')?.textContent ?? '';
-    const before = [...body.querySelectorAll<HTMLElement>('li.dance')];
-    const at = before.findIndex((li) => li.getBoundingClientRect().bottom > top);
-    // That film and the ones after it, in order: the first still listed is where to land.
-    const wanted = at < 0 ? [] : before.slice(at).map(filmIdOf);
-    openVillage(reopen);
-    const after = [...body.querySelectorAll<HTMLElement>('li.dance')];
-    const landOn = firstStillListed(wanted, after.map(filmIdOf));
-    const again = after.find((li) => filmIdOf(li) === landOn);
-    if (again) body.scrollTop = again.offsetTop - body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
-    return;
-  }
-  closePanel();
+  if (reopen !== null && shown.some((v) => v.id === reopen)) return panel.reopen(reopen, place);
   // Reframe on the matching villages when none is left in the visible part of the map, or while our
   // own dialect zoom is still running, since the current view says nothing about where it ends.
   if (performance.now() < framingUntil || !shown.some(inOpenView)) frameVillages(selected.size > 0 || audioOnly);
@@ -326,42 +311,19 @@ sidebarToggle.addEventListener('click', () => {
 });
 if (isCompact()) sidebarToggle.click();
 
-/* ---------- village panel ---------- */
-function setActive(id: string | null) {
-  if (activeId !== null) map.setFeatureState({ source: 'villages', id: activeId }, { active: false });
-  activeId = id;
-  if (id !== null) map.setFeatureState({ source: 'villages', id }, { active: true });
-}
-
-/** Id of the village whose panel is open. */
-let openId: string | null = null;
+/* ---------- village panel (src/village-panel.ts) ---------- */
+const panelParts = { root: $('panel'), body: $('panel-body'), closeButton: $('panel-close') };
+const panel = createVillagePanel({
+  ...panelParts,
+  map,
+  tip: selectedTip,
+  hoverTip: tooltip,
+  villages: () => shown,
+  onChange: syncUrl,
+});
 
 /** The shown village with this id, if the filter has not hidden it. */
 const shownVillage = (id: unknown): Village | undefined => shown.find((v) => v.id === id);
-
-/** Open a village's panel; `focus` moves keyboard focus to its name (after a search pick or a click on its dot). */
-function openVillage(id: string, focus = false) {
-  const v = shownVillage(id);
-  if (!v) return;
-  openId = id;
-  setActive(v.id);
-  $('panel-body').innerHTML = renderVillagePanel(v);
-  $('panel').hidden = false;
-  $('panel-body').scrollTop = 0;
-  tooltip.remove();
-  selectedTip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(map);
-  if (focus) $('panel-body').querySelector('h2')?.focus();
-  syncUrl();
-}
-
-function closePanel() {
-  openId = null;
-  selectedTip.remove();
-  $('panel').hidden = true;
-  setActive(null);
-  syncUrl();
-}
-$('panel-close').addEventListener('click', closePanel);
 
 /* ---------- in-page video player (src/player.ts) ---------- */
 // Plays a film clicked in the panel, and steps through the panel's films (Previous, Next).
@@ -371,20 +333,20 @@ hideBrokenImages($('panel-body'));
 /** Play a film of the open village, with its record card; focus goes back to its link in the panel on close. */
 const filmLink = (youtube: string) => $('panel-body').querySelector<HTMLElement>(`a.video[data-youtube="${youtube}"]`);
 function playFilm(youtube: string, from = filmLink(youtube)) {
-  const v = openId === null ? undefined : shownVillage(openId);
+  const v = panel.current();
   const d = v && findDanceByFilm(v, youtube);
   player.open(d?.youtube ?? decodeURIComponent(youtube), v && d ? renderRecordCard(v, d) : '', from);
 }
 
 /* Escape closes the film, else the panel; N and P open the villages in view (src/page-keys.ts). */
-const keyState = { map, cover, villages: () => shown, current: () => openId };
-const closeTop = () => (player.film !== null ? player.close() : $('panel').hidden || closePanel());
-wirePageKeys({ ...keyState, open: (id) => openVillage(id, true), escape: closeTop });
+const keyState = { map, cover, villages: () => shown, current: () => panel.openId };
+const closeTop = () => (player.film !== null ? player.close() : $('panel').hidden || panel.close());
+wirePageKeys({ ...keyState, open: (id) => panel.open(id, true), escape: closeTop });
 
 /** Keep the address bar in step with the view, so it can be shared and survives a reload. */
 function syncUrl() {
   if (!dataReady) return;
-  const state = { village: openId, dialects: [...selected], sound: audioOnly, film: player.film };
+  const state = { village: panel.openId, dialects: [...selected], sound: audioOnly, film: player.film };
   const address = `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`;
   history.replaceState(history.state, '', address);
 }
@@ -419,7 +381,7 @@ function goToVillage(id: string) {
   }
   const v = shownVillage(id);
   if (!v) return;
-  openVillage(id, true);
+  panel.open(id, true);
   map.flyTo({
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
@@ -449,7 +411,7 @@ map.on('mousemove', 'villages', (e) => {
   }
   map.getCanvas().style.cursor = 'pointer';
   // The open village already carries its own label.
-  if (v.id === openId) {
+  if (v.id === panel.openId) {
     tooltip.remove();
     return;
   }
@@ -464,7 +426,7 @@ map.on('mouseleave', 'villages', () => {
 });
 map.on('click', 'villages', (e) => {
   const v = villageOf(e.features?.[0]);
-  if (v) openVillage(v.id, true);
+  if (v) panel.open(v.id, true);
 });
 map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
 map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));
@@ -474,7 +436,7 @@ map.on('click', (e) => {
 });
 map.on('click', (e) => {
   // Same lookup as the village handler, so a dot the filter just removed counts as empty map.
-  if (!villageOf(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0])) closePanel();
+  if (!villageOf(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0])) panel.close();
 });
 
 /* ---------- language switch (src/lang-ui.ts) ---------- */
@@ -484,13 +446,7 @@ wireLangSwitch(() => {
   renderStats();
   renderFilters();
   syncRegions();
-  const open = openId === null ? undefined : shownVillage(openId);
-  if (open) {
-    const top = $('panel-body').scrollTop;
-    $('panel-body').innerHTML = renderVillagePanel(open);
-    $('panel-body').scrollTop = top;
-    selectedTip.setHTML(renderVillageTip(open));
-  }
+  panel.rerender();
   tooltip.remove();
   searchBox.refresh();
 });
@@ -500,7 +456,7 @@ function restyled() {
   syncHistoric();
   syncRegions();
   renderFilters();
-  if (activeId !== null) map.setFeatureState({ source: 'villages', id: activeId }, { active: true });
+  panel.remark();
 }
 
 /** Tell the user the data is missing, instead of leaving an empty map and a disabled search box. */
