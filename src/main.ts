@@ -9,6 +9,7 @@ import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } 
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, DIALECT_COLORS, groupColor, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
+import { flyToPadding, framePadding, PHONE_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
@@ -65,9 +66,9 @@ translatePage();
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
-/** Screen space the floating sidebar covers: a left column on desktop, a top card (collapsed, with the search box) on phones. */
-const PHONE = '(max-width: 640px)';
-const coveredBySidebar = () => (matchMedia(PHONE).matches ? { top: 196 } : { left: 332 });
+const isPhone = () => matchMedia(PHONE_QUERY).matches;
+/** Animation length, or none when the user asks for reduced motion. */
+const motionMs = (ms: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 const panLimits = () => {
   const el = $('map');
   return fitBoundsToViewport(
@@ -75,7 +76,7 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    coveredBySidebar(),
+    sidebarInsets(isPhone()),
   );
 };
 
@@ -321,11 +322,10 @@ map.on('movestart', (e) => {
  */
 function frameVillages(toShown = selected.size > 0) {
   const b = (toShown ? boundsOf(shown) : null) ?? panLimits();
-  const wide = innerWidth > 640;
-  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FRAME_MS;
+  const duration = motionMs(FRAME_MS);
   framingUntil = performance.now() + duration;
   map.fitBounds(b, {
-    padding: { top: 60, bottom: 60, left: wide ? 340 : 40, right: wide ? 60 : 40 },
+    padding: framePadding(isPhone()),
     maxZoom: 9,
     duration,
   });
@@ -443,7 +443,7 @@ sidebarToggle.addEventListener('click', () => {
   sidebarToggle.setAttribute('aria-expanded', String(open));
   $('sidebar').classList.toggle('collapsed', !open);
 });
-if (matchMedia(PHONE).matches) sidebarToggle.click();
+if (isPhone()) sidebarToggle.click();
 
 /* ---------- village panel ---------- */
 function setActive(id: string | null) {
@@ -557,15 +557,12 @@ function goToVillage(id: string) {
   if (i < 0) return;
   openVillage(i);
   const v = shown[i];
-  const phone = matchMedia(PHONE).matches;
   map.flyTo({
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
     // Keep the village clear of the sidebar and the panel it just opened.
-    padding: phone
-      ? { top: 200, bottom: innerHeight * 0.62, left: 0, right: 0 }
-      : { top: 0, bottom: 0, left: 332, right: 396 },
-    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200,
+    padding: flyToPadding(isPhone(), innerHeight),
+    duration: motionMs(1200),
   });
   searchInput.value = '';
   closeResults();
