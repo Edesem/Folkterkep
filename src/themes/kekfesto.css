@@ -118,8 +118,9 @@ html[data-theme='kekfesto'] .theme-choice h2,
 html[data-theme='kekfesto'] .layers h2,
 html[data-theme='kekfesto'] .sound-filter h2,
 html[data-theme='kekfesto'] .filter-head h2 {
-  font: 600 12px/1 var(--sans);
-  letter-spacing: 0.14em;
+  font: 700 17px/1.1 var(--serif);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 html[data-theme='kekfesto'] #search {
@@ -360,7 +361,9 @@ html[data-theme='kekfesto'] dl.record dt {
 html[data-theme='kekfesto'] dl.record dd {
   margin: 2px 0 0;
   padding-bottom: 8px;
-  font-size: 15.5px;
+  /* Marcellus' Roman figures read 1 as I and 0 as O: archive numbers and years need plain figures. */
+  font: 15px/1.4 var(--sans);
+  font-variant-numeric: lining-nums tabular-nums;
   border-bottom: 1px dotted rgba(166, 188, 235, 0.35);
   overflow-wrap: anywhere;
 }
