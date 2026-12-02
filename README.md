@@ -6,7 +6,8 @@ An interactive dark-mode map of village folk dances across the former Kingdom of
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.
 
 - **Map:** charcoal base, the rivers that matter for dance geography (labelled in Hungarian; the Duna and Tisza
-  widest and always labelled, the others labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
+  widest and labelled even when zoomed out, unless a region or city label is in the way; the others
+  labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
 - **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
   is outlined in red, with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
