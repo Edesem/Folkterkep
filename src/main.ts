@@ -33,7 +33,7 @@ initTheme(() => restyleMap(map, buildStyle(DATA), restyled));
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
 const isCompact = () => matchMedia(COMPACT_QUERY).matches;
-const insets = () => sidebarInsets(isCompact(), innerHeight, innerWidth);
+const cover = () => flyToPadding(isCompact(), innerHeight, innerWidth);
 /** Animation length, or none when the user asks for reduced motion. */
 const motionMs = (ms: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 const panLimits = () => {
@@ -43,7 +43,7 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    insets(),
+    sidebarInsets(isCompact(), innerHeight, innerWidth),
   );
 };
 
@@ -51,7 +51,7 @@ const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
   // Open on the whole kingdom; a portrait phone opens zoomed in, as the kingdom is wide.
-  bounds: startBounds(panLimits(), innerWidth, innerHeight, insets()),
+  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth)),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,
@@ -377,7 +377,7 @@ function playFilm(youtube: string, from = filmLink(youtube)) {
 }
 
 /* Escape closes the film, else the panel; N and P open the villages in view (src/page-keys.ts). */
-const keyState = { map, insets, villages: () => shown, current: () => openId };
+const keyState = { map, cover, villages: () => shown, current: () => openId };
 const closeTop = () => (player.film !== null ? player.close() : $('panel').hidden || closePanel());
 wirePageKeys({ ...keyState, open: (id) => openVillage(id, true), escape: closeTop });
 
@@ -424,7 +424,7 @@ function goToVillage(id: string) {
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
     // Keep the village clear of the sidebar and the panel it just opened.
-    padding: flyToPadding(isCompact(), innerHeight, innerWidth),
+    padding: cover(),
     duration: motionMs(1200),
   });
   searchBox.clear();

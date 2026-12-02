@@ -36,11 +36,13 @@ describe('page keys', () => {
     Object.defineProperties(canvas, { clientWidth: { value: 1000 }, clientHeight: { value: 500 } });
     o = {
       map: fakeMap(canvas) as unknown as PageKeysOptions['map'],
-      insets: () => ({ left: 250 }), // covers lon 10–15
+      // The sidebar covers lon 10–15 and the panel lon 28–30.
+      cover: () => ({ top: 0, bottom: 0, left: 250, right: 100 }),
       villages: () => [
         { id: 'under-sidebar', lon: 12, lat: 45 },
         { id: 'west', lon: 16, lat: 45 },
         { id: 'east', lon: 25, lat: 45 },
+        { id: 'under-panel', lon: 29, lat: 45 },
       ],
       current: () => null,
       open: vi.fn<(id: string) => void>(),
@@ -49,7 +51,7 @@ describe('page keys', () => {
     wire();
   });
 
-  it('opens the next village in view on N and the previous on P, skipping those under the sidebar', () => {
+  it('opens the next village in view on N and the previous on P, skipping those under the sidebar and the panel', () => {
     expect(press(canvas, 'n').defaultPrevented).toBe(true);
     press(document.querySelector('h2')!, 'P', { shiftKey: true });
     press(document.getElementById('box')!, 'n');

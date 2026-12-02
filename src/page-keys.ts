@@ -4,14 +4,14 @@
  */
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { t } from './lib/i18n';
-import type { Insets } from './lib/viewport';
+import type { Padding } from './lib/layout';
 import { stepVillageInView } from './lib/village-nav';
 
 export interface PageKeysOptions {
   /** The map: its canvas's accessible name tells screen-reader users about the keys. */
   map: Pick<MapLibreMap, 'getCanvas' | 'unproject'>;
-  /** Screen space the sidebar covers: villages under it are not in view. */
-  insets: () => Insets;
+  /** Screen space the sidebar and the village panel cover: villages under them are not in view. */
+  cover: () => Padding;
   villages: () => readonly { id: string; lon: number; lat: number }[];
   /** The open village's id. */
   current: () => string | null;
@@ -29,9 +29,9 @@ export function wirePageKeys(o: PageKeysOptions, signal?: AbortSignal): void {
   canvas.dataset.i18nAriaLabel = 'mapKeys';
   canvas.setAttribute('aria-label', t('mapKeys'));
   const step = (dir: 1 | -1) => {
-    const { top = 0, left = 0 } = o.insets();
-    const sw = o.map.unproject([left, canvas.clientHeight]).toArray();
-    const ne = o.map.unproject([canvas.clientWidth, top]).toArray();
+    const { top, bottom, left, right } = o.cover();
+    const sw = o.map.unproject([left, canvas.clientHeight - bottom]).toArray();
+    const ne = o.map.unproject([canvas.clientWidth - right, top]).toArray();
     const id = stepVillageInView(o.villages(), [sw, ne], o.current(), dir);
     if (id) o.open(id);
   };
