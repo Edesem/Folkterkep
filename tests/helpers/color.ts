@@ -13,3 +13,13 @@ export const contrast = (a: Rgb, b: Rgb): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 export const over = (top: Rgb, alpha: number, under: Rgb): Rgb => top.map((v, i) => v * alpha + under[i] * (1 - alpha));
+/** Hue in degrees (0–360) of an RGB colour; grey gives 0. */
+export const hue = ([r, g, b]: Rgb): number => {
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+};
+/** Shortest distance between two hues, in degrees. */
+export const hueGap = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));

@@ -13,7 +13,7 @@ import {
 
 import { readFileSync } from 'node:fs';
 import { SHADES_PER_GROUP } from '../src/lib/style';
-import { contrast, over, rgb } from './helpers/color';
+import { contrast, hue, hueGap, over, rgb } from './helpers/color';
 
 const palettes = THEME_IDS.map((id) => [id, PALETTES[id]] as const);
 
@@ -64,6 +64,14 @@ describe.each(palettes)('%s palette', (_id, p: Palette) => {
   it('has one pattern kind per shade and one pattern ink per main dialect', () => {
     expect(p.patternKinds).toHaveLength(SHADES_PER_GROUP);
     expect(p.patternInks).toHaveLength(DIALECT_GROUPS.length);
+  });
+
+  it("keeps every region colour off the village dots' hue, so a swatch is not read as a village", () => {
+    // Only a coloured dot has a hue to clash with (Archive's dots are near-white).
+    const [r, g, b] = rgb(p.village);
+    if (Math.max(r, g, b) - Math.min(r, g, b) < 80) return;
+    const dot = hue(rgb(p.village));
+    for (const c of colors) expect(hueGap(hue(rgb(c)), dot)).toBeGreaterThan(25);
   });
 
   describe('village dots', () => {
