@@ -12,7 +12,7 @@ Dance learners and teachers: people in the Hungarian folk-dance (táncház) worl
 
 ## Product Purpose
 
-An interactive map of village folk dances across the former Kingdom of Hungary (_Nagy Magyarország_). Each dot is a village with dance films in the Néptánc Tudástár archive of the HUN-REN BTK Institute for Musicology (303 places, 3,484 films). Selecting a village lists every dance recorded there and plays its film. Success is a visitor who finds a village or dialect region and watches its dances in a few steps.
+An interactive map of village folk dances across the former Kingdom of Hungary (_Nagy Magyarország_). Each dot is a village with dance films in the Néptánc Tudástár archive of the HUN-REN BTK Institute for Musicology (302 places, 3,484 films). Selecting a village lists every dance recorded there and plays its film. Success is a visitor who finds a village or dialect region and watches its dances in a few steps.
 
 ## Positioning
 
@@ -45,7 +45,7 @@ Geography first. The archive is a catalogue; this is a spatial view of where the
 
 ## Evidence on Hand
 
-- Real archive data: 303 places and 3,484 dance films in `public/data/villages.json`, with regions in `public/data/dialects.geojson`.
+- Real archive data: 302 places and 3,484 dance films in `public/data/villages.json`, with regions in `public/data/dialects.geojson`.
 - Credits and licences for the 1914 borders, GeoNames, Natural Earth and OpenStreetMap are in `README.md`.
 - No user testimonials, usage numbers or research on audience behaviour exist. Do not invent any.
 
