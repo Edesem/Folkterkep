@@ -111,7 +111,7 @@ let villages: Village[] = [];
 let dataReady = false;
 let shown: Village[] = [];
 const selected = new Set<string>();
-/** Show only films with their original sound (and villages that have one). */
+/** Show only films with sound (and villages that have one). */
 let audioOnly = false;
 /** Villages left after the sound filter, before the dialect filter (recomputed in applyFilter). */
 let pool: Village[] = [];

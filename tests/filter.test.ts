@@ -98,6 +98,9 @@ describe('hasAudio', () => {
     expect(hasAudio(d('Ft.277.5+'))).toBe(true);
     expect(hasAudio(d('Ft.277.3-4a-c+'))).toBe(true);
   });
+  it('treats a film the archive types as a sound film as sound, whatever its id', () => {
+    expect(hasAudio({ ...d('Ft.1148.1'), sound: true })).toBe(true);
+  });
   it('treats other films as silent', () => {
     expect(hasAudio(d('Ft.234.13'))).toBe(false);
     expect(hasAudio(d('Ft.2+3.1'))).toBe(false);

@@ -5,6 +5,8 @@ export interface DanceRecord {
   dialect: string | null;
   type: string | null;
   youtube: string | null;
+  /** `true` when the archive types the film as a sound film; absent otherwise. Sound films whose id ends in "+" may lack it. */
+  sound?: true;
   collectors: string[];
 }
 

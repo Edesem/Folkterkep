@@ -95,7 +95,7 @@ describe('displayDialect', () => {
     expect(displayDialect('other')).toBe('Other');
   });
 
-  it('badges films that have their original sound', () => {
+  it('badges films that have sound', () => {
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel({
       ...village,
@@ -104,7 +104,7 @@ describe('displayDialect', () => {
     const badges = el.querySelectorAll('.sound-badge');
     expect(badges).toHaveLength(1);
     expect(badges[0].closest('li.dance')!.querySelector('.source')!.textContent).toBe('Ft.8.1a-c+');
-    expect(el.querySelector('a.video')!.getAttribute('aria-label')).toMatch(/original sound/);
+    expect(el.querySelector('a.video')!.getAttribute('aria-label')).toMatch(/Film with sound/);
     expect(el.querySelectorAll('a.video')[1].getAttribute('aria-label')).not.toMatch(/sound/);
   });
 

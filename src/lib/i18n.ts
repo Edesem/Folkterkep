@@ -38,7 +38,7 @@ const STRINGS = {
     allFilms: 'All films',
     soundOnly: 'With sound only',
     soundFilm: 'Sound',
-    soundFilmTitle: 'Film with its original sound',
+    soundFilmTitle: 'Film with sound',
     credit:
       'Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.',
     panelLabel: 'Village dances',
@@ -79,7 +79,7 @@ const STRINGS = {
     allFilms: 'Minden film',
     soundOnly: 'Csak hangos',
     soundFilm: 'Hangos',
-    soundFilmTitle: 'Hangos, szinkron film',
+    soundFilmTitle: 'Hangos film',
     credit:
       'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
     panelLabel: 'A falu táncai',

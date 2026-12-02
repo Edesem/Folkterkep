@@ -18,6 +18,8 @@ export interface Dance {
   youtube: string | null;
   dialect: string | null;
   type: string | null;
+  /** Set (to `true`) only when the archive types the film as a sound film; left out otherwise. */
+  sound?: true;
   collectors: string[];
   places: Place[];
 }
@@ -38,6 +40,8 @@ export interface RawDance {
   media_video_youtube_code?: string | null;
   taxonomy_1?: Level | null;
   taxonomy_2?: Level | null;
+  /** Film type: "Némafilm" (silent film) or "Hangosfilm" (sound film). */
+  taxonomy_19?: Level | null;
   _filter_collectors?: string[] | null;
   location_1?: Level | null;
   location_2?: Level | null;
@@ -49,6 +53,9 @@ export interface RawDance {
 export interface ArchiveSearchResponse<S = RawDance> {
   responses: { hits: { total: { value: number }; hits: { _id: string; _source: S }[] } }[];
 }
+
+/** The archive's film type (`taxonomy_19`) for a sound film. */
+export const SOUND_FILM = 'Hangosfilm';
 
 const names = (l: Level | null | undefined): string[] => (l?.level_1 ?? []).map((x) => x.name);
 /** Value at index i, or the last value when the list is shorter (one county shared by several villages). */
@@ -66,6 +73,8 @@ export function parseDance(raw: RawDance): Dance {
     youtube: raw.media_video_youtube_code || null,
     dialect: names(raw.taxonomy_1)[0] ?? null,
     type: names(raw.taxonomy_2)[0] ?? null,
+    // `taxonomy_19` holds one film type per record; `includes` also covers a record listing several.
+    ...(names(raw.taxonomy_19).includes(SOUND_FILM) && { sound: true as const }),
     collectors: raw._filter_collectors ?? [],
     places: hu.map((name, i) => ({
       hu: name,
