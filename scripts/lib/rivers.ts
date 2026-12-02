@@ -43,6 +43,7 @@ export const IMPORTANT_RIVERS: River[] = [
   // Natural Earth's "Someşul Cald" (Meleg-Szamos) line is really the Kis-Szamos and the Szamos down
   // to the Tisza, so it is matched by that exact spelling only; the real headwaters keep their names.
   { name: 'Szamos', local: 'Someș', match: [{ names: ['Szamos', 'Someș', 'Someşul Cald'] }], labelAt: [[23.2, 47.25]] },
+  { name: 'Kis-Szamos', local: 'Someșul Mic', match: [{ names: ['Kis-Szamos', 'Someșul Mic'] }], labelAt: [[23.4, 46.85]] },
   { name: 'Nagy-Szamos', local: 'Someșul Mare', match: [{ names: ['Nagy-Szamos', 'Someșul Mare'] }], labelAt: [[24.4, 47.15]] },
   { name: 'Olt', local: 'Olt', match: [{ names: ['Olt'] }], labelAt: [[25.8, 46.0]] },
   // Moldavian Csángós live along the Szeret and the Tatros.
@@ -51,7 +52,7 @@ export const IMPORTANT_RIVERS: River[] = [
   // Where the Tisza and Transylvanian dialects meet: Bihar, the Körös region, Bánát.
   // Natural Earth's "Crisul Alb" line is the Fehér-Körös and then the Körös to the Tisza, so it is
   // matched by that spelling only; OpenStreetMap's Fehér-Körös keeps its own name.
-  { name: 'Körös', local: 'Criș', match: [{ names: ['Körös', 'Hármas-Körös', 'Crisul Alb'] }], labelAt: [[20.8, 46.85]] },
+  { name: 'Körös', local: 'Criș', match: [{ names: ['Körös', 'Hármas-Körös', 'Kettős-Körös', 'Crisul Alb'] }], labelAt: [[20.8, 46.85]] },
   { name: 'Fehér-Körös', local: 'Crișul Alb', match: [{ names: ['Fehér-Körös', 'Crișul Alb'] }], labelAt: [[22.0, 46.35]] },
   { name: 'Fekete-Körös', local: 'Crișul Negru', match: [{ names: ['Fekete-Körös', 'Crișul Negru'] }], labelAt: [[22.0, 46.6]] },
   { name: 'Sebes-Körös', local: 'Crișul Repede', match: [{ names: ['Sebes-Körös', 'Sebes Koros', 'Crișul Repede'] }], labelAt: [[22.3, 46.95]] },
@@ -117,13 +118,11 @@ function clipLon(lines: Pos[][], range: [number, number]): Pos[][] {
   return out;
 }
 
+/** A rule matches on any of its names, or (for an unnamed line) on its endpoint. */
 function matches(m: RiverMatch, names: (string | null)[], lines: Pos[][], endpoints: boolean): boolean {
-  if (m.names) return names.some((n) => n !== null && m.names!.includes(n));
-  if (m.end && endpoints) {
-    if (names.some((n) => n !== null)) return false;
-    return lines.some((l) => near(l[0], m.end!, END_TOLERANCE) || near(l[l.length - 1], m.end!, END_TOLERANCE));
-  }
-  return false;
+  if (m.names && names.some((n) => n !== null && m.names!.includes(n))) return true;
+  if (!m.end || !endpoints || names.some((n) => n !== null)) return false;
+  return lines.some((l) => near(l[0], m.end!, END_TOLERANCE) || near(l[l.length - 1], m.end!, END_TOLERANCE));
 }
 
 /** The point on the lines nearest to p (a vertex: the lines are dense enough for a label). */

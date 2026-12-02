@@ -21,8 +21,9 @@ const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const OUT = 'public/data';
 const [[w, s], [e, n]] = MAP_BOUNDS;
 
-async function getJson(url: string, init?: RequestInit) {
-  const res = await fetch(url, init);
+async function getJson(url: string, init?: RequestInit, timeoutMs = 300_000) {
+  // A stalled server must fail (and reach any fallback) rather than hang the build.
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
@@ -41,9 +42,11 @@ async function rivers() {
   try {
     // Only the listed rivers, by Hungarian or local name (the names hold no regex metacharacters).
     const names = riverNames().join('|');
-    const q = `[out:json][timeout:900][bbox:${s},${w},${n},${e}];way[waterway=river][~"^name(:hu)?$"~"^(${names})$"];out tags geom qt;`;
-    const osm = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: q }) });
-    // An empty answer means the name filter failed, not that there are no rivers: fall back.
+    const q = `[out:json][timeout:300][bbox:${s},${w},${n},${e}];way[waterway=river][~"^name(:hu)?$"~"^(${names})$"];out tags geom qt;`;
+    const osm = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: q }) }, 330_000);
+    // A remark (e.g. a runtime timeout) means a partial answer; an empty one means the name filter
+    // failed. Either way the rivers would be incomplete: fall back.
+    if (osm.remark) throw new Error(`Overpass answered with a remark: ${osm.remark}`);
     if (!osm.elements?.length) throw new Error('Overpass returned no river ways');
     console.log(`rivers: ${osm.elements.length} OSM ways`);
     return { fc: osmRiversToGeoJSON(osm, 0.002), source: 'OpenStreetMap' };

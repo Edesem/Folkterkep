@@ -72,8 +72,8 @@ The generated data is committed in `public/data/`, so you only need these steps 
   renamed to its Hungarian name and given label points. Natural Earth leaves some lines unnamed
   or gives them the wrong name, so a few are matched by an endpoint (Natural Earth only) or split
   by longitude; the comments in that file say which. The Overpass query asks only for the listed
-  names. Natural Earth has no line for the Bodrog, Fekete-Körös or
-  Aranyos, so they appear only when the OpenStreetMap source works.
+  names. Natural Earth has no line for the Bodrog, Fekete-Körös,
+  Fehér-Körös, Kis-Szamos or Aranyos, so they appear only when the OpenStreetMap source works.
 - **Lakes** come from Natural Earth's global and European lake layers, labelled with their
   Hungarian names where Natural Earth has one.
 

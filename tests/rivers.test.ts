@@ -27,6 +27,12 @@ describe('pickRivers', () => {
     expect(out.lines.features[0].geometry.coordinates).toEqual([[[24, 48], [20, 46]]]);
   });
 
+  it('matches a rule with both names and an endpoint on either', () => {
+    const both: River[] = [{ name: 'Tisza', match: [{ names: ['Tisza'], end: [24, 48] }], labelAt: [[20, 46]] }];
+    const out = pickRivers(fc(line('Tisza', [[20, 46], [21, 47]]), line(null, [[24, 48], [22, 47]])), { rivers: both, endpoints: true });
+    expect(out.lines.features[0].geometry.coordinates).toHaveLength(2);
+  });
+
   it('leaves the endpoint rules off unless asked (they are for Natural Earth only)', () => {
     expect(pickRivers(fc(line(null, [[24, 48], [20, 46]])), { rivers }).lines.features).toHaveLength(0);
   });
