@@ -1,6 +1,8 @@
-# Hungarian Folk Dance Map
+# Folktérkép
 
-An interactive map of village folk dances across the former Kingdom of Hungary
+_Hungarian village folk dances, on the map and on film_ (Hungarian: _Magyar falusi néptáncok térképen és filmen_).
+
+Folktérkép is the name of the project in every language. It is an interactive map of village folk dances across the former Kingdom of Hungary
 (_Nagy Magyarország_). Each dot is a village with dance films in the
 [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.

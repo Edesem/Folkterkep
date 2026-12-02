@@ -6,6 +6,7 @@ import { getLang, setLang } from '../src/lib/i18n';
 const PAGE = `<div class="lang-switch">
   <button type="button" data-lang="en"></button><button type="button" data-lang="hu"></button>
 </div>
+<h1 data-i18n="title"></h1>
 <h2 data-i18n="lookHeading"></h2>
 <p data-i18n-html="credit"></p>
 <input data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="lookHeading" />`;
@@ -24,6 +25,20 @@ describe('translatePage', () => {
     expect(document.querySelector('input')!.getAttribute('aria-label')).toBe('Megjelenés');
     const pressed = [...document.querySelectorAll('.lang-switch button')].map((b) => b.getAttribute('aria-pressed'));
     expect(pressed).toEqual(['false', 'true']);
+  });
+});
+
+describe('the document title', () => {
+  afterEach(() => setLang('en'));
+
+  it('is Folktérkép followed by the tagline in the current language', () => {
+    document.body.innerHTML = PAGE;
+    translatePage();
+    expect(document.title).toBe('Folktérkép – Hungarian village folk dances, on the map and on film');
+    setLang('hu');
+    translatePage();
+    expect(document.title).toBe('Folktérkép – Magyar falusi néptáncok térképen és filmen');
+    expect(document.querySelector('h1')!.textContent).toBe('Folktérkép');
   });
 });
 

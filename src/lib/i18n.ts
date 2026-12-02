@@ -15,7 +15,8 @@ type Plural = { one: string; other: string };
 
 const STRINGS = {
   en: {
-    title: 'Hungarian Folk Dance Map',
+    title: 'Folktérkép',
+    tagline: 'Hungarian village folk dances, on the map and on film',
     description: 'Village folk dances of the historic Kingdom of Hungary, with archive films from Néptánc Tudástár.',
     lede: 'Village dances of the former Kingdom of Hungary, filmed in the field from the 1930s onwards.',
     mapLabel: 'Map of village folk dances',
@@ -87,7 +88,8 @@ const STRINGS = {
     themeKekfesto: 'Kékfestő',
   },
   hu: {
-    title: 'Magyar néptánctérkép',
+    title: 'Folktérkép',
+    tagline: 'Magyar falusi néptáncok térképen és filmen',
     description: 'A történelmi Magyar Királyság falusi néptáncai a Néptánc Tudástár archív filmjeivel.',
     lede: 'Az egykori Magyar Királyság falusi táncai, az 1930-as évektől terepen filmezve.',
     mapLabel: 'A falusi néptáncok térképe',

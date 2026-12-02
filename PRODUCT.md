@@ -12,7 +12,7 @@ Dance learners and teachers: people in the Hungarian folk-dance (táncház) worl
 
 ## Product Purpose
 
-An interactive map of village folk dances across the former Kingdom of Hungary (_Nagy Magyarország_). Each dot is a village with dance films in the Néptánc Tudástár archive of the HUN-REN BTK Institute for Musicology (300 places, 3,484 films). Selecting a village lists every dance recorded there and plays its film. Success is a visitor who finds a village or dialect region and watches its dances in a few steps.
+Folktérkép (the name in every language) is an interactive map of village folk dances across the former Kingdom of Hungary (_Nagy Magyarország_). Each dot is a village with dance films in the Néptánc Tudástár archive of the HUN-REN BTK Institute for Musicology (300 places, 3,484 films). Selecting a village lists every dance recorded there and plays its film. Success is a visitor who finds a village or dialect region and watches its dances in a few steps.
 
 ## Positioning
 
