@@ -52,6 +52,16 @@ describe('parseDance', () => {
     expect(d.places[1]).toMatchObject({ county: 'Moson', country: 'HUN' });
   });
 
+  it('flags a film the archive types "Hangosfilm" (sound film) as sound', () => {
+    expect(parseDance(raw({ taxonomy_19: lvl('Hangosfilm') })).sound).toBe(true);
+  });
+
+  it('leaves `sound` out for a silent film ("Némafilm") or a record without a film type', () => {
+    expect('sound' in parseDance(raw({ taxonomy_19: lvl('Némafilm') }))).toBe(false);
+    expect('sound' in parseDance(raw())).toBe(false);
+    expect('sound' in parseDance(raw({ taxonomy_19: null }))).toBe(false);
+  });
+
   it('uses null for a missing dialect or video', () => {
     const d = parseDance(raw({ taxonomy_1: null, media_video_youtube_code: null }));
     expect(d.dialect).toBeNull();

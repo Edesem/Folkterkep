@@ -33,9 +33,10 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   (Kalotaszeg, Mezőség, Upper Tisza, …); see `src/lib/dialects.ts`. Tick a main dialect for all its
   sub-regions, or open it and tick single ones. _Isolates_ are the villages whose films have no
   dialect. The map then shows and frames only the matching villages and regions.
-- **Sound filter:** "With sound only" keeps just the films recorded with their original sound
-  (archive ids ending in `+`; their YouTube titles end in _szinkron_) and the villages that have
-  one; "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
+- **Sound filter:** "With sound only" keeps just the films with sound and the villages that have
+  one. A film counts as a sound film when its archive id ends in `+` (a silent film given sound
+  afterwards; its YouTube title ends in _szinkron_) or when the archive types it as _Hangosfilm_
+  (`taxonomy_19`); "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
 
 ## Development
 

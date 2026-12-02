@@ -17,11 +17,11 @@ export function dialectCounts(villages: Village[]): DialectCount[] {
 }
 
 /**
- * Whether a film has its original sound. The archive marks sound films with a "+" at the end of
- * the record id (e.g. "Ft.277.5+"); their YouTube titles end in "szinkron" (synchronised sound),
- * but the titles are not in our data, so the id is the test.
+ * Whether a film has sound. Two archive markers say so: a "+" at the end of the record id (e.g.
+ * "Ft.277.5+", a silent film given sound afterwards; its YouTube title ends in "szinkron"), and
+ * the film type "Hangosfilm", which the data pipeline stores as `sound`. The titles are not in our data.
  */
-export const hasAudio = (d: DanceRecord): boolean => /\+\s*$/.test(d.id);
+export const hasAudio = (d: DanceRecord): boolean => d.sound === true || /\+\s*$/.test(d.id);
 
 /**
  * Villages keeping only their sound films; villages without any sound film are dropped.
