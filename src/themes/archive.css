@@ -344,7 +344,7 @@ html[data-theme='archive'] .player-frame {
   background: var(--grain), var(--card);
   border: 1px solid #8f7f60;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-  padding: 14px;
+  padding: 28px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
 }
@@ -360,7 +360,7 @@ html[data-theme='archive'] .player-frame .close {
 html[data-theme='archive'] .ratio {
   grid-area: film;
   border-radius: 0;
-  margin: 10px;
+  margin: 11px;
   box-shadow:
     0 0 0 10px var(--video-bg),
     0 0 0 11px #000;
@@ -368,7 +368,7 @@ html[data-theme='archive'] .ratio {
 html[data-theme='archive'] .record-card {
   grid-area: card;
   position: relative;
-  margin: 0 0 0 36px;
+  margin: 0 0 0 28px;
   padding: 12px 14px 14px;
   background: #fbf6e4;
   border: 1px solid #8f7f60;
@@ -536,7 +536,7 @@ html[data-theme='archive'] .maplibregl-ctrl-attrib-button {
     margin: 12px 0 0;
   }
   html[data-theme='archive'] .ratio {
-    margin: 6px;
+    margin: 7px;
     box-shadow:
       0 0 0 6px var(--video-bg),
       0 0 0 7px #000;

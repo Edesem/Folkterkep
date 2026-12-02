@@ -58,3 +58,39 @@ describe('the record card beside the film', () => {
     expect(px(wide.replace(/margin:\s*0 0 0 /, 'margin-left: '), 'margin-left')).toBeGreaterThanOrEqual(28);
   });
 });
+
+describe('the dialog padding is the same on both sides', () => {
+  const sources = {
+    archive: readFileSync('src/themes/archive.css', 'utf8'),
+    kekfesto: readFileSync('src/themes/kekfesto.css', 'utf8'),
+  };
+  /** The outermost ring drawn round the film, as its box-shadow spread (px). */
+  const ring = (decl: string) => Math.max(...[...decl.matchAll(/0 0 0 (\d+)px/g)].map((m) => Number(m[1])));
+  it.each(['archive', 'kekfesto'] as const)('%s: the film frame is drawn exactly to the padding edge', (id) => {
+    const src = sources[id];
+    const wide = src.slice(0, src.indexOf('@media'));
+    const film = declarations(`html[data-theme='${id}'] .ratio`, wide);
+    expect(px(film, 'margin')).toBe(ring(film));
+  });
+  it.each(['archive', 'kekfesto'] as const)('%s: one padding value for all four sides, at least 24px', (id) => {
+    const src = sources[id];
+    const frame = declarations(`html[data-theme='${id}'] .player-frame`, src.slice(0, src.indexOf('@media')));
+    expect(frame).toMatch(/(^|\s)padding: \d+px;/);
+    expect(px(frame, 'padding')).toBeGreaterThanOrEqual(24);
+  });
+  it('archive: the compact film frame keeps the same rule', () => {
+    const src = sources.archive;
+    const film = declarations("html[data-theme='archive'] .ratio", src.slice(src.indexOf('@media')));
+    expect(px(film, 'margin')).toBe(ring(film));
+  });
+});
+
+describe('film-to-card gap matches the dialog edge gap', () => {
+  it.each(['archive', 'kekfesto'])('%s: card margin equals the dialog padding', (id) => {
+    const src = readFileSync(`src/themes/${id}.css`, 'utf8');
+    const wide = src.slice(0, src.indexOf('@media'));
+    const frame = declarations(`html[data-theme='${id}'] .player-frame`, wide);
+    const card = declarations(`html[data-theme='${id}'] .record-card`, wide);
+    expect(px(card.replace(/margin:\s*0 0 0 /, 'margin-left: '), 'margin-left')).toBe(px(frame, 'padding'));
+  });
+});

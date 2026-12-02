@@ -302,7 +302,7 @@ html[data-theme='kekfesto'] .player-frame {
   border: 1px solid rgba(166, 188, 235, 0.45);
   border-radius: 6px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  padding: 20px;
+  padding: 28px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
 }
@@ -324,7 +324,7 @@ html[data-theme='kekfesto'] .ratio {
 }
 html[data-theme='kekfesto'] .record-card {
   grid-area: card;
-  margin: 0 0 0 32px;
+  margin: 0 0 0 28px;
   padding: 0;
 }
 html[data-theme='kekfesto'] .record-card::before {
