@@ -131,3 +131,16 @@ describe('narrow phones', () => {
     expect(px(declarations("html[data-theme='kekfesto'] .lede", narrow), 'font-size')).toBeLessThanOrEqual(12.5);
   });
 });
+
+describe('custom properties', () => {
+  const files = ['src/style.css', 'src/themes/archive.css', 'src/themes/kekfesto.css'];
+  const all = files.map((f) => readFileSync(f, 'utf8')).join('\n');
+  // Set from script, not read in CSS: --swatch and --regions-key are written by src/main.ts and read here.
+  it.each(files)('%s defines no custom property that nothing reads', (file) => {
+    const defined = new Set([...readFileSync(file, 'utf8').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    for (const name of defined) {
+      const uses = [...all.matchAll(new RegExp(`${name}(?![\\w-])`, 'g'))].length;
+      expect(uses, name).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
