@@ -132,12 +132,13 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 1. **Keep `src/main.ts` thin.** Put any new decision logic (what to show, what to select, what to
    frame) in `src/lib/` as a pure function with a test, and call it from `main.ts`. Do not add more
    module-level `let` state to `main.ts`. It already has about ten loosely related flags
-   (`ready`, `dataReady`, `audioOnly`, `openId`, `openGroup`, …) whose interactions no test
+   (`ready`, `dataReady`, `audioOnly`, `openGroup`, …) whose interactions no test
    covers, so a bug there is found only by manual review. A `max-lines` lint ratchet on
    `src/main.ts` (in `eslint.config.js`) enforces this. Lower its `max` when you move code out;
-   never raise it. `src/lib/dialect-filter.ts` shows the pattern.
+   never raise it. `src/lib/dialect-filter.ts` shows the pattern for pure logic, and `src/village-panel.ts` for DOM code
+   (a module with happy-dom tests that takes the map and the state as parameters).
 2. **Refer to villages by id, never by array index.** An index into `shown` goes stale whenever a
-   filter changes. `main.ts` keeps the open village as `openId` and resolves map dots with `villageOf`.
+   filter changes. The village panel (`src/village-panel.ts`) keeps the open village as `openId`, and `main.ts` resolves map dots with `villageOf`.
 3. **One source of truth per constant.** Export layer ids, palette values and layout sizes from one
    module and import them everywhere else. Follow the `REGION_LAYERS` pattern in `src/lib/style.ts`.
    Do not repeat a string layer id or a pixel size that the CSS also defines. Layout sizes live in
@@ -176,11 +177,6 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 
 Fix these when you work in the area, or as their own task. Remove an entry when it is fixed.
 
-- **`main.ts` still holds the village panel.** Its pure decisions have moved to `src/lib/`, and the
-  map labels (`src/map-labels.ts`), the player (`src/player.ts`), the search combobox
-  (`src/search-box.ts`) and the page status (`src/page-status.ts`) are their own modules. What is
-  left is the village panel (open, close, re-render): move it into a module that takes the map and
-  the state as parameters, with happy-dom tests. Lower the `max-lines` ratchet as you go.
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
   single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes
   past the limit, split the code.

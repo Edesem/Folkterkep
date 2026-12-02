@@ -1,0 +1,110 @@
+/**
+ * The village panel: opening a village lists its films, marks its dot and puts its label on the map;
+ * closing undoes that. main.ts passes in the map, the popups and the villages the filter shows.
+ */
+import type { Map as MapLibreMap, Popup } from 'maplibre-gl';
+import { firstStillListed } from './lib/dialect-filter';
+import { renderVillagePanel, renderVillageTip } from './lib/panel';
+import type { Village } from './types';
+
+export interface VillagePanelOptions {
+  /** #panel, the film list inside it (#panel-body) and its close button. */
+  root: HTMLElement;
+  body: HTMLElement;
+  closeButton: HTMLElement;
+  /** The map whose `villages` source holds the dots: the open one is marked `active`. */
+  map: MapLibreMap;
+  /** The open village's label on the map, and the hover label it replaces. */
+  tip: Pick<Popup, 'setLngLat' | 'setHTML' | 'addTo' | 'remove'>;
+  hoverTip: Pick<Popup, 'remove'>;
+  /** The villages the filter shows: only these can be opened. */
+  villages: () => readonly Village[];
+  /** After a village opens or closes (main.ts updates the address bar). */
+  onChange: () => void;
+}
+
+export interface VillagePanel {
+  /** Id of the open village, or null. */
+  readonly openId: string | null;
+  /** The open village, if the filter still shows it. */
+  current(): Village | undefined;
+  /** Open a shown village; `focus` moves keyboard focus to its name (after a search pick or a click on its dot). */
+  open(id: string, focus?: boolean): void;
+  close(): void;
+  /** Render the open village again (after a language switch), keeping the scroll position. */
+  rerender(): void;
+  /** Mark the open village's dot again (a new map style drops the mark). */
+  remark(): void;
+  /** Where the reader is, read while the panel is open: the film at the top of the list and those after it. */
+  place(): string[];
+  /** Open a village again after a filter change, at the first film of `place` that is still listed. */
+  reopen(id: string, place: string[]): void;
+}
+
+export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
+  let openId: string | null = null;
+  /** Village id of the marked dot. */
+  let activeId: string | null = null;
+  const mark = (id: string | null) => {
+    if (activeId !== null) o.map.setFeatureState({ source: 'villages', id: activeId }, { active: false });
+    activeId = id;
+    if (id !== null) o.map.setFeatureState({ source: 'villages', id }, { active: true });
+  };
+  const find = (id: string | null) => (id === null ? undefined : o.villages().find((v) => v.id === id));
+  const headHeight = () => o.body.querySelector<HTMLElement>('.panel-head')?.offsetHeight ?? 0;
+  /** The film id a list item shows (its archive record link). */
+  const filmIdOf = (li: Element) => li.querySelector('.source')?.textContent ?? '';
+  const films = () => [...o.body.querySelectorAll<HTMLElement>('li.dance')];
+
+  const panel: VillagePanel = {
+    get openId() {
+      return openId;
+    },
+    current: () => find(openId),
+    open(id, focus = false) {
+      const v = find(id);
+      if (!v) return;
+      openId = id;
+      mark(v.id);
+      o.body.innerHTML = renderVillagePanel(v);
+      o.root.hidden = false;
+      o.body.scrollTop = 0;
+      o.hoverTip.remove();
+      o.tip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(o.map);
+      if (focus) o.body.querySelector<HTMLElement>('h2')?.focus();
+      o.onChange();
+    },
+    close() {
+      openId = null;
+      o.tip.remove();
+      o.root.hidden = true;
+      mark(null);
+      o.onChange();
+    },
+    rerender() {
+      const v = find(openId);
+      if (!v) return;
+      const top = o.body.scrollTop;
+      o.body.innerHTML = renderVillagePanel(v);
+      o.body.scrollTop = top;
+      o.tip.setHTML(renderVillageTip(v));
+    },
+    remark: () => mark(activeId),
+    place() {
+      if (openId === null) return [];
+      const top = o.body.getBoundingClientRect().top + headHeight();
+      const list = films();
+      const at = list.findIndex((li) => li.getBoundingClientRect().bottom > top);
+      return at < 0 ? [] : list.slice(at).map(filmIdOf);
+    },
+    reopen(id, place) {
+      panel.open(id);
+      const list = films();
+      const landOn = firstStillListed(place, list.map(filmIdOf));
+      const li = list.find((x) => filmIdOf(x) === landOn);
+      if (li) o.body.scrollTop = li.offsetTop - headHeight();
+    },
+  };
+  o.closeButton.addEventListener('click', () => panel.close());
+  return panel;
+}
