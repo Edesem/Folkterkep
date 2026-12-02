@@ -5,7 +5,7 @@ import { MAP_BOUNDS } from './config';
 import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
+import { displayGroup, t, tn } from './lib/i18n';
 import {
   displayDialect,
   findDanceByFilm,
@@ -20,46 +20,17 @@ import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
 import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
-import { storageOf } from './storage';
 import { selectedTip, tooltip } from './tips';
-import { initTheme, registerPatterns } from './theme-ui';
+import { initTheme, registerPatterns, restyleMap } from './theme-ui';
+import { initLang, wireLangSwitch } from './lang-ui';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-/* ---------- language ---------- */
-const storage = storageOf('lang');
-const urlLang = new URLSearchParams(location.search).get('lang');
-setLang(detectLang(isLang(urlLang) ? urlLang : storage.get(), navigator.languages ?? [navigator.language]));
-
-initTheme();
-
-/** Translate the static page text marked with data-i18n* attributes. */
-function translatePage() {
-  const lang = getLang();
-  document.documentElement.lang = lang;
-  document.title = t('title');
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
-  type Key = Parameters<typeof t>[0];
-  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n as Key);
-  });
-  // Trusted markup from our own string table (credit links).
-  document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
-    el.innerHTML = t(el.dataset.i18nHtml as Key);
-  });
-  for (const attr of ['aria-label', 'title', 'placeholder'] as const) {
-    const data = ({ 'aria-label': 'i18nAriaLabel', title: 'i18nTitle', placeholder: 'i18nPlaceholder' } as const)[attr];
-    document
-      .querySelectorAll<HTMLElement>(`[data-i18n-${attr}]`)
-      .forEach((el) => el.setAttribute(attr, t(el.dataset[data] as Key)));
-  }
-  document
-    .querySelectorAll<HTMLButtonElement>('.lang-switch button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-}
-translatePage();
+/* ---------- language and look ---------- */
+initLang();
+initTheme(() => restyleMap(map, buildStyle(DATA), restyled));
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
@@ -142,7 +113,7 @@ async function addDialectRegions() {
     dialectColor.set(dialect, color);
     const el = document.createElement('div');
     el.className = 'region-label';
-    el.innerHTML = `<span class="swatch" style="--swatch:${dialectColors()[color]}"></span><span class="region-name"></span>`;
+    el.innerHTML = `<span class="swatch"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
     // Main dialect names win over sub-region names, which win over cities.
     labels.add(el, (f.properties.group ? 1000 : 2000) + f.properties.villages, label, 'bottom', [0, -10]);
@@ -163,6 +134,7 @@ function syncRegions() {
     el.hidden = !regionsOn() || !visible.has(d);
     const group = DIALECT_GROUPS.find((g) => g.id === d);
     el.querySelector('.region-name')!.textContent = group ? displayGroup(group) : displayDialect(d);
+    el.querySelector<HTMLElement>('.swatch')!.style.setProperty('--swatch', swatchColor(d));
   }
   declutterLabels();
 }
@@ -571,17 +543,8 @@ map.on('click', (e) => {
   if (!villageOf(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0])) closePanel();
 });
 
-/* ---------- language switch ---------- */
-document.querySelector('.lang-switch')!.addEventListener('click', (e) => {
-  const lang = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-lang]')?.dataset.lang;
-  if (!isLang(lang) || lang === getLang()) return;
-  switchLang(lang);
-});
-
-function switchLang(lang: Lang) {
-  setLang(lang);
-  storage.set(lang);
-  translatePage();
+/* ---------- language switch (src/lang-ui.ts) ---------- */
+wireLangSwitch(() => {
   if (!dataReady) return;
   // Re-render everything built from data; keep the filter, view and open village as they are.
   renderStats();
@@ -596,6 +559,14 @@ function switchLang(lang: Lang) {
   }
   tooltip.remove();
   if (!searchList.hidden) renderResults();
+});
+
+/** After the look switch: re-apply to the new map style what the app set on the old one. */
+function restyled() {
+  syncHistoric();
+  syncRegions();
+  renderFilters();
+  if (activeId !== null) map.setFeatureState({ source: 'villages', id: activeId }, { active: true });
 }
 
 /** Tell the user the data is missing, instead of leaving an empty map and a disabled search box. */
