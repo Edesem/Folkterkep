@@ -10,13 +10,31 @@ export interface Player {
   readonly film: string | null;
 }
 
-/** Wire the player dialog in the page; `onChange` runs whenever a film opens or closes. */
-export function createPlayer(onChange: () => void): Player {
+/**
+ * Wire the player dialog in the page. `onChange` runs whenever a film opens or closes. `list` holds
+ * the films' links (a.video[data-youtube]): a click on one, or a step with the Previous and Next
+ * buttons or the arrow keys, calls `play` with the link to open.
+ */
+export function createPlayer(onChange: () => void, list: HTMLElement, play: (link: HTMLAnchorElement) => void): Player {
   const $ = (id: string) => document.getElementById(id)!;
   const dialog = $('player');
   const iframe = $('player-iframe') as HTMLIFrameElement;
   let film: string | null = null;
   let lastFocus: HTMLElement | null = null;
+
+  const links = () => [...list.querySelectorAll<HTMLAnchorElement>('a.video[data-youtube]')];
+  /** The link `step` places away from the open film's in the list, if there is one. */
+  const neighbour = (step: number): HTMLAnchorElement | undefined => {
+    const all = links();
+    const i = all.findIndex((a) => decodeURIComponent(a.dataset.youtube!) === film);
+    return i < 0 ? undefined : all[i + step];
+  };
+  const prev = $('player-prev') as HTMLButtonElement;
+  const next = $('player-next') as HTMLButtonElement;
+  const go = (step: number) => {
+    const a = film === null ? undefined : neighbour(step);
+    if (a) play(a);
+  };
 
   /** While the film is open the page behind it is inert, so focus stays inside the dialog. */
   const setOpen = (open: boolean) => {
@@ -31,7 +49,10 @@ export function createPlayer(onChange: () => void): Player {
       iframe.src = youtubeEmbedUrl(youtube);
       $('player-caption').innerHTML = caption;
       setOpen(true);
-      $('player-close').focus();
+      prev.disabled = !neighbour(-1);
+      next.disabled = !neighbour(1);
+      // Keep focus on a step button when stepping, so the next press steps again.
+      if (document.activeElement !== prev && document.activeElement !== next) $('player-close').focus();
       onChange();
     },
     close(restoreFocus = true) {
@@ -39,7 +60,12 @@ export function createPlayer(onChange: () => void): Player {
       film = null;
       setOpen(false);
       iframe.src = 'about:blank';
-      if (restoreFocus) lastFocus?.focus();
+      if (restoreFocus && lastFocus) {
+        // A step may have moved to a film in a group the user collapsed: open it, so its link can take focus.
+        const group = lastFocus.closest('details');
+        if (group) group.open = true;
+        lastFocus.focus();
+      }
       onChange();
     },
     get film() {
@@ -47,6 +73,20 @@ export function createPlayer(onChange: () => void): Player {
     },
   };
   $('player-close').addEventListener('click', () => player.close());
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  // On the dialog: focus is inside it while a film is open (the page behind is inert).
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(-1);
+    else if (e.key === 'ArrowRight') go(1);
+  });
+  list.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.video[data-youtube]');
+    // A modified click opens the film on YouTube, as the link says.
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    play(a);
+  });
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) player.close();
   });

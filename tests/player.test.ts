@@ -3,16 +3,35 @@ import { beforeEach, describe, it, expect } from 'vitest';
 import { createPlayer } from '../src/player';
 
 // The film frame is a stand-in: happy-dom cannot load iframe pages, and only its src matters here.
-const PAGE = `<div id="map"></div><div id="sidebar"></div><div id="panel"><a id="from" href="#">film</a></div>
-<div id="player" hidden><button id="player-close"></button><div id="player-iframe"></div><div id="player-caption"></div></div>`;
+const PAGE = `<div id="map"></div><div id="sidebar"></div>
+<div id="panel"><a id="from" href="#">film</a><div id="list">
+  <a class="video" id="f1" href="#" data-youtube="one"></a>
+  <a class="video" id="f2" href="#" data-youtube="two"></a>
+  <a class="video" id="f3" href="#" data-youtube="three"></a>
+</div></div>
+<div id="player" hidden><button id="player-close"></button><div id="player-iframe"></div>
+<button id="player-prev"></button><button id="player-next"></button><div id="player-caption"></div></div>`;
 
 describe('createPlayer', () => {
   let changes = 0;
-  const setup = () => createPlayer(() => changes++);
+  let played: string[] = [];
+  const setup = () => {
+    // Opens the film a link names, as main.ts does (with its record card).
+    const player = createPlayer(
+      () => changes++,
+      $('list'),
+      (a) => {
+        played.push(a.id);
+        player.open(a.dataset.youtube!, '', a);
+      },
+    );
+    return player;
+  };
   const $ = (id: string) => document.getElementById(id)!;
   beforeEach(() => {
     document.body.innerHTML = PAGE;
     changes = 0;
+    played = [];
   });
 
   it('opens the film with its record card, makes the page behind inert and focuses Close', () => {
@@ -57,8 +76,48 @@ describe('createPlayer', () => {
     expect(player.film).toBeNull();
   });
 
+  it('opens a collapsed group to give focus back to the film it holds', () => {
+    document.getElementById('list')!.innerHTML =
+      '<details id="group"><summary>Lassú</summary><a class="video" id="f4" href="#" data-youtube="four"></a></details>';
+    const player = setup();
+    player.open('four', '', $('f4'));
+    player.close();
+    expect(($('group') as HTMLDetailsElement).open).toBe(true);
+  });
+
   it('does nothing when closed while already closed', () => {
     setup().close();
     expect(changes).toBe(0);
+  });
+
+  it('plays a film when its link in the list is clicked, but lets a modified click open YouTube', () => {
+    setup();
+    $('f2').click();
+    expect(played).toEqual(['f2']);
+    $('f3').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    expect(played).toEqual(['f2']);
+  });
+
+  it('steps to the previous and next film of the list, with buttons and arrow keys', () => {
+    const player = setup();
+    $('f2').click();
+    $('player-next').click();
+    expect(player.film).toBe('three');
+    $('player-next').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(player.film).toBe('two');
+    $('player-prev').click();
+    expect(played).toEqual(['f2', 'f3', 'f2', 'f1']);
+  });
+
+  it('disables a step past either end of the list, and keys do nothing while closed', () => {
+    const player = setup();
+    $('f1').click();
+    expect(($('player-prev') as HTMLButtonElement).disabled).toBe(true);
+    expect(($('player-next') as HTMLButtonElement).disabled).toBe(false);
+    $('f3').click();
+    expect(($('player-next') as HTMLButtonElement).disabled).toBe(true);
+    player.close();
+    $('player').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(player.film).toBeNull();
   });
 });

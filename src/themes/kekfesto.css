@@ -299,7 +299,10 @@ html[data-theme='kekfesto'] .player-frame {
   width: min(1100px, 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
-  grid-template-areas: 'film card';
+  grid-template-areas:
+    'film card'
+    'nav card';
+  align-content: center;
   align-items: center;
   background: var(--card);
   border: 1px solid rgba(166, 188, 235, 0.45);
@@ -501,6 +504,7 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'film'
+      'nav'
       'card';
     padding: 14px;
   }
@@ -514,4 +518,11 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
   html[data-theme='kekfesto'] .lede {
     font-size: 12.5px;
   }
+}
+
+/* Previous and next film: a row under the film, beside or above the record card. */
+html[data-theme='kekfesto'] .player-nav {
+  grid-area: nav;
+  align-self: start;
+  margin: 0 11px 11px;
 }

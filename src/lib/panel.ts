@@ -16,8 +16,12 @@ function collectorsText(names: string[]): string {
   return t('andOthers', { names: names.slice(0, MAX_COLLECTORS).join(', '), n: names.length - MAX_COLLECTORS });
 }
 
-function renderDance(d: DanceRecord): string {
+/** One film's card; `take` numbers it within its dance group ([1, 3] is the first of three). */
+function renderDance(d: DanceRecord, take?: [number, number]): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
+  const takeBadge = take
+    ? ` <span class="take"><span aria-hidden="true">${take[0]}/${take[1]}</span><span class="sr-only">${esc(t('takeOf', { n: take[0], of: take[1] }))}</span></span>`
+    : '';
   const audio = hasAudio(d);
   const sound = audio
     ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}"><span aria-hidden="true">♪</span> ${esc(t('soundFilm'))}</span>`
@@ -41,7 +45,7 @@ function renderDance(d: DanceRecord): string {
   return `<li class="dance">
     ${video}
     <div class="dance-body">
-      <h3><span class="dance-name">${esc(capitalise(d.name))}</span>${sound}</h3>
+      <h3><span class="dance-name">${esc(capitalise(d.name))}</span>${takeBadge}${sound}</h3>
       <p class="meta">${meta.join(' · ')}</p>
       ${collectors}
       <a class="source" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(d.id)}</a>
@@ -71,7 +75,7 @@ const GROUP_FROM = 7;
  * village's csárdás or lassú. Each group is an open, collapsible section with its film count.
  */
 function renderDanceList(dances: DanceRecord[]): string {
-  if (dances.length < GROUP_FROM) return `<ul class="dances">${dances.map(renderDance).join('')}</ul>`;
+  if (dances.length < GROUP_FROM) return `<ul class="dances">${dances.map((d) => renderDance(d)).join('')}</ul>`;
   const groups = new Map<string, DanceRecord[]>();
   for (const d of dances) {
     const key = tidy(d.name).toLocaleLowerCase('hu');
@@ -83,7 +87,7 @@ function renderDanceList(dances: DanceRecord[]): string {
     .map(
       ({ name, films }) => `<details class="dance-group" open>
     <summary><span class="group-name">${esc(name)}</span> <span class="group-count">${esc(tn('films', films.length))}</span></summary>
-    <ul class="dances">${films.map(renderDance).join('')}</ul>
+    <ul class="dances">${films.map((d, i) => renderDance(d, films.length > 1 ? [i + 1, films.length] : undefined)).join('')}</ul>
   </details>`,
     )
     .join('');
