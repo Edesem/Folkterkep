@@ -638,7 +638,10 @@ a:focus-visible,
   right: 10px;
   z-index: 1;
 }
+/* Its own stacking context: the sticky head (z-index 1) outranks the thumbnails scrolling under it,
+   yet stays below the close button outside the body. */
 #panel-body {
+  isolation: isolate;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll) transparent;
@@ -649,7 +652,7 @@ a:focus-visible,
   position: sticky;
   top: 0;
   background: var(--card-solid);
-  z-index: 0;
+  z-index: 1;
 }
 .panel-head h2 {
   font: 600 24px/1.15 var(--serif);
