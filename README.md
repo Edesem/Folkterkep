@@ -1,7 +1,7 @@
 # Hungarian Folk Dance Map
 
 An interactive dark-mode map of village folk dances across the former Kingdom of Hungary
-(*Nagy Magyarország*). Each dot is a village with dance films in the
+(_Nagy Magyarország_). Each dot is a village with dance films in the
 [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.
 
@@ -31,10 +31,10 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 - **Dialect filter:** the archive's dialects are grouped into the three main dance dialects
   (Danubian, Tisza and Transylvanian), each with its sub-regions
   (Kalotaszeg, Mezőség, Upper Tisza, …); see `src/lib/dialects.ts`. Tick a main dialect for all its
-  sub-regions, or open it and tick single ones. *Isolates* are the villages whose films have no
+  sub-regions, or open it and tick single ones. _Isolates_ are the villages whose films have no
   dialect. The map then shows and frames only the matching villages and regions.
 - **Sound filter:** "With sound only" keeps just the films recorded with their original sound
-  (archive ids ending in `+`; their YouTube titles end in *szinkron*) and the villages that have
+  (archive ids ending in `+`; their YouTube titles end in _szinkron_) and the villages that have
   one; "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
 
 ## Development
@@ -46,20 +46,22 @@ npm test           # unit tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build      # static site in dist/
+npm run format     # Prettier
+npm run check      # everything CI runs: format, lint, coverage (80%), typecheck, build
 ```
 
 ## Data pipeline
 
 The generated data is committed in `public/data/`, so you only need these steps to refresh it.
 
-| Step | Command | Output |
-| --- | --- | --- |
-| Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
-| Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,river-labels,lakes,borders,countries,cities,historic}.geojson` |
-| Rebuild only the rivers (after changing `scripts/lib/rivers.ts`) | `npm run data:geo -- rivers` | `public/data/{rivers,river-labels}.geojson` |
-| Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names` | `src/data/archive-names.json` |
-| Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
-| Rebuild only the dialect regions (after changing `src/lib/dialects.ts`) | `npm run data:regions` | `public/data/dialects.geojson` |
+| Step                                                                                        | Command                      | Output                                                                              |
+| ------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| Scrape the dance catalogue (headless Chromium, ~97 listing pages)                           | `npm run data:scrape`        | `data/raw/dances.json`                                                              |
+| Base map: rivers, lakes, borders, countries, cities, 1914 kingdom                           | `npm run data:geo`           | `public/data/{rivers,river-labels,lakes,borders,countries,cities,historic}.geojson` |
+| Rebuild only the rivers (after changing `scripts/lib/rivers.ts`)                            | `npm run data:geo -- rivers` | `public/data/{rivers,river-labels}.geojson`                                         |
+| Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names`         | `src/data/archive-names.json`                                                       |
+| Geocode villages, build dialect regions and the app data                                    | `npm run data:build`         | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json`              |
+| Rebuild only the dialect regions (after changing `src/lib/dialects.ts`)                     | `npm run data:regions`       | `public/data/dialects.geojson`                                                      |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
   matched by its present-day name within its country. If that fails, the Hungarian alternate name

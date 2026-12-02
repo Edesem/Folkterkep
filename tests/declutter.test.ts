@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { declutter, type LabelBox } from '../src/lib/declutter';
 
-const box = (id: string, x: number, y: number, priority: number, w = 50, h = 10): LabelBox => ({ id, x, y, w, h, priority });
+const box = (id: string, x: number, y: number, priority: number, w = 50, h = 10): LabelBox => ({
+  id,
+  x,
+  y,
+  w,
+  h,
+  priority,
+});
 
 describe('declutter', () => {
   it('keeps labels that do not overlap', () => {

@@ -1,0 +1,10 @@
+{
+  // The data pipeline and build config: Node types, no DOM, so scripts cannot use browser APIs.
+  // Scripts may import the shared modules in src/lib, which must therefore stay DOM-free.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["scripts", "vite.config.ts"]
+}

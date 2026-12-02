@@ -5,7 +5,15 @@ import { renderSearchResults, searchVillages } from '../src/lib/search';
 import type { Village } from '../src/types';
 
 const v = (hu: string, local = hu): Village => ({
-  id: hu, hu, local, county: 'C', country: 'HUN', lat: 47, lon: 19, dialects: [], dances: [],
+  id: hu,
+  hu,
+  local,
+  county: 'C',
+  country: 'HUN',
+  lat: 47,
+  lon: 19,
+  dialects: [],
+  dances: [],
 });
 
 describe('searchVillages', () => {
@@ -29,7 +37,10 @@ describe('searchVillages', () => {
   });
 
   it('puts a Hungarian-name match before an equally good present-day-name match', () => {
-    expect(searchVillages([v('Bogártelke', 'Mera'), v('Méra', 'Mera')], 'mera').map((x) => x.hu)).toEqual(['Méra', 'Bogártelke']);
+    expect(searchVillages([v('Bogártelke', 'Mera'), v('Méra', 'Mera')], 'mera').map((x) => x.hu)).toEqual([
+      'Méra',
+      'Bogártelke',
+    ]);
   });
 
   it('returns nothing for a blank query', () => {
@@ -42,7 +53,11 @@ describe('searchVillages', () => {
 });
 
 describe('renderSearchResults', () => {
-  const list = (vs: Village[]) => { const el = document.createElement('ul'); el.innerHTML = renderSearchResults(vs); return el; };
+  const list = (vs: Village[]) => {
+    const el = document.createElement('ul');
+    el.innerHTML = renderSearchResults(vs);
+    return el;
+  };
   afterEach(() => setLang('en'));
 
   it('makes one option per village with its id, Hungarian name, present-day name and country', () => {

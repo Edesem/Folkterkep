@@ -10,6 +10,7 @@
 import { chromium, type Page } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Village } from '../src/types';
+import type { ArchiveSearchResponse } from './lib/normalize';
 
 const PAGE_SIZE = 36;
 const MAX_PAGES = 200;
@@ -18,30 +19,35 @@ type Level = { level_1?: Term[] | null } | null | undefined;
 type Kind = 'dialects' | 'types';
 const TAXONOMY: Record<Kind, 'taxonomy_1' | 'taxonomy_2'> = { dialects: 'taxonomy_1', types: 'taxonomy_2' };
 
-const villages: Village[] = JSON.parse(readFileSync('public/data/villages.json', 'utf8'));
+const villages = JSON.parse(readFileSync('public/data/villages.json', 'utf8')) as Village[];
 const needed: Record<Kind, Set<string>> = {
   dialects: new Set(villages.flatMap((v) => v.dances.map((d) => d.dialect).filter((x): x is string => !!x))),
   types: new Set(villages.flatMap((v) => v.dances.map((d) => d.type).filter((x): x is string => !!x))),
 };
 
 /** taxonomy id → name, per language and kind. */
-const names = { en: { dialects: new Map<number, string>(), types: new Map<number, string>() }, hu: { dialects: new Map<number, string>(), types: new Map<number, string>() } };
+const names = {
+  en: { dialects: new Map<number, string>(), types: new Map<number, string>() },
+  hu: { dialects: new Map<number, string>(), types: new Map<number, string>() },
+};
 let total = 0;
 
 function listen(page: Page, lang: 'en' | 'hu') {
   page.on('response', async (res) => {
     if (!res.url().includes('_msearch') || !(res.request().postData() ?? '').includes('"SearchResult"')) return;
     try {
-      const body = await res.json();
+      const body = (await res.json()) as ArchiveSearchResponse<Partial<Record<'taxonomy_1' | 'taxonomy_2', Level>>>;
       for (const r of body.responses) {
         total = r.hits.total.value;
         for (const h of r.hits.hits) {
           for (const kind of ['dialects', 'types'] as const) {
-            for (const t of (h._source[TAXONOMY[kind]] as Level)?.level_1 ?? []) names[lang][kind].set(t.id, t.name);
+            for (const t of h._source[TAXONOMY[kind]]?.level_1 ?? []) names[lang][kind].set(t.id, t.name);
           }
         }
       }
-    } catch { /* ignore aborted responses */ }
+    } catch {
+      /* ignore aborted responses */
+    }
   });
 }
 
@@ -67,7 +73,10 @@ listen(pages.hu, 'hu');
 async function load(page: Page, lang: string, n: number) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      await page.goto(`https://neptanctudastar.abtk.hu/${lang}/dances?SearchResult=${n}`, { waitUntil: 'networkidle', timeout: 60_000 });
+      await page.goto(`https://neptanctudastar.abtk.hu/${lang}/dances?SearchResult=${n}`, {
+        waitUntil: 'networkidle',
+        timeout: 60_000,
+      });
       return;
     } catch (e) {
       console.error(`${lang} page ${n} attempt ${attempt} failed: ${(e as Error).message}`);
@@ -84,11 +93,17 @@ for (let n = 1; n <= MAX_PAGES; n++) {
 await browser.close();
 
 const { out, missing } = pair();
-const sorted = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'hu')));
+const sorted = (o: Record<string, string>) =>
+  Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'hu')));
 mkdirSync('src/data', { recursive: true });
-writeFileSync('src/data/archive-names.json', `${JSON.stringify({ dialects: sorted(out.dialects), types: sorted(out.types) }, null, 2)}\n`);
+writeFileSync(
+  'src/data/archive-names.json',
+  `${JSON.stringify({ dialects: sorted(out.dialects), types: sorted(out.types) }, null, 2)}\n`,
+);
 console.log(`saved ${Object.keys(out.dialects).length} dialect and ${Object.keys(out.types).length} type names`);
 if (missing) {
-  for (const kind of ['dialects', 'types'] as const) for (const n of needed[kind]) if (!(n in out[kind])) console.error(`no Hungarian name for ${kind.slice(0, -1)} "${n}"`);
+  for (const kind of ['dialects', 'types'] as const)
+    for (const n of needed[kind])
+      if (!(n in out[kind])) console.error(`no Hungarian name for ${kind.slice(0, -1)} "${n}"`);
   process.exitCode = 1;
 }

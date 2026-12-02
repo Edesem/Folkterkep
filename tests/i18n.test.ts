@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { DIALECT_GROUPS } from '../src/lib/dialects';
-import { countryName, detectLang, displayDialect, displayGroup, displayType, setLang, tn } from '../src/lib/i18n';
+import { countryName, detectLang, displayDialect, displayGroup, displayType, setLang, t, tn } from '../src/lib/i18n';
 import { renderVillagePanel } from '../src/lib/panel';
 import type { Village } from '../src/types';
 
@@ -43,8 +43,25 @@ describe('Hungarian', () => {
   it('renders the village panel in Hungarian, linking to the Hungarian archive', () => {
     setLang('hu');
     const v: Village = {
-      id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 0, lon: 0, dialects: ['kalotaszeg'],
-      dances: [{ id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'upper-tisza', type: 'circle dance', youtube: null, collectors: ['A', 'B', 'C', 'D', 'E'] }],
+      id: 'x',
+      hu: 'Magyarvista',
+      local: 'Viştea',
+      county: 'Kolozs',
+      country: 'ROU',
+      lat: 0,
+      lon: 0,
+      dialects: ['kalotaszeg'],
+      dances: [
+        {
+          id: 'Ft.8.1a-c',
+          name: 'legényes',
+          year: 1951,
+          dialect: 'upper-tisza',
+          type: 'circle dance',
+          youtube: null,
+          collectors: ['A', 'B', 'C', 'D', 'E'],
+        },
+      ],
     };
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel(v);
@@ -62,5 +79,13 @@ describe('English', () => {
     expect(displayDialect('upper-tisza')).toBe('Upper Tisza');
     expect(displayDialect('isolates')).toBe('Isolates');
     expect(displayType('gyermekjáték')).toBe('gyermekjáték');
+  });
+});
+
+describe('load error message', () => {
+  it('tells the user the map data could not be loaded, in both languages', () => {
+    expect(t('loadError')).toMatch(/could not be loaded/);
+    setLang('hu');
+    expect(t('loadError')).toMatch(/nem sikerült betölteni/);
   });
 });

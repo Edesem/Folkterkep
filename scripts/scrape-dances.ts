@@ -5,24 +5,27 @@
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import type { ArchiveSearchResponse } from './lib/normalize';
 
 const PAGE_SIZE = 36;
 const BASE = 'https://neptanctudastar.abtk.hu/en/dances';
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-const records = new Map<string, unknown>();
+const records = new Map<string, ArchiveSearchResponse['responses'][number]['hits']['hits'][number]['_source']>();
 let total = 0;
 
 page.on('response', async (res) => {
   if (!res.url().includes('_msearch') || !(res.request().postData() ?? '').includes('"SearchResult"')) return;
   try {
-    const body = await res.json();
+    const body = (await res.json()) as ArchiveSearchResponse;
     for (const r of body.responses) {
       total = r.hits.total.value;
       for (const h of r.hits.hits) records.set(h._id, h._source);
     }
-  } catch { /* ignore aborted responses */ }
+  } catch {
+    /* ignore aborted responses */
+  }
 });
 
 async function load(n: number) {

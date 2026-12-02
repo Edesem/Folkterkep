@@ -1,16 +1,41 @@
 import { describe, it, expect } from 'vitest';
-import { boundsOf, countMatching, dialectCounts, filterVillages, hasAudio, toGeoJSON, withAudioOnly } from '../src/lib/filter';
+import {
+  boundsOf,
+  countMatching,
+  dialectCounts,
+  filterVillages,
+  hasAudio,
+  toGeoJSON,
+  withAudioOnly,
+} from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 const v = (id: string, dialects: string[], n = 1): Village => ({
-  id, hu: id, local: id, county: 'C', country: 'HUN', lat: 47, lon: 19, dialects,
-  dances: Array.from({ length: n }, (_, i) => ({ id: `${id}.${i}`, name: 'csárdás', year: null, dialect: dialects[0] ?? null, type: null, youtube: null, collectors: [] })),
+  id,
+  hu: id,
+  local: id,
+  county: 'C',
+  country: 'HUN',
+  lat: 47,
+  lon: 19,
+  dialects,
+  dances: Array.from({ length: n }, (_, i) => ({
+    id: `${id}.${i}`,
+    name: 'csárdás',
+    year: null,
+    dialect: dialects[0] ?? null,
+    type: null,
+    youtube: null,
+    collectors: [],
+  })),
 });
 
 describe('dialectCounts', () => {
   it('counts villages per dialect, most common first then alphabetical', () => {
     expect(dialectCounts([v('a', ['Mezőség']), v('b', ['Kalotaszeg', 'Mezőség']), v('c', ['Bácska'])])).toEqual([
-      { name: 'Mezőség', count: 2 }, { name: 'Bácska', count: 1 }, { name: 'Kalotaszeg', count: 1 },
+      { name: 'Mezőség', count: 2 },
+      { name: 'Bácska', count: 1 },
+      { name: 'Kalotaszeg', count: 1 },
     ]);
   });
 });
@@ -49,7 +74,10 @@ describe('boundsOf', () => {
   it('returns the box around the given villages', () => {
     const a = { ...v('a', []), lat: 46, lon: 23 };
     const b = { ...v('b', []), lat: 47.5, lon: 22 };
-    expect(boundsOf([a, b])).toEqual([[22, 46], [23, 47.5]]);
+    expect(boundsOf([a, b])).toEqual([
+      [22, 46],
+      [23, 47.5],
+    ]);
   });
   it('returns null for no villages', () => {
     expect(boundsOf([])).toBeNull();
@@ -57,7 +85,15 @@ describe('boundsOf', () => {
 });
 
 describe('hasAudio', () => {
-  const d = (id: string, name = 'csárdás') => ({ id, name, year: null, dialect: null, type: null, youtube: null, collectors: [] });
+  const d = (id: string, name = 'csárdás') => ({
+    id,
+    name,
+    year: null,
+    dialect: null,
+    type: null,
+    youtube: null,
+    collectors: [],
+  });
   it('treats a record id ending in "+" as a sound film', () => {
     expect(hasAudio(d('Ft.277.5+'))).toBe(true);
     expect(hasAudio(d('Ft.277.3-4a-c+'))).toBe(true);

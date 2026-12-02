@@ -3,8 +3,7 @@ import { countryName, t } from './i18n';
 import { esc } from './panel';
 
 /** Lower-case, accent-free form of a name, so "szek" finds "Szék" and "mera" finds "Méra". */
-export const fold = (s: string): string =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('hu').trim();
+export const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('hu').trim();
 
 /**
  * Villages whose Hungarian or present-day name contains the query, ignoring case and accents.
@@ -36,10 +35,12 @@ export function searchVillages(villages: Village[], query: string, limit = 8): V
 /** Listbox options for the search box: Hungarian name, then present-day name and country. */
 export function renderSearchResults(villages: Village[]): string {
   if (!villages.length) return `<li class="no-results">${esc(t('noVillageFound'))}</li>`;
-  return villages.map((v, i) => {
-    const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
-    return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
+  return villages
+    .map((v, i) => {
+      const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
+      return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
       <span class="result-name">${esc(v.hu)}</span><span class="result-place">${esc(place)}</span>
     </li>`;
-  }).join('');
+    })
+    .join('');
 }

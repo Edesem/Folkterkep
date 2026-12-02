@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, lint, types, tests (80% coverage), build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Playwright is only used by the data scripts, which CI does not run.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Formatting (Prettier)
+        run: npm run format:check
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Types (tsc)
+        run: npm run typecheck
+      - name: Unit tests with coverage (80% minimum)
+        run: npm run test:coverage
+      - name: Build
+        run: npx vite build

@@ -21,16 +21,25 @@ function collectorsText(names: string[]): string {
 function renderDance(d: DanceRecord): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
   const audio = hasAudio(d);
-  const sound = audio ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}"><span aria-hidden="true">♪</span> ${esc(t('soundFilm'))}</span>` : '';
+  const sound = audio
+    ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}"><span aria-hidden="true">♪</span> ${esc(t('soundFilm'))}</span>`
+    : '';
   const video = yt
     ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: title(d.name) }))}${audio ? ` (${esc(t('soundFilmTitle'))})` : ''}">
          <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>
        </a>`
     : `<div class="no-video">${esc(t('noVideo'))}</div>`;
   const type = d.type && d.type.toLocaleLowerCase('hu') !== d.name.toLocaleLowerCase('hu') ? d.type : null;
-  const meta = [type && displayType(type), d.dialect && displayDialect(d.dialect), d.year ? t('recorded', { year: d.year }) : null]
-    .filter(Boolean).map((x) => esc(String(x)));
-  const collectors = d.collectors.length ? `<p class="collectors">${esc(t('collectedBy', { names: collectorsText(d.collectors) }))}</p>` : '';
+  const meta = [
+    type && displayType(type),
+    d.dialect && displayDialect(d.dialect),
+    d.year ? t('recorded', { year: d.year }) : null,
+  ]
+    .filter(Boolean)
+    .map((x) => esc(String(x)));
+  const collectors = d.collectors.length
+    ? `<p class="collectors">${esc(t('collectedBy', { names: collectorsText(d.collectors) }))}</p>`
+    : '';
   return `<li class="dance">
     ${video}
     <div class="dance-body">

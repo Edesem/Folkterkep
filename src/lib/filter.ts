@@ -2,7 +2,10 @@ import type { Bounds } from '../config';
 import type { DanceRecord, Village } from '../types';
 import { ISOLATES } from './dialects';
 
-export interface DialectCount { name: string; count: number }
+export interface DialectCount {
+  name: string;
+  count: number;
+}
 
 /** Number of villages per dance dialect, most common first, ties alphabetical (Hungarian collation). */
 export function dialectCounts(villages: Village[]): DialectCount[] {
@@ -68,5 +71,8 @@ export function boundsOf(villages: Village[]): Bounds | null {
   if (!villages.length) return null;
   const lons = villages.map((v) => v.lon);
   const lats = villages.map((v) => v.lat);
-  return [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+  return [
+    [Math.min(...lons), Math.min(...lats)],
+    [Math.max(...lons), Math.max(...lats)],
+  ];
 }

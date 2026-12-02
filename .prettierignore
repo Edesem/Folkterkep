@@ -1,0 +1,9 @@
+# Generated data: written by scripts/, compact on purpose.
+public/data
+src/data
+data
+# Build output and tool state.
+dist
+coverage
+package-lock.json
+.impeccable

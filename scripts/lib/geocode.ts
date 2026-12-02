@@ -1,17 +1,41 @@
 /** Offline geocoding of archive villages against GeoNames country dumps. */
 import { villageKey, type Place } from './normalize';
 
-export interface GazEntry { name: string; alt: string[]; lat: number; lon: number; country: string; pop: number }
+export interface GazEntry {
+  name: string;
+  alt: string[];
+  lat: number;
+  lon: number;
+  country: string;
+  pop: number;
+}
 export type GazIndex = Map<string, GazEntry[]>;
-export interface LatLon { lat: number; lon: number }
+export interface LatLon {
+  lat: number;
+  lon: number;
+}
 
 /** ISO alpha-3 (as used by the archive) → alpha-2 (as used by GeoNames). */
 const ISO3_TO_2: Record<string, string> = {
-  HUN: 'HU', ROU: 'RO', SVK: 'SK', UKR: 'UA', SRB: 'RS', HRV: 'HR', AUT: 'AT', SVN: 'SI', POL: 'PL', MDA: 'MD',
+  HUN: 'HU',
+  ROU: 'RO',
+  SVK: 'SK',
+  UKR: 'UA',
+  SRB: 'RS',
+  HRV: 'HR',
+  AUT: 'AT',
+  SVN: 'SI',
+  POL: 'PL',
+  MDA: 'MD',
 };
 
 export const normalizeName = (s: string): string =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
 /** Parses one line of a GeoNames dump; only populated places (feature class P) are kept. */
 export function parseGeonamesLine(line: string): GazEntry | null {
@@ -50,8 +74,12 @@ function candidates(p: Place, idx: GazIndex): GazEntry[] {
   return [];
 }
 
-const dist2 = (a: LatLon, b: LatLon) => (a.lat - b.lat) ** 2 + ((a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
-const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+const dist2 = (a: LatLon, b: LatLon) =>
+  (a.lat - b.lat) ** 2 + ((a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+};
 
 /**
  * Resolves each place to coordinates. Places with a single match anchor their county;

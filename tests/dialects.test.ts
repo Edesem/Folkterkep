@@ -7,10 +7,16 @@ const villages: Village[] = JSON.parse(readFileSync('public/data/villages.json',
 
 describe('dialect groups', () => {
   it('has the three main dialects with 8, 5 and 8 sub-regions', () => {
-    expect(DIALECT_GROUPS.map((g) => [g.id, g.subs.length])).toEqual([['west', 8], ['central', 5], ['east', 8]]);
+    expect(DIALECT_GROUPS.map((g) => [g.id, g.subs.length])).toEqual([
+      ['west', 8],
+      ['central', 5],
+      ['east', 8],
+    ]);
   });
   it('places every archive dialect in the data in exactly one sub-region', () => {
-    const tags = new Set(villages.flatMap((v) => [...v.dialects, ...v.dances.map((d) => d.dialect)]).filter((x): x is string => !!x));
+    const tags = new Set(
+      villages.flatMap((v) => [...v.dialects, ...v.dances.map((d) => d.dialect)]).filter((x): x is string => !!x),
+    );
     for (const tag of tags) expect(subregionOf(tag), tag).not.toBeNull();
     const all = DIALECT_GROUPS.flatMap((g) => g.subs.flatMap((s) => s.tags));
     expect(new Set(all).size).toBe(all.length);
@@ -30,9 +36,18 @@ describe('dialect groups', () => {
 describe('toSubregions', () => {
   it('replaces archive dialects with sub-regions, merging duplicates', () => {
     const v: Village = {
-      id: 'x', hu: 'x', local: 'x', county: 'C', country: 'HUN', lat: 0, lon: 0, dialects: ['South Dunántúl', 'Somogy', 'Unknown'],
-      dances: [{ id: '1', name: 'n', year: null, dialect: 'Somogy', type: null, youtube: null, collectors: [] },
-        { id: '2', name: 'n', year: null, dialect: null, type: null, youtube: null, collectors: [] }],
+      id: 'x',
+      hu: 'x',
+      local: 'x',
+      county: 'C',
+      country: 'HUN',
+      lat: 0,
+      lon: 0,
+      dialects: ['South Dunántúl', 'Somogy', 'Unknown'],
+      dances: [
+        { id: '1', name: 'n', year: null, dialect: 'Somogy', type: null, youtube: null, collectors: [] },
+        { id: '2', name: 'n', year: null, dialect: null, type: null, youtube: null, collectors: [] },
+      ],
     };
     const [out] = toSubregions([v]);
     expect(out.dialects).toEqual(['south-dunantul']);

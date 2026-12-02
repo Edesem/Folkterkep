@@ -1,15 +1,50 @@
 import { describe, it, expect } from 'vitest';
-import { checkOverpass, simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities, pickLakes } from '../scripts/lib/geo';
+import {
+  checkOverpass,
+  simplifyLine,
+  osmRiversToGeoJSON,
+  featuresInBounds,
+  pickCities,
+  pickLakes,
+} from '../scripts/lib/geo';
 import type { Bounds } from '../src/config';
 
-const BOUNDS: Bounds = [[16, 45], [23, 49]];
+const BOUNDS: Bounds = [
+  [16, 45],
+  [23, 49],
+];
 
 describe('simplifyLine', () => {
   it('drops points that lie within the tolerance of a straight line', () => {
-    expect(simplifyLine([[0, 0], [1, 0.001], [2, 0]], 0.01)).toEqual([[0, 0], [2, 0]]);
+    expect(
+      simplifyLine(
+        [
+          [0, 0],
+          [1, 0.001],
+          [2, 0],
+        ],
+        0.01,
+      ),
+    ).toEqual([
+      [0, 0],
+      [2, 0],
+    ]);
   });
   it('keeps a corner that sticks out beyond the tolerance', () => {
-    expect(simplifyLine([[0, 0], [1, 1], [2, 0]], 0.01)).toEqual([[0, 0], [1, 1], [2, 0]]);
+    expect(
+      simplifyLine(
+        [
+          [0, 0],
+          [1, 1],
+          [2, 0],
+        ],
+        0.01,
+      ),
+    ).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 0],
+    ]);
   });
 });
 
@@ -29,8 +64,14 @@ describe('checkOverpass', () => {
 describe('osmRiversToGeoJSON', () => {
   const osm = {
     elements: [
-      { type: 'way', tags: { waterway: 'river', name: 'Mureș', 'name:hu': 'Maros', 'name:en': 'Mureș' },
-        geometry: [{ lat: 46, lon: 22 }, { lat: 46.5, lon: 22.5 }] },
+      {
+        type: 'way',
+        tags: { waterway: 'river', name: 'Mureș', 'name:hu': 'Maros', 'name:en': 'Mureș' },
+        geometry: [
+          { lat: 46, lon: 22 },
+          { lat: 46.5, lon: 22.5 },
+        ],
+      },
       { type: 'way', tags: { waterway: 'river' }, geometry: [{ lat: 46, lon: 20 }] },
     ],
   };
@@ -38,21 +79,46 @@ describe('osmRiversToGeoJSON', () => {
     const fc = osmRiversToGeoJSON(osm, 0.001);
     expect(fc.features).toHaveLength(1);
     expect(fc.features[0].properties).toEqual({ name: 'Maros', local: 'Mureș' });
-    expect(fc.features[0].geometry).toEqual({ type: 'LineString', coordinates: [[22, 46], [22.5, 46.5]] });
+    expect(fc.features[0].geometry).toEqual({
+      type: 'LineString',
+      coordinates: [
+        [22, 46],
+        [22.5, 46.5],
+      ],
+    });
   });
 });
 
 describe('featuresInBounds', () => {
   it('keeps only features that touch the bounds', () => {
-    const line = (c: number[][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: c } });
-    const fc = { type: 'FeatureCollection' as const, features: [line([[0, 0], [1, 1]]), line([[10, 40], [18, 46]])] };
+    const line = (c: number[][]) => ({
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'LineString' as const, coordinates: c },
+    });
+    const fc = {
+      type: 'FeatureCollection' as const,
+      features: [
+        line([
+          [0, 0],
+          [1, 1],
+        ]),
+        line([
+          [10, 40],
+          [18, 46],
+        ]),
+      ],
+    };
     expect(featuresInBounds(fc, BOUNDS).features).toHaveLength(1);
   });
 });
 
 describe('pickCities', () => {
-  const city = (name: string, name_hu: string | null, lon: number, lat: number, pop: number) =>
-    ({ type: 'Feature' as const, properties: { NAME: name, NAME_HU: name_hu, POP_MAX: pop }, geometry: { type: 'Point' as const, coordinates: [lon, lat] } });
+  const city = (name: string, name_hu: string | null, lon: number, lat: number, pop: number) => ({
+    type: 'Feature' as const,
+    properties: { NAME: name, NAME_HU: name_hu, POP_MAX: pop },
+    geometry: { type: 'Point' as const, coordinates: [lon, lat] },
+  });
   const fc = {
     type: 'FeatureCollection' as const,
     features: [
@@ -72,12 +138,28 @@ describe('pickCities', () => {
 });
 
 describe('pickLakes', () => {
-  const square = (x: number, y: number) => [[[x, y], [x + 0.5, y], [x + 0.5, y + 0.2], [x, y + 0.2], [x, y]]];
+  const square = (x: number, y: number) => [
+    [
+      [x, y],
+      [x + 0.5, y],
+      [x + 0.5, y + 0.2],
+      [x, y + 0.2],
+      [x, y],
+    ],
+  ];
   const lake = (name: string | null, name_hu: string | null, x: number, y: number) => ({
-    type: 'Feature' as const, properties: { name, name_hu }, geometry: { type: 'Polygon', coordinates: square(x, y) },
+    type: 'Feature' as const,
+    properties: { name, name_hu },
+    geometry: { type: 'Polygon', coordinates: square(x, y) },
   });
-  const world = { type: 'FeatureCollection' as const, features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Lake Geneva', 'Genfi-tó', 6.5, 46.4)] };
-  const europe = { type: 'FeatureCollection' as const, features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Neusiedlersee', 'Fertő', 16.7, 47.8)] };
+  const world = {
+    type: 'FeatureCollection' as const,
+    features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Lake Geneva', 'Genfi-tó', 6.5, 46.4)],
+  };
+  const europe = {
+    type: 'FeatureCollection' as const,
+    features: [lake('Lake Balaton', 'Balaton', 17.5, 46.8), lake('Neusiedlersee', 'Fertő', 16.7, 47.8)],
+  };
 
   it('keeps lakes inside the bounds once, labelled in Hungarian, as MultiPolygons', () => {
     const fc = pickLakes([world, europe], BOUNDS, 0.001);

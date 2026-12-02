@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>Hungarian Folk Dance Map</title>
-    <meta name="description" content="Village folk dances of the historic Kingdom of Hungary, with archive films from Néptánc Tudástár." />
+    <meta
+      name="description"
+      content="Village folk dances of the historic Kingdom of Hungary, with archive films from Néptánc Tudástár."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="map" role="application" aria-label="Map of village folk dances" data-i18n-aria-label="mapLabel"></div>
@@ -16,8 +22,17 @@
     <aside id="sidebar" class="card" aria-label="About and filters" data-i18n-aria-label="sidebarLabel">
       <header class="brand">
         <h1 data-i18n="title">Hungarian Folk Dance Map</h1>
-        <p class="lede" data-i18n="lede">Village dances of the former Kingdom of Hungary, filmed in the field from the 1930s onwards.</p>
-        <button id="sidebar-toggle" class="icon-btn" aria-expanded="true" aria-controls="filters" title="Show or hide filters" data-i18n-title="toggleFilters">
+        <p class="lede" data-i18n="lede">
+          Village dances of the former Kingdom of Hungary, filmed in the field from the 1930s onwards.
+        </p>
+        <button
+          id="sidebar-toggle"
+          class="icon-btn"
+          aria-expanded="true"
+          aria-controls="filters"
+          title="Show or hide filters"
+          data-i18n-title="toggleFilters"
+        >
           <span aria-hidden="true">▾</span>
         </button>
         <div class="lang-switch seg" role="group" aria-label="Language" data-i18n-aria-label="language">
@@ -26,16 +41,34 @@
         </div>
       </header>
       <div class="search" role="search">
-        <input id="search" type="search" autocomplete="off" spellcheck="false" disabled
-          placeholder="Find a village…" data-i18n-placeholder="searchPlaceholder"
-          aria-label="Find a village" data-i18n-aria-label="searchLabel"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
-        <ul id="search-results" class="search-results" role="listbox" aria-label="Find a village" data-i18n-aria-label="searchLabel" hidden></ul>
+        <input
+          id="search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          disabled
+          placeholder="Find a village…"
+          data-i18n-placeholder="searchPlaceholder"
+          aria-label="Find a village"
+          data-i18n-aria-label="searchLabel"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="search-results"
+        />
+        <ul
+          id="search-results"
+          class="search-results"
+          role="listbox"
+          aria-label="Find a village"
+          data-i18n-aria-label="searchLabel"
+          hidden
+        ></ul>
       </div>
       <div id="filters">
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
           <label class="legend-row toggle">
-            <input type="checkbox" id="historic-toggle" checked>
+            <input type="checkbox" id="historic-toggle" checked />
             <span class="key key-historic" aria-hidden="true"></span>
             <span data-i18n="kingdom1914">Kingdom of Hungary, 1914</span>
           </label>
@@ -44,7 +77,7 @@
             <span data-i18n="croatia">Croatia-Slavonia (autonomous)</span>
           </div>
           <label class="legend-row toggle">
-            <input type="checkbox" id="regions-toggle" checked>
+            <input type="checkbox" id="regions-toggle" checked />
             <span class="key key-regions" aria-hidden="true"></span>
             <span data-i18n="dialectRegions">Dance dialect regions</span>
           </label>
@@ -67,8 +100,11 @@
         <p id="stats" class="stats" aria-live="polite"></p>
         <ul id="dialects" class="dialects"></ul>
         <p class="credit" data-i18n-html="credit">
-          Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>,
-          HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.
+          Data &amp; films:
+          <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>,
+          HUN-REN BTK Institute for Musicology. 1914 borders:
+          <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map
+          data: Natural Earth, GeoNames.
         </p>
       </div>
     </aside>
@@ -78,10 +114,28 @@
       <div id="panel-body"></div>
     </aside>
 
-    <div id="player" class="player" role="dialog" aria-modal="true" aria-label="Dance film" data-i18n-aria-label="playerLabel" hidden>
+    <div
+      id="player"
+      class="player"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Dance film"
+      data-i18n-aria-label="playerLabel"
+      hidden
+    >
       <div class="player-frame">
-        <button id="player-close" class="icon-btn close" aria-label="Close video" data-i18n-aria-label="closeVideo">×</button>
-        <div class="ratio"><iframe id="player-iframe" title="Dance film" data-i18n-title="playerLabel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <button id="player-close" class="icon-btn close" aria-label="Close video" data-i18n-aria-label="closeVideo">
+          ×
+        </button>
+        <div class="ratio">
+          <iframe
+            id="player-iframe"
+            title="Dance film"
+            data-i18n-title="playerLabel"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen
+          ></iframe>
+        </div>
         <p id="player-caption"></p>
       </div>
     </div>
