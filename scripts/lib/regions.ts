@@ -8,7 +8,9 @@
  */
 import { Delaunay } from 'd3-delaunay';
 import polygonClipping, { type MultiPolygon, type Polygon } from 'polygon-clipping';
-import type { DanceRecord } from '../../src/types';
+import { DIALECT_GROUPS, groupOf } from '../../src/lib/dialects';
+import { GROUP_SHADE, SHADE_CONFUSABLE, SHADES_PER_GROUP } from '../../src/lib/style';
+import type { DanceRecord, Village } from '../../src/types';
 
 export interface DialectPoint {
   dialect: string | null;
@@ -203,4 +205,30 @@ export function assignColors(
     if (!changed) break;
   }
   return new Map(feats.map((f, i) => [f.properties.dialect, color[i]]));
+}
+
+/**
+ * The map's dialect regions for these villages (dialects already mapped to sub-regions): each
+ * village's area (≤ `radiusKm`) merged by main dialect, in its own colour, then the same areas
+ * merged by the sub-region most of its dances belong to, in a shade of its main dialect chosen so
+ * touching sub-regions stay apart. Sub-regions name their main dialect in `group`.
+ */
+export function dialectRegionData(villages: Village[], radiusKm: number): RegionCollection {
+  const points = villages.map((v) => ({ dialect: primaryDialect(v.dances), lon: v.lon, lat: v.lat }));
+  const regions = buildDialectRegions(points, radiusKm);
+  const groups = buildDialectRegions(
+    points.map((p) => ({ ...p, dialect: p.dialect && (groupOf(p.dialect)?.id ?? null) })),
+    radiusKm,
+  );
+  DIALECT_GROUPS.forEach((g, gi) => {
+    const features = regions.features.filter((f) => groupOf(f.properties.dialect) === g);
+    const shades = assignColors({ type: 'FeatureCollection', features }, SHADES_PER_GROUP, SHADE_CONFUSABLE);
+    for (const f of features) {
+      f.properties.color = gi * SHADES_PER_GROUP + shades.get(f.properties.dialect)!;
+      f.properties.group = g.id;
+    }
+    const main = groups.features.find((f) => f.properties.dialect === g.id);
+    if (main) main.properties.color = gi * SHADES_PER_GROUP + GROUP_SHADE;
+  });
+  return { type: 'FeatureCollection', features: [...groups.features, ...regions.features] };
 }

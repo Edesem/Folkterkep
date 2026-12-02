@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
-import { primaryDialect, buildDialectRegions, assignColors, type DialectPoint } from '../scripts/lib/regions';
+import {
+  primaryDialect,
+  buildDialectRegions,
+  assignColors,
+  dialectRegionData,
+  type DialectPoint,
+} from '../scripts/lib/regions';
+import { GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
+import type { Village } from '../src/types';
 
 const dance = (dialect: string | null) => ({
   id: 'x',
@@ -106,5 +114,47 @@ describe('assignColors with confusable pairs', () => {
       [0, 2],
     ]);
     expect([colors.get('A'), colors.get('B')].sort()).toEqual([1, 2]);
+  });
+});
+
+describe('dialectRegionData', () => {
+  const at = (id: string, dialect: string | null, lon: number, lat: number): Village => ({
+    id,
+    hu: id,
+    local: id,
+    county: '',
+    country: 'HUN',
+    lat,
+    lon,
+    dialects: dialect ? [dialect] : [],
+    dances: [dance(dialect)],
+  });
+  const villages = [
+    at('a', 'kalotaszeg', 23, 46.8),
+    at('b', 'mezoseg', 24, 46.8),
+    at('c', 'rabakoz', 17.2, 47.6),
+    at('d', null, 20, 47),
+  ];
+  const fc = dialectRegionData(villages, 25);
+  const byId = new Map(fc.features.map((f) => [f.properties.dialect, f.properties]));
+
+  it('has a region per main dialect with villages, in its own colour, and no group', () => {
+    expect(byId.get('east')).toMatchObject({ villages: 2, color: 2 * SHADES_PER_GROUP + GROUP_SHADE });
+    expect(byId.get('east')?.group).toBeUndefined();
+    expect(byId.get('west')).toMatchObject({ villages: 1, color: GROUP_SHADE });
+    expect(byId.has('central')).toBe(false);
+  });
+
+  it('has a region per sub-region with villages, in a shade of its main dialect', () => {
+    for (const id of ['kalotaszeg', 'mezoseg']) {
+      const p = byId.get(id)!;
+      expect(p.group).toBe('east');
+      expect(Math.floor(p.color! / SHADES_PER_GROUP)).toBe(2);
+    }
+    expect(byId.get('rabakoz')).toMatchObject({ group: 'west', villages: 1 });
+  });
+
+  it('lists the main dialects first, then the sub-regions', () => {
+    expect(fc.features.map((f) => f.properties.group === undefined)).toEqual([true, true, false, false, false]);
   });
 });

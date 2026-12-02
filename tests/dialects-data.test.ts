@@ -1,19 +1,41 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { primaryDialect } from '../scripts/lib/regions';
 import { MAP_BOUNDS } from '../src/config';
-import { DIALECT_GROUPS, groupOf, subregion } from '../src/lib/dialects';
+import { DIALECT_GROUPS, groupOf, subregion, toSubregions } from '../src/lib/dialects';
+import { withAudioOnly } from '../src/lib/filter';
 import { dialectColors, GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
-import type { FeatureCollection, RegionProps } from '../src/types';
+import type { FeatureCollection, RegionProps, Village } from '../src/types';
 
 /**
- * Contract between the committed public/data/dialects.geojson and the code. If this fails after
- * a change to src/lib/dialects.ts or the palette in src/lib/style.ts, run `npm run data:regions`.
+ * Contract between the committed dialect region files and the code. If this fails after a change
+ * to src/lib/dialects.ts, the palette in src/lib/style.ts or the sound filter in src/lib/filter.ts,
+ * run `npm run data:regions`.
  */
-const fc = JSON.parse(readFileSync('public/data/dialects.geojson', 'utf8')) as FeatureCollection<RegionProps>;
-const props = fc.features.map((f) => f.properties);
+const read = (file: string) =>
+  JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as FeatureCollection<RegionProps>;
+const villages = toSubregions(JSON.parse(readFileSync('public/data/villages.json', 'utf8')) as Village[]);
 const [[w, s], [e, n]] = MAP_BOUNDS;
 
-describe('dialects.geojson', () => {
+/** Villages per region id: by main dialect and by sub-region of the dialect most of their films have. */
+function villageCounts(vs: Village[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  const add = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const v of vs) {
+    const d = primaryDialect(v.dances);
+    if (!d) continue;
+    add(d);
+    add(groupOf(d)!.id);
+  }
+  return counts;
+}
+
+describe.each([
+  { file: 'dialects.geojson', from: villages },
+  { file: 'dialects-sound.geojson', from: withAudioOnly(villages) },
+])('$file', ({ file, from }) => {
+  const props = read(file).features.map((f) => f.properties);
+
   it('has one region per main dialect, in its own colour', () => {
     const mains = props.filter((p) => p.group === undefined);
     expect(mains.map((p) => p.dialect).sort()).toEqual(DIALECT_GROUPS.map((g) => g.id).sort());
@@ -33,10 +55,22 @@ describe('dialects.geojson', () => {
     }
   });
 
+  it('is built from the villages it is for', () => {
+    expect(new Map(props.map((p) => [p.dialect, p.villages]))).toEqual(villageCounts(from));
+  });
+
   it('places every label inside the map bounds', () => {
     for (const { dialect, label } of props) {
       const [lon, lat] = label;
       expect(lon >= w && lon <= e && lat >= s && lat <= n, dialect).toBe(true);
     }
   });
+});
+
+it('draws the sound regions from fewer villages than all regions', () => {
+  const total = (file: string) =>
+    read(file)
+      .features.filter((f) => f.properties.group === undefined)
+      .reduce((t, f) => t + f.properties.villages, 0);
+  expect(total('dialects-sound.geojson')).toBeLessThan(total('dialects.geojson'));
 });
