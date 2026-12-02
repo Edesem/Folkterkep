@@ -35,12 +35,13 @@ const STRINGS = {
     archiveRecord: 'Archive record {id}',
     dialectsHeading: 'Dance dialects',
     showAll: 'Show all',
+    clearType: 'Show all dance types',
     expandGroup: 'Show the sub-regions of {name}',
     searchLabel: 'Find a village',
     mapKeys: 'Map. Press N to open the next village in view, P the previous one.',
     searchPlaceholder: 'Find a village…',
     noVillageFound: 'No village found',
-    searchHint: 'Try the Hungarian or present-day name, or a dance dialect.',
+    searchHint: 'Try the Hungarian or present-day name, a dance dialect or a dance type.',
     filtersCleared: 'Filters cleared to show {name}.',
     undo: 'Undo',
     danceDialect: 'Dance dialect',
@@ -108,12 +109,13 @@ const STRINGS = {
     archiveRecord: 'Archívumi tétel: {id}',
     dialectsHeading: 'Táncdialektusok',
     showAll: 'Összes',
+    clearType: 'Összes tánctípus',
     expandGroup: '{name}: alterületek megjelenítése',
     searchLabel: 'Falu keresése',
     mapKeys: 'Térkép. Az N billentyű a látható következő falut nyitja meg, a P az előzőt.',
     searchPlaceholder: 'Falu keresése…',
     noVillageFound: 'Nincs ilyen falu',
-    searchHint: 'Próbálja a magyar vagy a mai nevét, vagy egy táncdialektust.',
+    searchHint: 'Próbálja a magyar vagy a mai nevét, egy táncdialektust vagy egy tánctípust.',
     filtersCleared: 'Szűrők törölve: {name} megjelenítése.',
     undo: 'Visszavonás',
     danceDialect: 'Táncdialektus',
@@ -211,6 +213,8 @@ export function displayDialect(id: string): string {
 /** Name of one of the three main dance dialects in the current language. */
 export const displayGroup = (g: DialectGroup): string => g[current];
 
-export const displayType = (type: string): string => (current === 'hu' ? (ARCHIVE_HU.types[type] ?? type) : type);
+/** The archive's Hungarian name of a dance type (its English one when it has none). */
+export const huTypeName = (type: string): string => ARCHIVE_HU.types[type] ?? type;
+export const displayType = (type: string): string => (current === 'hu' ? huTypeName(type) : type);
 
 export const archiveBase = (): string => `https://neptanctudastar.abtk.hu/${current}/dances`;

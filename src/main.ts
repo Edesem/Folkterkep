@@ -8,6 +8,10 @@ import { boundsOf, countFilms, filterVillages, toGeoJSON, withAudioOnly } from '
 import { t, tn } from './lib/i18n';
 import { findDanceByFilm, renderRecordCard, renderVillageTip } from './lib/panel';
 import { searchDialects, searchVillages } from './lib/search';
+import { filtersToShow, knownTypes, searchDanceTypes, withDanceType, type FilmFilters } from './lib/dance-types';
+import { createTypeFilter } from './type-filter';
+import { inOpenView as inView } from './open-view';
+import { wireGroupToggles } from './dialect-groups';
 import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
@@ -82,7 +86,7 @@ let shown: Village[] = [];
 const selected = new Set<string>();
 /** Show only films with sound (and villages that have one). */
 let audioOnly = false;
-/** Villages left after the sound filter, before the dialect filter (recomputed in applyFilter). */
+/** Villages left after the sound and dance-type filters, before the dialect filter (recomputed in applyFilter). */
 let pool: Village[] = [];
 /** True once the map style has loaded, so its layers can be changed. */
 let ready = false;
@@ -140,15 +144,9 @@ function setOpenGroup(f: MapGeoJSONFeature | undefined) {
 }
 
 /* ---------- cities and rivers (src/map-labels.ts) ---------- */
-async function addCities() {
-  addCityLabels(labels, await loadJson<FeatureCollection<CityProps, PointGeometry>>(`${DATA}cities.geojson`));
-}
-async function addRivers() {
-  addRiverLabels(
-    labels,
-    await loadJson<FeatureCollection<RiverLabelProps, PointGeometry>>(`${DATA}river-labels.geojson`),
-  );
-}
+const loadPoints = <P>(file: string) => loadJson<FeatureCollection<P, PointGeometry>>(`${DATA}${file}`);
+const addCities = async () => addCityLabels(labels, await loadPoints<CityProps>('cities.geojson'));
+const addRivers = async () => addRiverLabels(labels, await loadPoints<RiverLabelProps>('river-labels.geojson'));
 
 const syncZoomClasses = () => syncZoom(map.getZoom(), document.body.classList, labels);
 map.on('zoom', syncZoomClasses);
@@ -174,11 +172,20 @@ function renderStats() {
   $('stats').textContent = `${tn('villages', shown.length)} · ${tn('danceFilms', countFilms(shown))}`;
 }
 
+/** Villages left after the sound filter alone: dance types are searched in these. */
+const soundPool = () => (audioOnly ? withAudioOnly(villages) : villages);
+/** The dance type picked in the search box (src/type-filter.ts); clearing it shows every type again. */
+const typeFilter = createTypeFilter($('type-filter'), () => {
+  applyFilter();
+  frameVillages();
+  searchBox.input.focus();
+});
+
 function applyFilter() {
   // Close the open village first: the filter may hide it. This also clears the highlight.
   panel.close();
   tooltip.remove();
-  pool = audioOnly ? withAudioOnly(villages) : villages;
+  pool = withDanceType(soundPool(), typeFilter.type);
   regions.use(audioOnly);
   shown = filterVillages(pool, selected);
   map.getSource<GeoJSONSource>('villages')?.setData(toGeoJSON(shown));
@@ -223,17 +230,11 @@ $('dialects').addEventListener('change', (e) => {
   applyFilter();
   frameVillages();
 });
-$('dialects').addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.group-toggle');
-  if (!btn) return;
-  const id = btn.dataset.group!;
-  const open = !expanded.has(id);
-  if (open) expanded.add(id);
-  else expanded.delete(id);
-  btn.setAttribute('aria-expanded', String(open));
-  $(`subs-${id}`).hidden = !open;
-});
-function syncSoundSwitch() {
+wireGroupToggles($('dialects'), expanded);
+/** Set the sound and dance-type filters and their controls; the caller applies them. */
+function setFilmFilters({ audio, type }: FilmFilters) {
+  audioOnly = audio;
+  typeFilter.set(type);
   const mode = audioOnly ? 'audio' : 'all';
   document
     .querySelectorAll<HTMLButtonElement>('#sound-switch button')
@@ -242,8 +243,7 @@ function syncSoundSwitch() {
 $('sound-switch').addEventListener('click', (e) => {
   const mode = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-sound]')?.dataset.sound;
   if (!mode || (mode === 'audio') === audioOnly) return;
-  audioOnly = mode === 'audio';
-  syncSoundSwitch();
+  setFilmFilters({ audio: mode === 'audio', type: typeFilter.type });
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!dataReady) return;
   // The panel is about to be rebuilt: close a playing film, leaving focus on the switch.
@@ -256,23 +256,12 @@ $('sound-switch').addEventListener('click', (e) => {
   if (reopen !== null && shown.some((v) => v.id === reopen)) return panel.reopen(reopen, place);
   // Reframe on the matching villages when none is left in the visible part of the map, or while our
   // own dialect zoom is still running, since the current view says nothing about where it ends.
-  if (performance.now() < framingUntil || !shown.some(inOpenView)) frameVillages(selected.size > 0 || audioOnly);
+  if (performance.now() < framingUntil || !shown.some(inOpenView))
+    frameVillages(selected.size > 0 || audioOnly || typeFilter.type !== null);
 });
 
-/** Whether a village is on the map's screen area and not under the sidebar or village panel as they are now. */
-function inOpenView(v: Village): boolean {
-  const box = map.getContainer().getBoundingClientRect();
-  const p = map.project([v.lon, v.lat]);
-  const x = box.left + p.x;
-  const y = box.top + p.y;
-  if (x < box.left || x > box.right || y < box.top || y > box.bottom) return false;
-  return !['sidebar', 'panel'].some((id) => {
-    const el = $(id);
-    if (el.hidden) return false;
-    const r = el.getBoundingClientRect();
-    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-  });
-}
+/** Whether a village is on the map and not under the sidebar or village panel (src/open-view.ts). */
+const inOpenView = (v: Village) => inView(map, v, [$('sidebar'), $('panel')]);
 $('clear-filter').addEventListener('click', () => {
   selected.clear();
   applyFilter();
@@ -341,18 +330,30 @@ wirePageKeys({ ...keyState, open: (id) => panel.open(id, true), escape: closeTop
 /** Keep the address bar in step with the view, so it can be shared and survives a reload. */
 function syncUrl() {
   if (!dataReady) return;
-  const state = { village: panel.openId, dialects: [...selected], sound: audioOnly, film: player.film };
+  const filters = { dialects: [...selected], sound: audioOnly, type: typeFilter.type };
+  const state = { village: panel.openId, ...filters, film: player.film };
   const address = `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`;
   history.replaceState(history.state, '', address);
 }
 
-/* ---------- search: villages and dance dialects (src/search-box.ts) ---------- */
+/* ---------- search: villages, dance dialects and dance types (src/search-box.ts) ---------- */
 const searchBox = createSearchBox({
-  find: (q) => ({ villages: searchVillages(villages, q), dialects: searchDialects(pool, q) }),
+  find: (q) => ({
+    villages: searchVillages(villages, q),
+    dialects: searchDialects(pool, q),
+    types: searchDanceTypes(soundPool(), q),
+  }),
   pickVillage: goToVillage,
   pickDialect(ids) {
     selected.clear();
     ids.forEach((id) => selected.add(id));
+    applyFilter();
+    frameVillages(true);
+    searchBox.clear();
+  },
+  // A dance type keeps the dialect filter: "Kalotaszeg, legényes" is one question.
+  pickType(type) {
+    typeFilter.set(type);
     applyFilter();
     frameVillages(true);
     searchBox.clear();
@@ -362,15 +363,14 @@ const searchBox = createSearchBox({
 /** Open a village found by search, first clearing any filter that hides it (with Undo), and fly to it. */
 function goToVillage(id: string) {
   if (!shown.some((v) => v.id === id)) {
-    const before = { dialects: [...selected], audio: audioOnly };
+    const target = villages.find((v) => v.id === id)!;
+    const before = { dialects: [...selected], audio: audioOnly, type: typeFilter.type };
     selected.clear();
-    if (audioOnly && !withAudioOnly(villages).some((v) => v.id === id)) audioOnly = false;
-    syncSoundSwitch();
+    setFilmFilters(filtersToShow(target, before));
     applyFilter();
-    showNotice(t('filtersCleared', { name: villages.find((v) => v.id === id)?.hu ?? '' }), () => {
+    showNotice(t('filtersCleared', { name: target.hu }), () => {
       before.dialects.forEach((d) => selected.add(d));
-      audioOnly = before.audio;
-      syncSoundSwitch();
+      setFilmFilters(before);
       applyFilter();
     });
   }
@@ -440,6 +440,7 @@ wireLangSwitch(() => {
   // Re-render everything built from data; keep the filter, view and open village as they are.
   renderStats();
   renderFilters();
+  typeFilter.render();
   syncRegions();
   panel.rerender();
   tooltip.remove();
@@ -473,11 +474,10 @@ async function start() {
   await addDialectRegions();
   showVillageLabels = addVillageLabels(labels, villages);
   // Restore the view a shared or reloaded address names (src/lib/url-state.ts).
-  const url = parseUrlState(location.search, new Set(villages.flatMap((v) => v.dialects)));
+  const url = parseUrlState(location.search, new Set(villages.flatMap((v) => v.dialects)), knownTypes(villages));
   url.dialects.forEach((d) => selected.add(d));
   // A choice made on the sound switch while the data loaded stands.
-  if (url.sound) audioOnly = true;
-  syncSoundSwitch();
+  setFilmFilters({ audio: audioOnly || url.sound, type: url.type });
   applyFilter();
   dataReady = true;
   showLoaded();

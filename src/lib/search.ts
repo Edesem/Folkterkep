@@ -1,8 +1,10 @@
 import type { Village } from '../types';
+import type { DanceTypeMatch } from './dance-types';
 import { DIALECT_GROUPS } from './dialects';
 import { countMatching } from './filter';
 import { countryName, displayDialect, displayGroup, t, tn } from './i18n';
 import { esc } from './panel';
+import { capitalise } from './text';
 
 /** Lower-case, accent-free form of a name, so "szek" finds "Szék" and "mera" finds "Méra". */
 export const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('hu').trim();
@@ -74,11 +76,15 @@ export function searchDialects(pool: Village[], query: string, limit = 3): Diale
 /**
  * Listbox options for the search box: villages (Hungarian name, then present-day name and country,
  * then county and film count, which tell apart villages that share a name), then matching dance
- * dialects. Villages come first so a village typed in full ("Szék") keeps Enter even when a dialect
- * contains its name ("Székelyföld").
+ * dialects, then dance types. Villages come first so a village typed in full ("Szék") keeps Enter
+ * even when a dialect contains its name ("Székelyföld").
  */
-export function renderSearchResults(villages: Village[], dialects: DialectMatch[] = []): string {
-  if (!villages.length && !dialects.length)
+export function renderSearchResults(
+  villages: Village[],
+  dialects: DialectMatch[] = [],
+  types: DanceTypeMatch[] = [],
+): string {
+  if (!villages.length && !dialects.length && !types.length)
     return `<li class="no-results"><span class="no-results-title">${esc(t('noVillageFound'))}</span><span class="no-results-hint">${esc(t('searchHint'))}</span></li>`;
   const dialectOptions = dialects.map(
     (
@@ -88,6 +94,14 @@ export function renderSearchResults(villages: Village[], dialects: DialectMatch[
       <span class="result-name">${esc(d.name)}</span><span class="result-meta">${esc(`${t('danceDialect')} · ${tn('villages', d.villages)}`)}</span>
     </li>`,
   );
+  const typeOptions = types.map(
+    (
+      d,
+      k,
+    ) => `<li role="option" id="search-result-${k + villages.length + dialects.length}" data-type="${esc(d.type)}" aria-selected="false">
+      <span class="result-name">${esc(capitalise(d.name))}</span><span class="result-meta">${esc(`${t('recType')} · ${tn('villages', d.villages)}`)}</span>
+    </li>`,
+  );
   const villageOptions = villages.map((v, i) => {
     const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
     return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
@@ -95,5 +109,5 @@ export function renderSearchResults(villages: Village[], dialects: DialectMatch[
       <span class="result-meta">${esc([v.county ? t('county', { name: v.county }) : null, tn('films', v.dances.length)].filter(Boolean).join(' · '))}</span>
     </li>`;
   });
-  return [...villageOptions, ...dialectOptions].join('');
+  return [...villageOptions, ...dialectOptions, ...typeOptions].join('');
 }

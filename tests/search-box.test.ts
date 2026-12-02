@@ -26,7 +26,9 @@ describe('createSearchBox', () => {
       find: (q) => ({
         villages: q.startsWith('ka') ? [village('Kalotaszentkirály')] : [],
         dialects: q.startsWith('ka') ? [kalotaszeg] : [],
+        types: q.startsWith('ka') ? [{ type: 'karikázó', name: 'karikázó', villages: 4 }] : [],
       }),
+      pickType: (type) => picked.push(`type ${type}`),
       pickVillage: (id) => picked.push(`village ${id}`),
       pickDialect: (d) => picked.push(`dialect ${d.join(',')}`),
     });
@@ -55,6 +57,14 @@ describe('createSearchBox', () => {
     key('ArrowDown');
     key('Enter');
     expect(picked).toEqual(['village Kalotaszentkirály-id', 'dialect kalotaszeg']);
+  });
+
+  it('picks a dance type after the villages and dialects', () => {
+    type('kal');
+    key('ArrowDown');
+    key('ArrowDown');
+    key('Enter');
+    expect(picked).toEqual(['type karikázó']);
   });
 
   it('picks a result on click', () => {

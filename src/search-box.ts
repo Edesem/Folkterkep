@@ -1,16 +1,19 @@
 /**
  * The search combobox: the #search box and its #search-results listbox. It lists what `find`
- * returns (villages, then dance dialects), steps through them with the arrow keys and hands the
- * pick to `pickVillage` or `pickDialect`.
+ * returns (villages, then dance dialects, then dance types), steps through them with the arrow keys
+ * and hands the pick to `pickVillage`, `pickDialect` or `pickType`.
  */
+import type { DanceTypeMatch } from './lib/dance-types';
 import { renderSearchResults, type DialectMatch } from './lib/search';
 import type { Village } from './types';
 
 export interface SearchBoxOptions {
-  find: (query: string) => { villages: Village[]; dialects: DialectMatch[] };
+  find: (query: string) => { villages: Village[]; dialects: DialectMatch[]; types: DanceTypeMatch[] };
   pickVillage: (id: string) => void;
   /** Sub-region ids to filter the map to. */
   pickDialect: (dialects: string[]) => void;
+  /** Dance type to filter the films to. */
+  pickType: (type: string) => void;
 }
 
 export interface SearchBox {
@@ -21,13 +24,14 @@ export interface SearchBox {
   refresh(): void;
 }
 
-export function createSearchBox({ find, pickVillage, pickDialect }: SearchBoxOptions): SearchBox {
+export function createSearchBox({ find, pickVillage, pickDialect, pickType }: SearchBoxOptions): SearchBox {
   const input = document.getElementById('search') as HTMLInputElement;
   const list = document.getElementById('search-results')!;
   let dialects: DialectMatch[] = [];
   let villages: Village[] = [];
+  let types: DanceTypeMatch[] = [];
   let active = -1;
-  const count = () => dialects.length + villages.length;
+  const count = () => villages.length + dialects.length + types.length;
 
   const setActive = (i: number) => {
     active = i;
@@ -46,19 +50,22 @@ export function createSearchBox({ find, pickVillage, pickDialect }: SearchBoxOpt
     if (!input.value.trim()) {
       dialects = [];
       villages = [];
+      types = [];
       close();
       return;
     }
-    ({ villages, dialects } = find(input.value));
-    list.innerHTML = renderSearchResults(villages, dialects);
+    ({ villages, dialects, types } = find(input.value));
+    list.innerHTML = renderSearchResults(villages, dialects, types);
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     setActive(count() ? 0 : -1);
   };
-  /** Result i: the villages come first in the list, then the dialects. */
+  /** Result i: the villages come first in the list, then the dialects, then the dance types. */
   const pick = (i: number) => {
-    if (i < villages.length) pickVillage(villages[i].id);
-    else pickDialect(dialects[i - villages.length].dialects);
+    if (i < villages.length) return pickVillage(villages[i].id);
+    const j = i - villages.length;
+    if (j < dialects.length) pickDialect(dialects[j].dialects);
+    else pickType(types[j - dialects.length].type);
   };
 
   input.addEventListener('input', render);

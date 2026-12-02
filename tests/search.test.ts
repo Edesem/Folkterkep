@@ -154,6 +154,27 @@ describe('renderSearchResults with dialects', () => {
   it('suggests what to try when nothing matches', () => {
     const el = document.createElement('ul');
     el.innerHTML = renderSearchResults([]);
-    expect(el.textContent).toMatch(/Hungarian or present-day name, or a dance dialect/);
+    expect(el.textContent).toMatch(/Hungarian or present-day name, a dance dialect or a dance type/);
+  });
+
+  it('lists matching dance types last, as options that name the type and its villages', () => {
+    const el = document.createElement('ul');
+    el.innerHTML = renderSearchResults(
+      [v('Legénd')],
+      [{ id: 'kalotaszeg', name: 'Kalotaszeg', dialects: ['kalotaszeg'], villages: 22 }],
+      [{ type: 'legényes', name: 'legényes', villages: 50 }],
+    );
+    const opts = [...el.querySelectorAll('[role="option"]')];
+    expect(opts.map((o) => o.id)).toEqual(['search-result-0', 'search-result-1', 'search-result-2']);
+    expect(opts[2].getAttribute('data-type')).toBe('legényes');
+    expect(opts[2].querySelector('.result-name')!.textContent).toBe('Legényes');
+    expect(opts[2].querySelector('.result-meta')!.textContent).toBe('Dance type · 50 villages');
+  });
+
+  it('shows a dance type alone without the no-results message', () => {
+    const el = document.createElement('ul');
+    el.innerHTML = renderSearchResults([], [], [{ type: 'verbunk', name: 'verbunk', villages: 3 }]);
+    expect(el.querySelector('.no-results')).toBeNull();
+    expect(el.querySelector('[data-type="verbunk"]')).not.toBeNull();
   });
 });
