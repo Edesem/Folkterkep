@@ -86,6 +86,18 @@ function renderDanceList(dances: DanceRecord[]): string {
     .map((films) => ({ name: capitalise(tidy(films[0].name)), films }))
     .sort((a, b) => a.name.localeCompare(b.name, 'hu'));
   const out: string[] = [];
+  // An index of the dance groups at the top, so a teacher can jump to the village's legényes (village-panel.ts scrolls).
+  const indexed = sorted.filter((g) => g.films.length > 1);
+  if (indexed.length > 1)
+    out.push(
+      `<nav class="dance-index" aria-label="${esc(t('danceIndex'))}">${indexed
+        .map(
+          (g, i) =>
+            `<button type="button" class="dance-chip" data-jump="${i}">${esc(g.name)} <span class="chip-count">${g.films.length}</span></button>`,
+        )
+        .join('')}</nav>`,
+    );
+  let group = 0;
   let singles: string[] = [];
   const flush = () => {
     if (singles.length) out.push(`<ul class="dances">${singles.join('')}</ul>`);
@@ -97,7 +109,7 @@ function renderDanceList(dances: DanceRecord[]): string {
       continue;
     }
     flush();
-    out.push(`<details class="dance-group" open>
+    out.push(`<details class="dance-group" data-group-index="${group++}" open>
     <summary><span class="group-name">${esc(name)}</span> <span class="group-count">${esc(tn('films', films.length))}</span></summary>
     <ul class="dances">${films.map((d, i) => renderDance(d, [i + 1, films.length])).join('')}</ul>
   </details>`);

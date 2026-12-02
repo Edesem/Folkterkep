@@ -298,6 +298,27 @@ describe('renderVillagePanel grouping a long list by dance', () => {
     expect(flat.some((ul) => ul.querySelector('.take'))).toBe(false);
   });
 
+  it('opens a long list with an index of its dance groups, each a button that names the group and its films', () => {
+    const el = grouped({ ...many, dances: [...many.dances, film('8', 'lassú')] });
+    const chips = [...el.querySelectorAll<HTMLButtonElement>('nav.dance-index button.dance-chip')];
+    expect(chips.map((c) => [c.dataset.jump, c.textContent.replace(/\s+/g, ' ').trim()])).toEqual([
+      ['0', 'Csárdás 2'],
+      ['1', 'Lassú 2'],
+      ['2', 'Ritka tempó 3'],
+    ]);
+    expect([...el.querySelectorAll('details.dance-group')].map((d) => d.getAttribute('data-group-index'))).toEqual([
+      '0',
+      '1',
+      '2',
+    ]);
+    expect(el.querySelector('nav.dance-index')!.getAttribute('aria-label')).toBe('Dances in this village');
+  });
+
+  it('leaves out the index when only one dance has a group', () => {
+    const el = grouped({ ...many, dances: many.dances.filter((d) => !/csárdás/i.test(d.name)) });
+    expect(el.querySelector('nav.dance-index')).toBeNull();
+  });
+
   it('escapes the group name', () => {
     const el = grouped({ ...many, dances: [...many.dances, film('8', '<b>x</b>'), film('9', '<b>x</b>')] });
     expect(el.querySelector('details.dance-group b')).toBeNull();
