@@ -74,10 +74,22 @@ describe('Hungarian', () => {
   });
 });
 
+describe('dialect regions wording', () => {
+  it('says in both languages that the regions are approximate', () => {
+    setLang('en');
+    expect(t('dialectRegions')).toMatch(/approximate/);
+    expect(t('regionsNote')).toMatch(/no boundaries/);
+    setLang('hu');
+    expect(t('dialectRegions')).toMatch(/közelítő/);
+    expect(displayDialect('isolates')).toBe('Besorolatlan falvak');
+    setLang('en');
+  });
+});
+
 describe('English', () => {
   it('shows English names', () => {
     expect(displayDialect('upper-tisza')).toBe('Upper Tisza');
-    expect(displayDialect('isolates')).toBe('Isolates');
+    expect(displayDialect('isolates')).toBe('Unclassified villages');
     expect(displayType('gyermekjáték')).toBe('gyermekjáték');
   });
 });

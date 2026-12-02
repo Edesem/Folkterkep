@@ -6,7 +6,7 @@
 import type { Village } from '../types';
 import { DIALECT_GROUPS, ISOLATES } from './dialects';
 import { countMatching, dialectCounts } from './filter';
-import { displayDialect, displayGroup, t } from './i18n';
+import { displayDialect, displayGroup, t, tn } from './i18n';
 import { esc } from './panel';
 import { groupColor } from './style';
 
@@ -59,13 +59,17 @@ export interface FilterListState {
   swatchColor: (id: string) => string;
 }
 
-function filterRow(id: string, count: number, state: FilterListState, swatch: boolean, cls = ''): string {
+/** A village count, with its unit for screen readers and on hover. */
+const countBadge = (n: number): string =>
+  `<span class="dialect-count" aria-hidden="true" title="${esc(tn('villages', n))}">${n}</span><span class="sr-only">${esc(tn('villages', n))}</span>`;
+
+function filterRow(id: string, count: number, state: FilterListState, swatch: boolean, cls = '', hint = ''): string {
   const on = state.selected.has(id);
   return `
-    <li><label class="dialect ${cls} ${on ? 'on' : ''}">
+    <li><label class="dialect ${cls} ${on ? 'on' : ''}"${hint ? ` title="${esc(hint)}"` : ''}>
       <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
       ${swatch ? `<span class="swatch" style="--swatch:${esc(state.swatchColor(id))}"></span>` : ''}
-      <span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-count">${count}</span>
+      <span class="dialect-name">${esc(displayDialect(id))}</span>${countBadge(count)}
     </label></li>`;
 }
 
@@ -96,13 +100,14 @@ export function renderDialectFilters(state: FilterListState): string {
         <label class="dialect group-label ${all ? 'on' : ''}">
           <input type="checkbox" data-group="${id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
           <span class="swatch" style="--swatch:${groupColor(gi)}"></span>
-          <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
+          <span class="dialect-name">${esc(name)}</span>${countBadge(countMatching(pool, new Set(subs.map((x) => x.id))))}
         </label>
       </div>
       <ul class="subs" id="subs-${id}" ${open ? '' : 'hidden'}>${subs.map((x) => filterRow(x.id, counts.get(x.id) ?? 0, state, true)).join('')}</ul>
     </li>`;
   });
   const isolates = countMatching(pool, new Set([ISOLATES]));
-  if (isolates || selected.has(ISOLATES)) rows.push(filterRow(ISOLATES, isolates, state, false, 'isolates'));
+  if (isolates || selected.has(ISOLATES))
+    rows.push(filterRow(ISOLATES, isolates, state, false, 'isolates', t('isolatesHint')));
   return rows.join('');
 }

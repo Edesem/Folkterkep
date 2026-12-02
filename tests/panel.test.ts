@@ -64,6 +64,8 @@ describe('renderVillagePanel', () => {
 
   it('links each dance to its record in the Néptánc Tudástár archive', () => {
     const a = render().querySelector<HTMLAnchorElement>('li.dance a.source')!;
+    expect(a.getAttribute('aria-label')).toBe('Archive record Ft.8.1a-c');
+    expect(a.title).toBe('Archive record Ft.8.1a-c');
     expect(a.href).toBe('https://neptanctudastar.abtk.hu/en/dances?ItemId=%22Ft.8.1a-c%22');
     expect(a.textContent).toBe('Ft.8.1a-c');
   });

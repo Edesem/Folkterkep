@@ -48,7 +48,7 @@ function renderDance(d: DanceRecord, take?: [number, number]): string {
       <h3><span class="dance-name">${esc(capitalise(d.name))}</span>${takeBadge}${sound}</h3>
       <p class="meta">${meta.join(' · ')}</p>
       ${collectors}
-      <a class="source" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(d.id)}</a>
+      <a class="source" href="${archiveUrl(d.id)}" target="_blank" rel="noopener" aria-label="${esc(t('archiveRecord', { id: d.id }))}" title="${esc(t('archiveRecord', { id: d.id }))}">${esc(d.id)}</a>
     </div>
   </li>`;
 }
