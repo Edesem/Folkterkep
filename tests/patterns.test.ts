@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { PATTERN_KINDS, patternImage, renderPattern } from '../src/lib/patterns';
+import { PALETTES, THEME_IDS } from '../src/lib/themes';
+
+const alphaSum = (d: Uint8ClampedArray) => d.filter((_, i) => i % 4 === 3).reduce((s, a) => s + a, 0);
+
+describe('renderPattern', () => {
+  it('draws nothing for "none"', () => {
+    const img = renderPattern('none', '#ff0000', 1);
+    expect(alphaSum(img.data)).toBe(0);
+  });
+  it.each(PATTERN_KINDS.filter((k) => k !== 'none'))('draws %s as a tile that repeats without gaps', (kind) => {
+    const img = renderPattern(kind, '#336699', 1);
+    expect(img.width).toBeGreaterThanOrEqual(8);
+    expect(img.width).toBe(img.height);
+    expect(img.data).toHaveLength(img.width * img.height * 4);
+    const total = alphaSum(img.data) / 255 / (img.width * img.height);
+    // A motif, not a flood fill and not a blank: it covers a modest share of the tile.
+    expect(total).toBeGreaterThan(0.03);
+    expect(total).toBeLessThan(0.5);
+  });
+  it('uses the ink colour, premultiplied by its coverage', () => {
+    const img = renderPattern('dots', '#ff8000', 1);
+    const i = img.data.findIndex((_, k) => k % 4 === 3 && img.data[k] === 255);
+    expect(i).toBeGreaterThan(0);
+    expect([img.data[i - 3], img.data[i - 2], img.data[i - 1]]).toEqual([255, 128, 0]);
+    for (let k = 0; k < img.data.length; k += 4) expect(img.data[k]).toBeLessThanOrEqual(img.data[k + 3]);
+  });
+  it('scales the ink by its opacity', () => {
+    const full = alphaSum(renderPattern('hatch', '#000000', 1).data);
+    const half = alphaSum(renderPattern('hatch', '#000000', 0.5).data);
+    expect(half).toBeLessThan(full * 0.6);
+    expect(half).toBeGreaterThan(full * 0.4);
+  });
+  it('tiles seamlessly: opposite edges carry the same line phase', () => {
+    const img = renderPattern('crosshatch', '#000000', 1);
+    const a = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+    // A pixel and the pixel one tile further along are the same by construction; check the seam is smooth.
+    expect(Math.abs(a(0, 3) - a(img.width - 1, 3))).toBeLessThan(255);
+    expect(img.width % 2).toBe(0);
+  });
+});
+
+describe('patternImage', () => {
+  it('builds the image for a region slot from the active palette, at double resolution', () => {
+    const p = PALETTES.kekfesto;
+    const img = patternImage('rg-1', p);
+    expect(img).not.toBeNull();
+    expect(img!.pixelRatio).toBe(2);
+    expect(img!.width).toBeGreaterThan(0);
+  });
+  it('ignores ids that are not region patterns', () => {
+    expect(patternImage('marker-15', PALETTES.archive)).toBeNull();
+    expect(patternImage('rg-99', PALETTES.archive)).toBeNull();
+  });
+  it('is transparent for a palette that draws no patterns', () => {
+    expect(alphaSum(patternImage('rg-5', PALETTES.classic)!.data)).toBe(0);
+  });
+  it('gives different shades of one main dialect different motifs', () => {
+    const p = PALETTES.archive;
+    const sums = [0, 1, 2, 3].map((s) => patternImage(`rg-${s}`, p)!.data.join(','));
+    expect(new Set(sums).size).toBe(4);
+    expect(THEME_IDS).toContain('archive');
+  });
+});

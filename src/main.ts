@@ -7,37 +7,34 @@ import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } f
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
-import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
+import {
+  displayDialect,
+  esc,
+  findDanceByFilm,
+  renderRecordCard,
+  renderVillagePanel,
+  renderVillageTip,
+  youtubeEmbedUrl,
+} from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
-import { buildStyle, DIALECT_COLORS, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
+import { storageOf } from './storage';
+import { selectedTip, tooltip } from './tips';
+import { initTheme, registerPatterns } from './theme-ui';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /* ---------- language ---------- */
-const LANG_KEY = 'lang';
-const storage = {
-  get(): string | null {
-    try {
-      return localStorage.getItem(LANG_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set(v: string) {
-    try {
-      localStorage.setItem(LANG_KEY, v);
-    } catch {
-      /* private mode: keep for this visit only */
-    }
-  },
-};
+const storage = storageOf('lang');
 const urlLang = new URLSearchParams(location.search).get('lang');
 setLang(detectLang(isLang(urlLang) ? urlLang : storage.get(), navigator.languages ?? [navigator.language]));
+
+initTheme();
 
 /** Translate the static page text marked with data-i18n* attributes. */
 function translatePage() {
@@ -95,6 +92,7 @@ const map = new maplibregl.Map({
   attributionControl: false,
 });
 map.touchZoomRotate.disableRotation();
+registerPatterns(map);
 // Reshape the pan limits when the screen changes shape (resize, phone rotation).
 map.on('resize', () => map.setMaxBounds(panLimits()));
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -153,7 +151,7 @@ async function addDialectRegions() {
     dialectColor.set(dialect, color);
     const el = document.createElement('div');
     el.className = 'region-label';
-    el.innerHTML = `<span class="swatch" style="--swatch:${DIALECT_COLORS[color]}"></span><span class="region-name"></span>`;
+    el.innerHTML = `<span class="swatch" style="--swatch:${dialectColors()[color]}"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
     // Main dialect names win over sub-region names, which win over cities.
     labels.push({ el, priority: (f.properties.group ? 1000 : 2000) + f.properties.villages });
@@ -224,7 +222,7 @@ async function addRiverLabels() {
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
 const expanded = new Set<string>();
 
-const swatchColor = (id: string) => DIALECT_COLORS[dialectColor.get(id) ?? -1] ?? 'transparent';
+const swatchColor = (id: string) => dialectColors()[dialectColor.get(id) ?? -1] ?? 'transparent';
 
 function renderFilters() {
   const list = $('dialects');
@@ -407,10 +405,13 @@ function openVillage(id: string) {
   $('panel-body').innerHTML = renderVillagePanel(v);
   $('panel').hidden = false;
   $('panel-body').scrollTop = 0;
+  tooltip.remove();
+  selectedTip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(map);
 }
 
 function closePanel() {
   openId = null;
+  selectedTip.remove();
   $('panel').hidden = true;
   setActive(null);
 }
@@ -427,19 +428,21 @@ $('panel-body').addEventListener('click', (e) => {
   e.preventDefault();
   lastFocus = a;
   iframe.src = youtubeEmbedUrl(a.dataset.youtube);
-  const li = a.closest('li.dance');
-  $('player-caption').textContent = [
-    li?.querySelector('.dance-name')?.textContent,
-    $('panel-body').querySelector('h2')?.textContent,
-  ]
-    .filter(Boolean)
-    .join(' — ');
-  player.hidden = false;
+  const v = openId === null ? undefined : shownVillage(openId);
+  const d = v && findDanceByFilm(v, a.dataset.youtube);
+  $('player-caption').innerHTML = v && d ? renderRecordCard(v, d) : '';
+  setPlayerOpen(true);
   $('player-close').focus();
 });
 
+/** Show or hide the film. While it is open the page behind it is inert, so focus stays inside the dialog. */
+function setPlayerOpen(open: boolean) {
+  player.hidden = !open;
+  for (const id of ['map', 'sidebar', 'panel']) $(id).toggleAttribute('inert', open);
+}
+
 function closePlayer() {
-  player.hidden = true;
+  setPlayerOpen(false);
   iframe.src = 'about:blank';
   lastFocus?.focus();
 }
@@ -549,7 +552,6 @@ searchList.addEventListener('click', (e) => {
 });
 
 /* ---------- map interaction ---------- */
-const tooltip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'village-tip', offset: 10 });
 
 /**
  * The shown village a rendered dot stands for. Just after a filter change the map can still render
@@ -567,12 +569,14 @@ map.on('mousemove', 'villages', (e) => {
     return;
   }
   map.getCanvas().style.cursor = 'pointer';
-  const n = v.dances.length;
+  // The open village already carries its own label.
+  if (v.id === openId) {
+    tooltip.remove();
+    return;
+  }
   tooltip
     .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
-    .setHTML(
-      `<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('dances', n))}</em>`,
-    )
+    .setHTML(renderVillageTip(v))
     .addTo(map);
 });
 map.on('mouseleave', 'villages', () => {
@@ -615,6 +619,7 @@ function switchLang(lang: Lang) {
     const top = $('panel-body').scrollTop;
     $('panel-body').innerHTML = renderVillagePanel(open);
     $('panel-body').scrollTop = top;
+    selectedTip.setHTML(renderVillageTip(open));
   }
   tooltip.remove();
   if (!searchList.hidden) renderResults();
