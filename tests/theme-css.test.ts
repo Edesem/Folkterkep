@@ -144,3 +144,26 @@ describe('custom properties', () => {
     }
   });
 });
+
+describe('small print stays readable', () => {
+  const sheets = ['src/style.css', 'src/themes/archive.css', 'src/themes/kekfesto.css'].map((f) =>
+    readFileSync(f, 'utf8'),
+  );
+  /** Every font size set in rules whose selector ends with `selector`, across the base and theme sheets. */
+  const sizes = (selector: string) =>
+    sheets.flatMap((source) =>
+      [...source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^}]*)\}/g)]
+        .filter((m) => m[1].split(',').some((s) => s.trim().endsWith(selector)))
+        .flatMap((m) => [...m[2].matchAll(/font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px/g)].map((x) => Number(x[1]))),
+    );
+
+  it('sets the map attribution at 12px or more in every look', () => {
+    const found = sizes('.maplibregl-ctrl-attrib');
+    expect(found.length).toBeGreaterThan(0);
+    for (const px of found) expect(px).toBeGreaterThanOrEqual(12);
+  });
+
+  it('wraps the credit so its last line is not a lone word', () => {
+    expect(declarations('.credit')).toContain('text-wrap: pretty;');
+  });
+});

@@ -119,11 +119,12 @@ const kekfesto: Palette = {
   villageActiveStroke: '#0a1230',
   shades: [
     ['#3f78d0', '#5f95e6', '#8fb4f0', '#c3d8fa'],
-    ['#d4a02c', '#eab93c', '#f3d073', '#f9e6aa'],
+    // Green, not saffron: the village dots are saffron, and a saffron region read as a village.
+    ['#2f9e86', '#43b89c', '#7fd2bb', '#bfe9dc'],
     ['#b04e6e', '#cb6a87', '#de93a9', '#efbfcc'],
   ],
   fillOpacity: [0.36, 0.26],
-  patternInks: ['#dbe7ff', '#fff4d2', '#ffe3ea'],
+  patternInks: ['#dbe7ff', '#dcfff4', '#ffe3ea'],
   patternKinds: ['dotstar', 'quatrefoil', 'leaf', 'flower'],
   patternOpacity: 0.7,
   motifScale: 1.2,
