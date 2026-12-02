@@ -860,6 +860,20 @@ body.zoomed-out .city:not(.city-major) {
 body.zoomed-out .river-label:not(.river-major) {
   display: none;
 }
+/* Village names: the map's own content, so in the text colour, not the paler city colour. */
+.village-label {
+  pointer-events: none;
+  white-space: nowrap;
+  font: 600 11.5px/1 var(--sans);
+  color: var(--text);
+  text-shadow:
+    0 0 3px var(--halo-soft),
+    0 0 3px var(--halo-soft),
+    0 0 6px var(--halo-soft);
+}
+body.villages-far .village-label {
+  display: none;
+}
 .crowded {
   visibility: hidden;
 }

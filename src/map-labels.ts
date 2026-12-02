@@ -1,0 +1,90 @@
+/**
+ * HTML labels on the map: dialect names, cities, rivers and villages. HTML rather than map symbol
+ * layers, so no glyph server is needed. Labels are placed through `place` (main.ts makes a MapLibre
+ * marker), and `declutter` hides any label that would overlap a more important one.
+ */
+import { declutter, type LabelBox } from './lib/declutter';
+import { esc } from './lib/panel';
+import type { CityProps, FeatureCollection, PointGeometry, RiverLabelProps, Village } from './types';
+
+export type Anchor = 'left' | 'bottom' | 'center';
+export type PlaceLabel = (el: HTMLElement, at: [number, number], anchor: Anchor, offset: [number, number]) => void;
+
+export interface MapLabels {
+  /** Put a label on the map; a higher priority wins when labels overlap. */
+  add(el: HTMLElement, priority: number, at: [number, number], anchor: Anchor, offset?: [number, number]): void;
+  /** Hide labels that would overlap a more important one at the current view. */
+  declutter(): void;
+}
+
+export function createMapLabels(place: PlaceLabel): MapLabels {
+  const labels: { el: HTMLElement; priority: number }[] = [];
+  return {
+    add(el, priority, at, anchor, offset = [0, 0]) {
+      labels.push({ el, priority });
+      place(el, at, anchor, offset);
+    },
+    declutter() {
+      const boxes: LabelBox[] = [];
+      labels.forEach(({ el, priority }, i) => {
+        el.classList.remove('crowded');
+        if (el.hidden || getComputedStyle(el).display === 'none') return;
+        const r = el.getBoundingClientRect();
+        boxes.push({ id: String(i), x: r.left, y: r.top, w: r.width, h: r.height, priority });
+      });
+      const keep = declutter(boxes, 4);
+      for (const b of boxes) if (!keep.has(b.id)) labels[Number(b.id)].el.classList.add('crowded');
+    },
+  };
+}
+
+/** Big cities beat everything but dialect names; other towns rank by population (in thousands). */
+export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps, PointGeometry>): void {
+  for (const f of fc.features) {
+    const { name, local, pop } = f.properties;
+    const el = document.createElement('div');
+    el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
+    el.innerHTML = `<span class="city-dot"></span><span class="city-name">${esc(name)}</span>`;
+    if (local && local !== name) el.title = local;
+    labels.add(el, pop >= 500_000 ? 5000 : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
+  }
+}
+
+/** Below the dialect names and the big cities; the Danube and the Tisza above smaller towns. */
+export function addRiverLabels(labels: MapLabels, fc: FeatureCollection<RiverLabelProps, PointGeometry>): void {
+  for (const f of fc.features) {
+    const { name, major } = f.properties;
+    const el = document.createElement('div');
+    el.className = `river-label ${major ? 'river-major' : ''}`;
+    el.textContent = name;
+    labels.add(el, major ? 800 : 120, f.geometry.coordinates, 'center');
+  }
+}
+
+/** Village names show from this zoom level in (style.css hides them further out). */
+export const VILLAGE_LABEL_MIN_ZOOM = 8;
+
+/**
+ * Villages rank above towns of up to 250,000 people and minor rivers, below the major rivers and big
+ * cities; among themselves, the village with more films wins.
+ */
+export const villageLabelPriority = (v: Village): number => 250 + v.dances.length;
+
+/**
+ * A name label beside each village dot. Returns a function that shows the labels of the villages
+ * shown on the map and hides the rest.
+ */
+export function addVillageLabels(labels: MapLabels, villages: Village[]): (shown: Village[]) => void {
+  const byId = new Map<string, HTMLElement>();
+  for (const v of villages) {
+    const el = document.createElement('div');
+    el.className = 'village-label';
+    el.textContent = v.hu;
+    byId.set(v.id, el);
+    labels.add(el, villageLabelPriority(v), [v.lon, v.lat], 'left', [10, 0]);
+  }
+  return (shown) => {
+    const ids = new Set(shown.map((v) => v.id));
+    for (const [id, el] of byId) el.hidden = !ids.has(id);
+  };
+}

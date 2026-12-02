@@ -2,14 +2,12 @@ import maplibregl, { type GeoJSONSource, type MapGeoJSONFeature } from 'maplibre
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
-import { declutter, type LabelBox } from './lib/declutter';
 import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import {
   displayDialect,
-  esc,
   findDanceByFilm,
   renderRecordCard,
   renderVillagePanel,
@@ -21,6 +19,7 @@ import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey }
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
+import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, VILLAGE_LABEL_MIN_ZOOM } from './map-labels';
 import { storageOf } from './storage';
 import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns } from './theme-ui';
@@ -126,21 +125,13 @@ let activeId: string | null = null;
 /** Dialect → palette slot, from the generated region data. */
 const dialectColor = new Map<string, number>();
 const regionLabels = new Map<string, HTMLElement>();
-/** Every HTML map label with its placement priority (higher wins when labels overlap). */
-const labels: { el: HTMLElement; priority: number }[] = [];
-
-/** Hide labels that would overlap a more important one at the current view. */
-function declutterLabels() {
-  const boxes: LabelBox[] = [];
-  labels.forEach(({ el, priority }, i) => {
-    el.classList.remove('crowded');
-    if (el.hidden || getComputedStyle(el).display === 'none') return;
-    const r = el.getBoundingClientRect();
-    boxes.push({ id: String(i), x: r.left, y: r.top, w: r.width, h: r.height, priority });
-  });
-  const keep = declutter(boxes, 4);
-  for (const b of boxes) if (!keep.has(b.id)) labels[Number(b.id)].el.classList.add('crowded');
-}
+/** Every HTML map label; MapLibre markers place them. */
+const labels = createMapLabels((el, at, anchor, offset) =>
+  new maplibregl.Marker({ element: el, anchor, offset }).setLngLat(at).addTo(map),
+);
+const declutterLabels = () => labels.declutter();
+/** Shows the name labels of the villages on the map (set once the villages are loaded). */
+let showVillageLabels: (shown: Village[]) => void = () => {};
 
 /* ---------- dialect regions ---------- */
 async function addDialectRegions() {
@@ -154,8 +145,7 @@ async function addDialectRegions() {
     el.innerHTML = `<span class="swatch" style="--swatch:${dialectColors()[color]}"></span><span class="region-name"></span>`;
     regionLabels.set(dialect, el);
     // Main dialect names win over sub-region names, which win over cities.
-    labels.push({ el, priority: (f.properties.group ? 1000 : 2000) + f.properties.villages });
-    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -10] }).setLngLat(label).addTo(map);
+    labels.add(el, (f.properties.group ? 1000 : 2000) + f.properties.villages, label, 'bottom', [0, -10]);
   }
 }
 
@@ -185,38 +175,24 @@ function setOpenGroup(f: MapGeoJSONFeature | undefined) {
   if (dataReady && !selected.size) syncRegions();
 }
 
-/* ---------- cities (HTML labels: no glyph server needed) ---------- */
+/* ---------- cities and rivers (src/map-labels.ts) ---------- */
 async function addCities() {
-  const fc = await loadJson<FeatureCollection<CityProps, PointGeometry>>(`${DATA}cities.geojson`);
-  for (const f of fc.features) {
-    const { name, local, pop } = f.properties;
-    const el = document.createElement('div');
-    el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
-    el.innerHTML = `<span class="city-dot"></span><span class="city-name">${esc(name)}</span>`;
-    if (local && local !== name) el.title = local;
-    labels.push({ el, priority: pop >= 500_000 ? 5000 : pop / 1000 });
-    new maplibregl.Marker({ element: el, anchor: 'left', offset: [-3, 0] })
-      .setLngLat(f.geometry.coordinates)
-      .addTo(map);
-  }
-  const syncCityVisibility = () => document.body.classList.toggle('zoomed-out', map.getZoom() < 6.2);
-  map.on('zoom', syncCityVisibility);
-  syncCityVisibility();
+  addCityLabels(labels, await loadJson<FeatureCollection<CityProps, PointGeometry>>(`${DATA}cities.geojson`));
+}
+async function addRivers() {
+  addRiverLabels(
+    labels,
+    await loadJson<FeatureCollection<RiverLabelProps, PointGeometry>>(`${DATA}river-labels.geojson`),
+  );
 }
 
-/* ---------- rivers (HTML labels, like the cities) ---------- */
-async function addRiverLabels() {
-  const fc = await loadJson<FeatureCollection<RiverLabelProps, PointGeometry>>(`${DATA}river-labels.geojson`);
-  for (const f of fc.features) {
-    const { name, major } = f.properties;
-    const el = document.createElement('div');
-    el.className = `river-label ${major ? 'river-major' : ''}`;
-    el.textContent = name;
-    // Below the dialect names and the big cities; the Danube and the Tisza above smaller towns.
-    labels.push({ el, priority: major ? 800 : 120 });
-    new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(f.geometry.coordinates).addTo(map);
-  }
+/** Small towns and minor rivers show from zoom 6.2, village names from VILLAGE_LABEL_MIN_ZOOM. */
+function syncZoomClasses() {
+  document.body.classList.toggle('zoomed-out', map.getZoom() < 6.2);
+  document.body.classList.toggle('villages-far', map.getZoom() < VILLAGE_LABEL_MIN_ZOOM);
 }
+map.on('zoom', syncZoomClasses);
+syncZoomClasses();
 
 /* ---------- filters ---------- */
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
@@ -246,6 +222,7 @@ function applyFilter() {
   pool = audioOnly ? withAudioOnly(villages) : villages;
   shown = filterVillages(pool, selected);
   map.getSource<GeoJSONSource>('villages')?.setData(toGeoJSON(shown));
+  showVillageLabels(shown);
   renderStats();
   renderFilters();
   syncRegions();
@@ -646,12 +623,13 @@ async function start() {
   syncRegions();
   villages = toSubregions(await loadJson<Village[]>(`${DATA}villages.json`));
   await addDialectRegions();
+  showVillageLabels = addVillageLabels(labels, villages);
   applyFilter();
   dataReady = true;
   searchInput.disabled = false;
   // Optional layers: a missing file must not stop the label declutter below from being set up.
   await addCities().catch((err: unknown) => console.warn('city labels unavailable', err));
-  await addRiverLabels().catch((err: unknown) => console.warn('river labels unavailable', err));
+  await addRivers().catch((err: unknown) => console.warn('river labels unavailable', err));
   declutterLabels();
   map.on('moveend', declutterLabels);
 }
