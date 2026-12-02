@@ -28,3 +28,14 @@ describe('villages.json sound films', () => {
     expect(flagged.length).toBeLessThan(dances.length * 0.6);
   });
 });
+
+describe('villages.json places', () => {
+  it('has one record per Hungarian village name, so a village is one dot', () => {
+    const names = villages.map((v) => v.hu);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it('lists no regions as villages', () => {
+    expect(villages.filter((v) => ['Orava', 'Spiš'].includes(v.hu))).toEqual([]);
+  });
+});

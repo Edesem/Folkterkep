@@ -100,3 +100,86 @@ export function groupByVillage(dances: Dance[]): VillageGroup[] {
   }
   return [...map.values()];
 }
+
+/** Archive place names that are regions, not villages: they would draw a village dot in the wrong place. */
+const NOT_VILLAGES = new Set(['Orava', 'Spiš']);
+
+/**
+ * Present-day names the archive gets wrong for every film of a village, so no film can settle them:
+ * Farkaslaka is Lupeni (the archive pairs it with its neighbours Corund and Ghindari), and
+ * Nádasdaróc is Dorolțu (the archive gives the city Cluj).
+ */
+const LOCAL_NAME_FIXES: Record<string, string> = { Farkaslaka: 'Lupeni', Nádasdaróc: 'Dorolțu' };
+
+/**
+ * The archive sorts each location field of a multi-village film on its own, so pairing them by
+ * position can give a village another village's present-day name (Farkaslaka with Corund, Korond
+ * with Lupeni). Re-pair such films using the place each Hungarian name has in single-village films
+ * (the most common one), when the film lists that present-day name too. Regions that are not
+ * villages are dropped.
+ */
+export function repairPlaces(dances: Dance[]): Dance[] {
+  const seen = new Map<string, Map<string, { place: Place; n: number }>>();
+  for (const d of dances) {
+    if (d.places.length !== 1) continue;
+    const p = d.places[0];
+    const variants = seen.get(p.hu) ?? new Map<string, { place: Place; n: number }>();
+    const key = `${p.local}|${p.county}|${p.country}`;
+    variants.set(key, { place: p, n: (variants.get(key)?.n ?? 0) + 1 });
+    seen.set(p.hu, variants);
+  }
+  const known = new Map(
+    [...seen].map(([hu, variants]) => [hu, [...variants.values()].sort((a, b) => b.n - a.n)[0].place]),
+  );
+  return dances.map((d) => {
+    const places = d.places.filter((p) => !NOT_VILLAGES.has(p.hu));
+    const locals = new Set(places.map((p) => p.local));
+    // Fewer present-day names than Hungarian ones: the last one was repeated for the rest (see `at`).
+    const short = locals.size < places.length;
+    const repaired = places.map((p) => {
+      const k = places.length > 1 ? known.get(p.hu) : undefined;
+      const q = k && (locals.has(k.local) || short) ? { ...k } : p;
+      const local = LOCAL_NAME_FIXES[q.hu];
+      return local ? { ...q, local } : q;
+    });
+    return repaired.every((p, i) => p === d.places[i]) && repaired.length === d.places.length
+      ? d
+      : { ...d, places: repaired };
+  });
+}
+
+/** Distance in km between two points (equirectangular: fine at village scale). */
+const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }): number => {
+  const r = Math.PI / 180;
+  return 6371 * Math.hypot((b.lon - a.lon) * r * Math.cos(((a.lat + b.lat) / 2) * r), (b.lat - a.lat) * r);
+};
+
+/** Records closer than this with the same Hungarian name are one village spelt two ways. */
+const SAME_PLACE_KM = 2;
+
+/**
+ * Merge records of one Hungarian name that sit on the same point (the archive spells the present-day
+ * name two ways: Luna and Lunca de Jos, Magyarpalatka and Pălatca) into the one with the most films,
+ * so a village is one dot. The kept record keeps its id; the others' films and dialects join it.
+ */
+export function mergeSamePlace<
+  V extends { hu: string; lat: number; lon: number; dialects: string[]; dances: { id: string }[] },
+>(villages: V[]): V[] {
+  const groups: V[][] = [];
+  for (const v of villages) {
+    const g = groups.find((x) => x[0].hu === v.hu && km(x[0], v) < SAME_PLACE_KM);
+    if (g) g.push(v);
+    else groups.push([v]);
+  }
+  return groups.map((g) => {
+    if (g.length === 1) return g[0];
+    const [main, ...rest] = [...g].sort((a, b) => b.dances.length - a.dances.length);
+    const all = [main, ...rest];
+    return {
+      ...main,
+      dialects: [...new Set(all.flatMap((v) => v.dialects))],
+      // A film naming both spellings of the village is listed once.
+      dances: [...new Map(all.flatMap((v) => v.dances).map((d) => [d.id, d])).values()],
+    };
+  });
+}

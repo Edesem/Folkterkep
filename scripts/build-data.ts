@@ -11,7 +11,7 @@ import { MAP_BOUNDS } from '../src/config';
 import { GEONAMES_COUNTRIES } from '../src/lib/countries';
 import type { Village } from '../src/types';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
-import { groupByVillage, parseDance, type RawDance } from './lib/normalize';
+import { groupByVillage, mergeSamePlace, parseDance, repairPlaces, type RawDance } from './lib/normalize';
 
 const GN_DIR = 'data/raw/geonames';
 
@@ -35,7 +35,7 @@ async function gazetteer(): Promise<GazEntry[]> {
 }
 
 const raw = JSON.parse(readFileSync('data/raw/dances.json', 'utf8')) as RawDance[];
-const dances = raw.map(parseDance).filter((d) => d.places.length > 0);
+const dances = repairPlaces(raw.map(parseDance)).filter((d) => d.places.length > 0);
 const groups = groupByVillage(dances);
 const { coords, unresolved } = geocodePlaces(groups, buildIndex(await gazetteer()));
 
@@ -66,14 +66,15 @@ for (const g of groups) {
     dances: g.dances.map(({ places: _places, ...d }) => d),
   });
 }
-villages.sort((a, b) => a.hu.localeCompare(b.hu, 'hu'));
+const merged = mergeSamePlace(villages);
+merged.sort((a, b) => a.hu.localeCompare(b.hu, 'hu'));
 
 const missing = unresolved.map((p) => `${p.hu}|${p.local}|${p.country}`).filter((k) => !overrides[k]);
-writeFileSync('public/data/villages.json', JSON.stringify(villages));
+writeFileSync('public/data/villages.json', JSON.stringify(merged));
 
 writeFileSync('data/unresolved.json', `${JSON.stringify({ unresolved: missing, outsideBounds: outside }, null, 2)}\n`);
-const placed = villages.reduce((t, v) => t + v.dances.length, 0);
+const placed = merged.reduce((t, v) => t + v.dances.length, 0);
 console.log(
-  `${dances.length} dances → ${groups.length} villages; mapped ${villages.length} villages (${placed} dance entries)`,
+  `${dances.length} dances → ${groups.length} villages; mapped ${merged.length} villages (${placed} dance entries)`,
 );
 console.log(`unresolved: ${missing.length}, outside bounds: ${outside.length} (see data/unresolved.json)`);

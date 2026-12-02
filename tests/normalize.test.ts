@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDance, groupByVillage } from '../scripts/lib/normalize';
+import { parseDance, groupByVillage, mergeSamePlace, repairPlaces } from '../scripts/lib/normalize';
 
 const lvl = (...names: string[]) => ({ level_1: names.map((name, i) => ({ id: i, name })) });
 
@@ -92,5 +92,116 @@ describe('groupByVillage', () => {
         .map((v) => v.hu)
         .sort(),
     ).toEqual(['Darnózseli', 'Lipót']);
+  });
+});
+
+describe('repairPlaces', () => {
+  // The archive sorts each location field of a multi-village film on its own, so the n-th
+  // Hungarian name need not belong with the n-th present-day name.
+  const one = (id: string, hu: string, local: string, county: string) =>
+    parseDance(raw({ item_id: id, location_1: lvl(hu), location_2: lvl(local), location_3: lvl(county) }));
+  const both = parseDance(
+    raw({
+      item_id: 'Ft.3',
+      location_1: lvl('Farkaslaka', 'Korond'),
+      location_2: lvl('Corund', 'Lupeni'),
+      location_3: lvl('Udvarhely'),
+    }),
+  );
+
+  it('pairs each Hungarian name with the present-day name its single-village films give it', () => {
+    const fixed = repairPlaces([
+      one('Ft.1', 'Farkaslaka', 'Lupeni', 'Udvarhely'),
+      one('Ft.2', 'Korond', 'Corund', 'Udvarhely'),
+      both,
+    ]);
+    expect(fixed[2].places.map((p) => `${p.hu}|${p.local}`)).toEqual(['Farkaslaka|Lupeni', 'Korond|Corund']);
+  });
+
+  it('takes the county and country with the present-day name', () => {
+    const fixed = repairPlaces([one('Ft.1', 'Farkaslaka', 'Lupeni', 'Udvarhely'), both]);
+    expect(fixed[1].places[0]).toEqual({ hu: 'Farkaslaka', local: 'Lupeni', county: 'Udvarhely', country: 'ROU' });
+  });
+
+  it('keeps the archive order when no single-village film settles the pair, or the film does not list that name', () => {
+    const pair = parseDance(
+      raw({
+        item_id: 'Ft.5',
+        location_1: lvl('Alfalu', 'Felfalu'),
+        location_2: lvl('Sat', 'Oraş'),
+        location_3: lvl('Csík'),
+      }),
+    );
+    expect(repairPlaces([pair])[0].places.map((p) => p.local)).toEqual(['Sat', 'Oraş']);
+    const elsewhere = one('Ft.1', 'Alfalu', 'Elsewhere', 'Csík');
+    expect(repairPlaces([elsewhere, pair])[1].places.map((p) => p.local)).toEqual(['Sat', 'Oraş']);
+  });
+
+  it('uses the known place when the film lists fewer present-day names than Hungarian ones', () => {
+    const short = parseDance(
+      raw({
+        item_id: 'Ft.4',
+        location_1: lvl('Magyarvista', 'Méra'),
+        location_2: lvl('Viştea'),
+        location_3: lvl('Kolozs'),
+      }),
+    );
+    const fixed = repairPlaces([one('Ft.1', 'Méra', 'Mera', 'Kolozs'), short]);
+    expect(fixed[1].places.map((p) => `${p.hu}|${p.local}`)).toEqual(['Magyarvista|Viştea', 'Méra|Mera']);
+  });
+
+  it('corrects the present-day name of places the archive names wrongly in every film', () => {
+    const fixed = repairPlaces([one('Ft.1', 'Nádasdaróc', 'Cluj', 'Kolozs')]);
+    expect(fixed[0].places[0].local).toBe('Dorolțu');
+  });
+
+  it('drops names that are regions, not villages', () => {
+    const region = parseDance(
+      raw({ item_id: 'Ft.9', location_1: lvl('Orava', 'Szék'), location_2: lvl('Orava', 'Sic') }),
+    );
+    expect(repairPlaces([region])[0].places.map((p) => p.hu)).toEqual(['Szék']);
+  });
+});
+
+describe('mergeSamePlace', () => {
+  const v = (hu: string, local: string, films: number, lat = 46.5) => ({
+    key: `${hu}|${local}|ROU`,
+    hu,
+    local,
+    county: 'Kolozs',
+    country: 'ROU',
+    lat,
+    lon: 23.4,
+    dialects: films > 1 ? ['Mezőség'] : [],
+    dances: Array.from({ length: films }, (_, i) => ({ id: `${local}.${i}` })),
+  });
+
+  it('merges records of one Hungarian name on the same point into the one with the most films', () => {
+    const merged = mergeSamePlace([
+      v('Magyarpalatka', 'Magyarpalatka', 1),
+      v('Magyarpalatka', 'Pălatca', 3),
+      v('Szék', 'Sic', 2),
+    ]);
+    expect(merged.map((x) => `${x.key}:${x.dances.length}`)).toEqual(['Magyarpalatka|Pălatca|ROU:4', 'Szék|Sic|ROU:2']);
+    expect(merged[0].dances.map((d) => d.id)).toEqual(['Pălatca.0', 'Pălatca.1', 'Pălatca.2', 'Magyarpalatka.0']);
+  });
+
+  it('keeps apart records of one name in different places, and different names on one point', () => {
+    expect(mergeSamePlace([v('Méra', 'Mera', 3), v('Méra', 'Viştea', 1, 46.6)])).toHaveLength(2);
+    expect(mergeSamePlace([v('Elek', 'Elek', 3), v('Kincses', 'Elek', 1)])).toHaveLength(2);
+  });
+
+  it('lists a film once when it names both spellings of the village', () => {
+    const merged = mergeSamePlace([v('A', 'A', 2), v('A', 'B', 1)].map((x) => ({ ...x, dances: [{ id: 'same' }] })));
+    expect(merged[0].dances).toEqual([{ id: 'same' }]);
+  });
+
+  it('keeps every dialect of the merged records', () => {
+    const merged = mergeSamePlace([
+      v('A', 'A', 1),
+      { ...v('A', 'B', 2), dialects: ['X'] },
+      { ...v('A', 'C', 1), dialects: ['Y'] },
+    ]);
+    expect(merged[0].dialects).toEqual(['X', 'Y']);
   });
 });
