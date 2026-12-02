@@ -44,6 +44,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   one. A film counts as a sound film when its archive id ends in `+` (a silent film given sound
   afterwards; its YouTube title ends in _szinkron_) or when the archive types it as _Hangosfilm_
   (`taxonomy_19`); "All films" brings the silent films back. Sound films carry a ♪ badge in the village panel.
+  The dialect regions are then redrawn from the sound films only, so their borders fit the villages left on the map.
 
 ## Development
 
@@ -68,8 +69,8 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | Base map: rivers, lakes, borders, countries, cities, 1914 kingdom                           | `npm run data:geo`           | `public/data/{rivers,river-labels,lakes,borders,countries,cities,historic}.geojson` |
 | Rebuild only the rivers (after changing `scripts/lib/rivers.ts`)                            | `npm run data:geo -- rivers` | `public/data/{rivers,river-labels}.geojson`                                         |
 | Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names`         | `src/data/archive-names.json`                                                       |
-| Geocode villages, build dialect regions and the app data                                    | `npm run data:build`         | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json`              |
-| Rebuild only the dialect regions (after changing `src/lib/dialects.ts`)                     | `npm run data:regions`       | `public/data/dialects.geojson`                                                      |
+| Geocode villages, build dialect regions and the app data                                    | `npm run data:build`         | `public/data/{villages.json,dialects{,-sound}.geojson}`, `data/unresolved.json`     |
+| Rebuild only the dialect regions (after changing `src/lib/dialects.ts`)                     | `npm run data:regions`       | `public/data/dialects{,-sound}.geojson`                                             |
 
 - **Geocoding** uses GeoNames country dumps for HU, RO, SK, UA, RS, HR, AT and SI. Each village is
   matched by its present-day name within its country. If that fails, the Hungarian alternate name

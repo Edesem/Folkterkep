@@ -3,10 +3,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
 import { idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
-import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
+import { toSubregions } from './lib/dialects';
 import { boundsOf, countFilms, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { displayGroup, t, tn } from './lib/i18n';
-import { displayDialect, findDanceByFilm, renderRecordCard, renderVillageTip } from './lib/panel';
+import { t, tn } from './lib/i18n';
+import { findDanceByFilm, renderRecordCard, renderVillageTip } from './lib/panel';
 import { searchDialects, searchVillages } from './lib/search';
 import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
@@ -20,9 +20,10 @@ import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
 import { wirePageKeys } from './page-keys';
 import { createVillagePanel } from './village-panel';
+import { createDialectRegions, type RegionData } from './dialect-regions';
 import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
-import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
+import type { CityProps, FeatureCollection, PointGeometry, RiverLabelProps, Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -91,9 +92,6 @@ let ready = false;
  */
 const regionsOn = () => $<HTMLInputElement>('regions-toggle').checked;
 const historicOn = () => $<HTMLInputElement>('historic-toggle').checked;
-/** Dialect → palette slot, from the generated region data. */
-const dialectColor = new Map<string, number>();
-const regionLabels = new Map<string, HTMLElement>();
 /** Every HTML map label; MapLibre markers place them. */
 const labels = createMapLabels((el, at, anchor, offset) =>
   new maplibregl.Marker({ element: el, anchor, offset }).setLngLat(at).addTo(map),
@@ -102,20 +100,21 @@ const declutterLabels = () => labels.declutter();
 /** Shows the name labels of the villages on the map (set once the villages are loaded). */
 let showVillageLabels: (shown: Village[]) => void = () => {};
 
-/* ---------- dialect regions ---------- */
+/* ---------- dialect regions (src/dialect-regions.ts) ---------- */
+const regions = createDialectRegions({
+  labels,
+  setData: (fc) => map.getSource<GeoJSONSource>('dialects')?.setData(fc),
+});
 async function addDialectRegions() {
-  const fc = await loadJson<FeatureCollection<RegionProps, GeoJSON.MultiPolygon>>(`${DATA}dialects.geojson`);
-  map.getSource<GeoJSONSource>('dialects')?.setData(fc);
-  for (const f of fc.features) {
-    const { dialect, color, label } = f.properties;
-    dialectColor.set(dialect, color);
-    const el = document.createElement('div');
-    el.className = 'region-label';
-    el.innerHTML = `<span class="swatch"></span><span class="region-name"></span>`;
-    regionLabels.set(dialect, el);
-    // Main dialect names win over sub-region names, which win over cities.
-    labels.add(el, (f.properties.group ? 1000 : 2000) + f.properties.villages, label, 'bottom', [0, -10]);
-  }
+  // The sound-film regions are optional: without them, the sound filter keeps all regions.
+  const [all, sound] = await Promise.all([
+    loadJson<RegionData>(`${DATA}dialects.geojson`),
+    loadJson<RegionData>(`${DATA}dialects-sound.geojson`).catch((err: unknown) => {
+      console.warn('sound-film dialect regions unavailable', err);
+      return null;
+    }),
+  ]);
+  regions.load(all, sound);
 }
 
 /** Main dialect whose sub-regions are drawn in place of its own region (hovered, or tapped on a touch screen). */
@@ -128,12 +127,7 @@ function syncRegions() {
     map.setFilter(id, filter);
     map.setLayoutProperty(id, 'visibility', regionsOn() ? 'visible' : 'none');
   }
-  for (const [d, el] of regionLabels) {
-    el.hidden = !regionsOn() || !visible.has(d);
-    const group = DIALECT_GROUPS.find((g) => g.id === d);
-    el.querySelector('.region-name')!.textContent = group ? displayGroup(group) : displayDialect(d);
-    el.querySelector<HTMLElement>('.swatch')!.style.setProperty('--swatch', swatchColor(d));
-  }
+  regions.sync(visible, regionsOn());
   declutterLabels();
 }
 
@@ -164,7 +158,7 @@ syncZoomClasses();
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
 const expanded = new Set<string>();
 
-const swatchColor = (id: string) => dialectColors()[dialectColor.get(id) ?? -1] ?? 'transparent';
+const swatchColor = (id: string) => dialectColors()[regions.color(id) ?? -1] ?? 'transparent';
 
 function renderFilters() {
   const list = $('dialects');
@@ -185,6 +179,7 @@ function applyFilter() {
   panel.close();
   tooltip.remove();
   pool = audioOnly ? withAudioOnly(villages) : villages;
+  regions.use(audioOnly);
   shown = filterVillages(pool, selected);
   map.getSource<GeoJSONSource>('villages')?.setData(toGeoJSON(shown));
   showVillageLabels(shown);
