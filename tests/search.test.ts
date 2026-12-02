@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, it, expect } from 'vitest';
 import { setLang } from '../src/lib/i18n';
-import { renderSearchResults, searchVillages } from '../src/lib/search';
+import { renderSearchResults, searchDialects, searchVillages } from '../src/lib/search';
 import type { Village } from '../src/types';
 
 const v = (hu: string, local = hu): Village => ({
@@ -97,5 +97,52 @@ describe('renderSearchResults', () => {
     const el = list([]);
     expect(el.querySelector('[role="option"]')).toBeNull();
     expect(el.textContent).toContain('No village found');
+  });
+});
+
+describe('searchDialects', () => {
+  const at = (hu: string, dialects: string[]) => ({ ...v(hu), id: hu, dialects });
+  const pool = [at('Bánffyhunyad', ['kalotaszeg']), at('Méra', ['kalotaszeg']), at('Szék', ['mezoseg'])];
+
+  it('finds a sub-region by its name in either language, ignoring accents, with its village count', () => {
+    expect(searchDialects(pool, 'kalotasz')).toEqual([
+      { id: 'kalotaszeg', name: 'Kalotaszeg', dialects: ['kalotaszeg'], villages: 2 },
+    ]);
+    expect(searchDialects(pool, 'mezoseg').map((d) => d.id)).toEqual(['mezoseg']);
+  });
+
+  it('finds a main dialect, which stands for its sub-regions that have villages', () => {
+    const [d] = searchDialects(pool, 'transylvan');
+    expect(d.id).toBe('east');
+    expect(d.dialects.sort()).toEqual(['kalotaszeg', 'mezoseg']);
+    expect(d.villages).toBe(3);
+  });
+
+  it('leaves out dialects without villages and short queries', () => {
+    expect(searchDialects(pool, 'gyimes')).toEqual([]);
+    expect(searchDialects(pool, 'ka')).toEqual([]);
+  });
+});
+
+describe('renderSearchResults with dialects', () => {
+  it('lists matching dialects after the villages, as options that name the dialect and its villages', () => {
+    const el = document.createElement('ul');
+    el.innerHTML = renderSearchResults(
+      [v('Kalotaszentkirály')],
+      [{ id: 'kalotaszeg', name: 'Kalotaszeg', dialects: ['kalotaszeg'], villages: 22 }],
+    );
+    const opts = [...el.querySelectorAll('[role="option"]')];
+    expect(opts.map((o) => o.id)).toEqual(['search-result-0', 'search-result-1']);
+    // A village typed in full ("Szék") must not lose Enter to a dialect containing it ("Székelyföld").
+    expect(opts[0].getAttribute('data-id')).toBe('Kalotaszentkirály');
+    expect(opts[1].getAttribute('data-dialect')).toBe('kalotaszeg');
+    expect(opts[1].querySelector('.result-name')!.textContent).toBe('Kalotaszeg');
+    expect(opts[1].querySelector('.result-meta')!.textContent).toBe('Dance dialect · 22 villages');
+  });
+
+  it('suggests what to try when nothing matches', () => {
+    const el = document.createElement('ul');
+    el.innerHTML = renderSearchResults([]);
+    expect(el.textContent).toMatch(/Hungarian or present-day name, or a dance dialect/);
   });
 });

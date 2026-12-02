@@ -257,6 +257,7 @@ a:focus-visible,
   border-bottom: 1px solid var(--line);
 }
 .search {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
@@ -280,6 +281,15 @@ a:focus-visible,
 }
 #search:disabled {
   opacity: 0.6;
+}
+/* Over the open filters, so they do not jump while typing. With the card collapsed (a phone) the
+   list stays in the flow and the card grows: #sidebar clips what overflows it. */
+#sidebar:not(.collapsed) .search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
 }
 .search-results {
   margin: 6px 0 0;
@@ -460,6 +470,15 @@ a:focus-visible,
 .status.error {
   color: var(--error);
   font-weight: 600;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 18px 14px;
+  font-size: 12.5px;
+  color: var(--text);
 }
 .reload {
   flex: none;

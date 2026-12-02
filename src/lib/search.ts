@@ -1,5 +1,7 @@
 import type { Village } from '../types';
-import { countryName, t, tn } from './i18n';
+import { DIALECT_GROUPS } from './dialects';
+import { countMatching } from './filter';
+import { countryName, displayDialect, displayGroup, t, tn } from './i18n';
 import { esc } from './panel';
 
 /** Lower-case, accent-free form of a name, so "szek" finds "Szék" and "mera" finds "Méra". */
@@ -32,19 +34,66 @@ export function searchVillages(villages: Village[], query: string, limit = 8): V
     .map((x) => x.v);
 }
 
+/** A dance dialect found by search: picking it filters the map to its villages. */
+export interface DialectMatch {
+  /** Sub-region or main-dialect id. */
+  id: string;
+  /** Name in the interface language. */
+  name: string;
+  /** Sub-region ids it stands for (a main dialect: its sub-regions that have villages). */
+  dialects: string[];
+  /** Villages in `pool` with any of them. */
+  villages: number;
+}
+
+/** Queries shorter than this find no dialect: two letters match too many names. */
+const MIN_DIALECT_QUERY = 3;
+
 /**
- * Listbox options for the search box: Hungarian name, then present-day name and country, then
- * county and film count, which tell apart villages that share a name.
+ * Dance dialects whose English or Hungarian name (or archive tag) contains the query, ignoring case
+ * and accents, main dialects first. Only dialects with villages in `pool`.
  */
-export function renderSearchResults(villages: Village[]): string {
-  if (!villages.length) return `<li class="no-results">${esc(t('noVillageFound'))}</li>`;
-  return villages
-    .map((v, i) => {
-      const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
-      return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
+export function searchDialects(pool: Village[], query: string, limit = 3): DialectMatch[] {
+  const q = fold(query);
+  if (q.length < MIN_DIALECT_QUERY) return [];
+  const hit = (...names: string[]) => names.some((n) => fold(n).includes(q));
+  const has = (id: string) => pool.some((v) => v.dialects.includes(id));
+  const found: DialectMatch[] = [];
+  const add = (id: string, name: string, dialects: string[]) => {
+    if (dialects.length) found.push({ id, name, dialects, villages: countMatching(pool, new Set(dialects)) });
+  };
+  for (const g of DIALECT_GROUPS) {
+    if (hit(g.en, g.hu)) add(g.id, displayGroup(g), g.subs.map((x) => x.id).filter(has));
+  }
+  for (const g of DIALECT_GROUPS) {
+    for (const x of g.subs) if (hit(x.en, x.hu, ...x.tags) && has(x.id)) add(x.id, displayDialect(x.id), [x.id]);
+  }
+  return found.slice(0, limit);
+}
+
+/**
+ * Listbox options for the search box: villages (Hungarian name, then present-day name and country,
+ * then county and film count, which tell apart villages that share a name), then matching dance
+ * dialects. Villages come first so a village typed in full ("Szék") keeps Enter even when a dialect
+ * contains its name ("Székelyföld").
+ */
+export function renderSearchResults(villages: Village[], dialects: DialectMatch[] = []): string {
+  if (!villages.length && !dialects.length)
+    return `<li class="no-results">${esc(t('noVillageFound'))}<span class="result-meta">${esc(t('searchHint'))}</span></li>`;
+  const dialectOptions = dialects.map(
+    (
+      d,
+      j,
+    ) => `<li role="option" id="search-result-${j + villages.length}" data-dialect="${esc(d.id)}" aria-selected="false">
+      <span class="result-name">${esc(d.name)}</span><span class="result-meta">${esc(`${t('danceDialect')} · ${tn('villages', d.villages)}`)}</span>
+    </li>`,
+  );
+  const villageOptions = villages.map((v, i) => {
+    const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
+    return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
       <span class="result-name">${esc(v.hu)}</span><span class="result-place">${esc(place)}</span>
       <span class="result-meta">${esc([v.county ? t('county', { name: v.county }) : null, tn('films', v.dances.length)].filter(Boolean).join(' · '))}</span>
     </li>`;
-    })
-    .join('');
+  });
+  return [...villageOptions, ...dialectOptions].join('');
 }

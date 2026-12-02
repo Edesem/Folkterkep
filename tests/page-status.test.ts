@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, it, expect } from 'vitest';
-import { hideBrokenImages, showLoaded, showLoadError } from '../src/page-status';
+import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from '../src/page-status';
 import { setLang } from '../src/lib/i18n';
 
 const PAGE = `<p id="status" class="status" data-i18n="loading">Loading villages…</p>
-<button id="reload" type="button" hidden></button>`;
+<button id="reload" type="button" hidden></button>
+<p id="notice" role="status" hidden><span id="notice-text"></span><button id="undo" type="button"></button></p>`;
 
 describe('page status', () => {
   beforeEach(() => {
@@ -43,5 +44,40 @@ describe('hideBrokenImages', () => {
       false,
       false,
     ]);
+  });
+});
+
+describe('showNotice', () => {
+  beforeEach(() => {
+    document.body.innerHTML = PAGE;
+  });
+  const notice = () => document.getElementById('notice')!;
+
+  it('says what changed and undoes it once on Undo, then goes', () => {
+    let undone = 0;
+    showNotice('Filters cleared to show Szék.', () => undone++);
+    expect(notice().hidden).toBe(false);
+    expect(document.getElementById('notice-text')!.textContent).toBe('Filters cleared to show Szék.');
+    document.getElementById('undo')!.click();
+    document.getElementById('undo')!.click();
+    expect(undone).toBe(1);
+    expect(notice().hidden).toBe(true);
+  });
+
+  it('replaces an earlier notice, whose Undo no longer applies', () => {
+    const calls: string[] = [];
+    showNotice('first', () => calls.push('first'));
+    showNotice('second', () => calls.push('second'));
+    document.getElementById('undo')!.click();
+    expect(calls).toEqual(['second']);
+  });
+
+  it('can be hidden without undoing', () => {
+    let undone = 0;
+    showNotice('x', () => undone++);
+    hideNotice();
+    expect(notice().hidden).toBe(true);
+    document.getElementById('undo')!.click();
+    expect(undone).toBe(0);
   });
 });
