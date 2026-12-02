@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { primaryDialect } from '../scripts/lib/regions';
+import { dialectRegionData, primaryDialect, REGION_RADIUS_KM, type RegionCollection } from '../scripts/lib/regions';
 import { MAP_BOUNDS } from '../src/config';
 import { DIALECT_GROUPS, groupOf, subregion, toSubregions } from '../src/lib/dialects';
-import { withAudioOnly } from '../src/lib/filter';
+import { dialectCounts, withAudioOnly } from '../src/lib/filter';
 import { dialectColors, GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
 import type { FeatureCollection, RegionProps, Village } from '../src/types';
 
@@ -59,6 +59,11 @@ describe.each([
     expect(new Map(props.map((p) => [p.dialect, p.villages]))).toEqual(villageCounts(from));
   });
 
+  it('has a region for every dialect the filter lists', () => {
+    const ids = new Set(props.map((p) => p.dialect));
+    expect(dialectCounts(from).filter((c) => !ids.has(c.name))).toEqual([]);
+  });
+
   it('places every label inside the map bounds', () => {
     for (const { dialect, label } of props) {
       const [lon, lat] = label;
@@ -73,4 +78,9 @@ it('draws the sound regions from fewer villages than all regions', () => {
       .features.filter((f) => f.properties.group === undefined)
       .reduce((t, f) => t + f.properties.villages, 0);
   expect(total('dialects-sound.geojson')).toBeLessThan(total('dialects.geojson'));
+});
+
+it('keeps the sub-region colours of all films in the sound regions where it can (as the pipeline builds them)', () => {
+  const all = read('dialects.geojson') as RegionCollection;
+  expect(read('dialects-sound.geojson')).toEqual(dialectRegionData(withAudioOnly(villages), REGION_RADIUS_KM, all));
 });

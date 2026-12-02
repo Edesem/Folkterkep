@@ -28,6 +28,9 @@ export interface RegionCollection {
   features: RegionFeature[];
 }
 
+/** Each village's area reaches at most this far (km). */
+export const REGION_RADIUS_KM = 25;
+
 /** The dialect most of a village's dances belong to (first one wins a tie). */
 export function primaryDialect(dances: Pick<DanceRecord, 'dialect'>[]): string | null {
   const counts = new Map<string, number>();
@@ -143,12 +146,14 @@ function touching(a: MultiPolygon, b: MultiPolygon): boolean {
  * Colour index per dialect (0 … paletteSize-1) such that touching regions never share a colour
  * nor take one of the `confusable` pairs (colours that fail colour-vision separation side by side).
  * Greedy graph colouring, most-connected regions first, preferring the least-used colour; if no
- * clean colour is left, the one with the fewest clashes is used.
+ * clean colour is left, the one with the fewest clashes is used. A region keeps its `preferred`
+ * colour whenever that adds no clash, so the same region looks the same on another map.
  */
 export function assignColors(
   fc: RegionCollection,
   paletteSize: number,
   confusable: [number, number][] = [],
+  preferred: ReadonlyMap<string, number> = new Map(),
 ): Map<string, number> {
   const feats = fc.features;
   const neighbours = feats.map(() => new Set<number>());
@@ -177,7 +182,7 @@ export function assignColors(
     let best = -1;
     let bestKey: number[] = [];
     for (let c = 0; c < paletteSize; c++) {
-      const key = [costOf(i, c), partners(c), used[c]];
+      const key = [costOf(i, c), preferred.get(feats[i].properties.dialect) === c ? 0 : 1, partners(c), used[c]];
       if (best === -1 || lexLess(key, bestKey)) {
         best = c;
         bestKey = key;
@@ -211,18 +216,26 @@ export function assignColors(
  * The map's dialect regions for these villages (dialects already mapped to sub-regions): each
  * village's area (≤ `radiusKm`) merged by main dialect, in its own colour, then the same areas
  * merged by the sub-region most of its dances belong to, in a shade of its main dialect chosen so
- * touching sub-regions stay apart. Sub-regions name their main dialect in `group`.
+ * touching sub-regions stay apart. Sub-regions name their main dialect in `group`. With `colorsFrom`,
+ * each sub-region keeps its colour from that region set wherever it adds no clash.
  */
-export function dialectRegionData(villages: Village[], radiusKm: number): RegionCollection {
+export function dialectRegionData(
+  villages: Village[],
+  radiusKm: number,
+  colorsFrom?: RegionCollection,
+): RegionCollection {
   const points = villages.map((v) => ({ dialect: primaryDialect(v.dances), lon: v.lon, lat: v.lat }));
   const regions = buildDialectRegions(points, radiusKm);
   const groups = buildDialectRegions(
     points.map((p) => ({ ...p, dialect: p.dialect && (groupOf(p.dialect)?.id ?? null) })),
     radiusKm,
   );
+  const preferred = new Map(
+    (colorsFrom?.features ?? []).map((f) => [f.properties.dialect, (f.properties.color ?? 0) % SHADES_PER_GROUP]),
+  );
   DIALECT_GROUPS.forEach((g, gi) => {
     const features = regions.features.filter((f) => groupOf(f.properties.dialect) === g);
-    const shades = assignColors({ type: 'FeatureCollection', features }, SHADES_PER_GROUP, SHADE_CONFUSABLE);
+    const shades = assignColors({ type: 'FeatureCollection', features }, SHADES_PER_GROUP, SHADE_CONFUSABLE, preferred);
     for (const f of features) {
       f.properties.color = gi * SHADES_PER_GROUP + shades.get(f.properties.dialect)!;
       f.properties.group = g.id;

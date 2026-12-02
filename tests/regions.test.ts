@@ -158,3 +158,55 @@ describe('dialectRegionData', () => {
     expect(fc.features.map((f) => f.properties.group === undefined)).toEqual([true, true, false, false, false]);
   });
 });
+
+describe('assignColors with preferred colours', () => {
+  it('keeps a preferred colour when it does not clash', () => {
+    const fc = buildDialectRegions([pt('A', 20, 47), pt('B', 20.2, 47)], 20);
+    const colors = assignColors(
+      fc,
+      4,
+      [],
+      new Map([
+        ['A', 3],
+        ['B', 2],
+      ]),
+    );
+    expect([colors.get('A'), colors.get('B')]).toEqual([3, 2]);
+  });
+  it('gives up a preferred colour that would clash with a neighbour', () => {
+    const fc = buildDialectRegions([pt('A', 20, 47), pt('B', 20.2, 47)], 20);
+    const colors = assignColors(
+      fc,
+      4,
+      [],
+      new Map([
+        ['A', 3],
+        ['B', 3],
+      ]),
+    );
+    expect(colors.get('A')).not.toBe(colors.get('B'));
+  });
+});
+
+describe('dialectRegionData with the colours of another region set', () => {
+  it('keeps each sub-region in its colour from that set where it does not clash', () => {
+    const v = (id: string, dialect: string, lon: number): Village => ({
+      id,
+      hu: id,
+      local: id,
+      county: '',
+      country: 'HUN',
+      lat: 46.8,
+      lon,
+      dialects: [dialect],
+      dances: [dance(dialect)],
+    });
+    const full = dialectRegionData([v('a', 'kalotaszeg', 23), v('b', 'mezoseg', 23.3), v('c', 'moldva', 27)], 25);
+    const colorOf = (fc: typeof full, d: string) =>
+      fc.features.find((f) => f.properties.dialect === d)!.properties.color;
+    // Without Mezőség, Kalotaszeg would take the least used shade; it keeps its own instead.
+    const sub = dialectRegionData([v('a', 'kalotaszeg', 23), v('c', 'moldva', 27)], 25, full);
+    expect(colorOf(sub, 'kalotaszeg')).toBe(colorOf(full, 'kalotaszeg'));
+    expect(colorOf(sub, 'moldva')).toBe(colorOf(full, 'moldva'));
+  });
+});

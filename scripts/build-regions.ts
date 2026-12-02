@@ -9,16 +9,17 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { Village } from '../src/types';
 import { toSubregions } from '../src/lib/dialects';
 import { withAudioOnly } from '../src/lib/filter';
-import { dialectRegionData } from './lib/regions';
+import { dialectRegionData, REGION_RADIUS_KM } from './lib/regions';
 
-const REGION_RADIUS_KM = 25;
 const villages = toSubregions(JSON.parse(readFileSync('public/data/villages.json', 'utf8')) as Village[]);
-for (const [file, from] of [
-  ['dialects.geojson', villages],
-  ['dialects-sound.geojson', withAudioOnly(villages)],
+const all = dialectRegionData(villages, REGION_RADIUS_KM);
+// The sound regions keep the colours the sub-regions have with all films where they can.
+const sound = dialectRegionData(withAudioOnly(villages), REGION_RADIUS_KM, all);
+for (const [file, fc, from] of [
+  ['dialects.geojson', all, villages.length],
+  ['dialects-sound.geojson', sound, withAudioOnly(villages).length],
 ] as const) {
-  const fc = dialectRegionData(from, REGION_RADIUS_KM);
   writeFileSync(`public/data/${file}`, JSON.stringify(fc));
   const mains = fc.features.filter((f) => !f.properties.group).length;
-  console.log(`${file}: ${mains} main, ${fc.features.length - mains} sub-regions from ${from.length} villages`);
+  console.log(`${file}: ${mains} main, ${fc.features.length - mains} sub-regions from ${from} villages`);
 }
