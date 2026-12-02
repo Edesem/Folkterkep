@@ -105,7 +105,20 @@ If merging or creating issues is blocked (for example by permissions), do not wo
 it. Report to the user what is left to do, with the PR link and the full text of any issues
 that could not be created.
 
-### 8. Report
+### 8. Delete the merged branch
+
+After the PR is merged, delete its branch:
+
+1. Delete the remote branch (`git push origin --delete <branch>`, or
+   `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<branch>`).
+2. Switch to `main`, pull, and delete the local branch (`git branch -d <branch>`).
+3. Run `git fetch --prune` to remove stale remote-tracking refs.
+
+Only delete a branch whose PR is merged. Never delete `main`.
+If the deletion is blocked (for example by permissions), do not work around it. Tell the user
+which branch is left and how to delete it.
+
+### 9. Report
 
 End with a short summary: the PR link, what changed, tests added, review rounds run,
-related findings fixed, and links to the issues filed.
+related findings fixed, links to the issues filed, and whether the branch was deleted.
