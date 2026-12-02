@@ -194,9 +194,27 @@ html[data-theme='kekfesto'] .credit {
 }
 html[data-theme='kekfesto'] .swatch {
   border-radius: 50%;
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   box-shadow: 0 0 0 1.5px rgba(238, 242, 252, 0.55);
+}
+/* A sub-region's swatch carries a pale mark of its region's print motif (src/lib/patterns.ts). */
+html[data-theme='kekfesto'] .swatch[data-motif='dotstar'] {
+  background: radial-gradient(circle, rgba(238, 242, 252, 0.95) 0 1.6px, transparent 2px), var(--swatch);
+}
+html[data-theme='kekfesto'] .swatch[data-motif='quatrefoil'] {
+  background:
+    radial-gradient(circle at 50% 25%, rgba(238, 242, 252, 0.9) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 50% 75%, rgba(238, 242, 252, 0.9) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 25% 50%, rgba(238, 242, 252, 0.9) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 75% 50%, rgba(238, 242, 252, 0.9) 0 1px, transparent 1.4px), var(--swatch);
+}
+html[data-theme='kekfesto'] .swatch[data-motif='leaf'] {
+  background: linear-gradient(45deg, transparent 42%, rgba(238, 242, 252, 0.9) 42% 58%, transparent 58%), var(--swatch);
+}
+html[data-theme='kekfesto'] .swatch[data-motif='flower'] {
+  background:
+    radial-gradient(circle, transparent 0 1.6px, rgba(238, 242, 252, 0.9) 1.8px 2.8px, transparent 3.1px), var(--swatch);
 }
 
 /* ---------- village panel ---------- */

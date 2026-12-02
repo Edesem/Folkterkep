@@ -1,4 +1,7 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { dialectColors } from '../src/lib/style';
+import { getPalette, PALETTES, SHADES_PER_GROUP } from '../src/lib/themes';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   firstStillListed,
@@ -76,7 +79,7 @@ describe('renderDialectFilters', () => {
     pool,
     selected: new Set(),
     expanded: new Set(),
-    swatchColor: () => '#123456',
+    swatchSlot: () => 1,
     ...over,
   });
   const render = (over?: Partial<FilterListState>) => {
@@ -97,6 +100,25 @@ describe('renderDialectFilters', () => {
     ]);
     const counts = [...ul.querySelectorAll('.group-label .dialect-count')].map((el) => el.textContent);
     expect(counts).toEqual(['1', '2']);
+  });
+
+  it('gives each sub-region swatch its map colour and the motif its region is drawn with', () => {
+    const ul = render({ expanded: new Set(['west', 'east']), swatchSlot: (id) => (id === 'kalotaszeg' ? 9 : 2) });
+    const swatches = [...ul.querySelectorAll<HTMLElement>('.subs .swatch')];
+    expect(swatches.length).toBeGreaterThan(0);
+    for (const sw of swatches) {
+      const slot = sw.closest('label')!.querySelector('input')!.value === 'kalotaszeg' ? 9 : 2;
+      expect(sw.style.getPropertyValue('--swatch')).toBe(dialectColors()[slot]);
+      expect(sw.dataset.motif).toBe(getPalette().patternKinds[slot % SHADES_PER_GROUP]);
+    }
+  });
+
+  it('draws every motif a swatch can carry, in both themes', () => {
+    for (const theme of ['archive', 'kekfesto'] as const) {
+      const sheet = readFileSync(`src/themes/${theme}.css`, 'utf8');
+      for (const kind of PALETTES[theme].patternKinds)
+        expect(sheet, `${theme} ${kind}`).toContain(`html[data-theme='${theme}'] .swatch[data-motif='${kind}']`);
+    }
   });
 
   it('says what the counts count, for screen readers and on hover', () => {
