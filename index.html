@@ -76,6 +76,11 @@
           <span class="toggle-label" data-i18n="filtersButton">Filters</span>
         </button>
       </div>
+      <!-- Outside the collapsible filters, so a phone shows it too. -->
+      <div class="status-row">
+        <p id="status" class="status" data-i18n="loading">Loading the villages…</p>
+        <button id="reload" type="button" class="reload" data-i18n="reload" hidden>Reload</button>
+      </div>
       <div id="filters">
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
           <label class="legend-row toggle">

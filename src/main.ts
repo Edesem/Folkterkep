@@ -5,7 +5,7 @@ import { MAP_BOUNDS } from './config';
 import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { displayGroup, t, tn } from './lib/i18n';
+import { displayGroup, tn } from './lib/i18n';
 import { displayDialect, findDanceByFilm, renderRecordCard, renderVillagePanel, renderVillageTip } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
@@ -17,6 +17,7 @@ import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
+import { hideBrokenImages, showLoaded, showLoadError } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
@@ -361,6 +362,7 @@ $('panel-close').addEventListener('click', closePanel);
 
 /* ---------- in-page video player (src/player.ts) ---------- */
 const player = createPlayer(syncUrl);
+hideBrokenImages($('panel-body'));
 
 $('panel-body').addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.video');
@@ -561,11 +563,7 @@ function restyled() {
 /** Tell the user the data is missing, instead of leaving an empty map and a disabled search box. */
 function reportLoadError(err: unknown) {
   console.error('map data unavailable', err);
-  const stats = $('stats');
-  // Marked like the static page text, so the language switch translates it too.
-  stats.dataset.i18n = 'loadError';
-  stats.textContent = t('loadError');
-  stats.classList.add('error');
+  showLoadError(() => location.reload());
 }
 
 map.on('load', () => {
@@ -588,6 +586,7 @@ async function start() {
   syncSoundSwitch();
   applyFilter();
   dataReady = true;
+  showLoaded();
   searchInput.disabled = false;
   syncUrl();
   if (url.village && villages.some((v) => v.id === url.village)) {

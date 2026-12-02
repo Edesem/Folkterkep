@@ -155,6 +155,11 @@ describe('renderRecordCard', () => {
     expect(decodeURIComponent(a.href)).toContain('Ft.8.1a-c');
     expect(a.rel).toContain('noopener');
   });
+  it('offers the film on YouTube too, for when the embedded player cannot load', () => {
+    const a = card().querySelector<HTMLAnchorElement>('a.youtube-link')!;
+    expect(a.href).toBe('https://www.youtube.com/watch?v=PHWyq2qqiYg');
+    expect(a.rel).toContain('noopener');
+  });
   it('titles the card with the dance', () => {
     expect(card().querySelector('.record-title')!.textContent).toBe('Legényes');
   });

@@ -7,6 +7,7 @@
   --muted: #a4a19b;
   --faint: #76736e;
   --accent: #e2574c;
+  --error: #ff8a80;
   --accent-soft: rgba(226, 87, 76, 0.16);
   --gold: #ffd27a;
   --historic: #eb4d4a;
@@ -429,8 +430,33 @@ a:focus-visible,
   font-size: 12.5px;
   color: var(--faint);
 }
-.stats.error {
-  color: var(--accent);
+/* Loading message, then a load error with a Reload button: below the search, always shown. */
+.status-row:has(.status:not([hidden])) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Under the search box, inset like it: .find keeps 14px below itself. */
+  padding: 0 18px 14px;
+}
+.status {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.status.error {
+  color: var(--error);
+  font-weight: 600;
+}
+.reload {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
 }
 .dialects {
   list-style: none;

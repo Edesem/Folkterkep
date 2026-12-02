@@ -13,6 +13,7 @@ html[data-theme='kekfesto'] {
   --muted: #b7c4e8;
   --faint: #93a6d6;
   --accent: #efe6c8;
+  --error: #ffa595;
   --accent-soft: rgba(159, 180, 226, 0.16);
   /* Linen, not saffron: saffron is kept for the villages and the one open village. */
   --gold: #efe6c8;
