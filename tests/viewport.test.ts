@@ -96,7 +96,20 @@ describe('startBounds below a panel', () => {
     // A 300 px card on a 400×1000 screen: the free area's centre is 650 px down, 65% of the way.
     const toY = (l: number) => Math.log(Math.tan(Math.PI / 4 + (l * Math.PI) / 360));
     const yAt = (b: Bounds) => toY(b[1][1]) - 0.65 * (toY(b[1][1]) - toY(b[0][1]));
-    const b = startBounds(limits, 400, 1000, 300);
+    const b = startBounds(limits, 400, 1000, { top: 300 });
     expect(yAt(b)).toBeCloseTo(yAt(limits), 9);
+  });
+});
+
+describe('startBounds beside a sidebar', () => {
+  it('keeps the centre of the free area right of the sidebar in place', () => {
+    const limits: Bounds = [
+      [10, 40],
+      [30, 50],
+    ];
+    // A 424 px sidebar on a 1024×1366 tablet: the free area's centre is 724 px across, ~70.7%.
+    const f = 724 / 1024;
+    const xAt = (b: Bounds) => b[0][0] + f * (b[1][0] - b[0][0]);
+    expect(xAt(startBounds(limits, 1024, 1366, { left: 424 }))).toBeCloseTo(xAt(limits), 9);
   });
 });

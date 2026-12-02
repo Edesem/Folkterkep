@@ -49,7 +49,7 @@ const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
   // Open on the whole kingdom; a portrait phone opens zoomed in, as the kingdom is wide.
-  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth).top),
+  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth)),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,
