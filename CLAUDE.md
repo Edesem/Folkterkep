@@ -176,8 +176,10 @@ Fix these when you work in the area, or as their own task. Remove an entry when 
 - **Duplicated constants.**
   - `HISTORIC_LAYERS` in `main.ts` repeats layer ids from `style.ts` and has no test. Export it
     from `style.ts`, as `REGION_LAYERS` is.
-  - The sidebar and panel sizes in `main.ts` (`332`, `396`, `340`, `196`, `640`) are derived from
-    `#sidebar` and `#panel` in `style.css` (300 px wide + 16 px margins; 380 px + 16 px).
+  - Layout numbers in `main.ts` copy `style.css` by hand: `332`/`340` (desktop `#sidebar`, 300 px
+    plus 16 px margins), `396` (desktop `#panel`, 380 px plus 16 px), `640` (the phone
+    `@media (max-width: 640px)` breakpoint, also used as `innerWidth > 640`) and `196` (the height
+    of the collapsed title card on phones).
   - The `prefers-reduced-motion` check is repeated in `frameVillages` and `goToVillage`.
   - The country code tables are repeated in `i18n.ts`, `scripts/lib/geocode.ts` and
     `scripts/build-data.ts`.
@@ -185,10 +187,11 @@ Fix these when you work in the area, or as their own task. Remove an entry when 
 - **`dialects.geojson` has no contract test.** Nothing checks that its `dialect`, `group` and
   `color` values still match `DIALECT_GROUPS` and the palette. If you rename a sub-region id
   without running `npm run data:regions`, its region silently disappears from the map.
-- **`dialects.geojson` is requested and parsed twice**: once as a map source in `buildStyle` and again by
-  `addDialectRegions` for the labels.
+- **`dialects.geojson` is requested and parsed twice**: once as a map source in `buildStyle` and
+  again by `addDialectRegions` for the labels.
 - **A single `tsconfig.json`** gives `src/` Node types and gives scripts DOM types (rule 7). Split
   it into an app config (DOM, no `node` types) and a scripts/tests config.
 - **Dead code:** `ARCHIVE_URL` in `src/config.ts` is unused (`archiveBase()` in `i18n.ts` replaced it).
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
-  single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes past the limit, split the code.
+  single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes
+  past the limit, split the code.
