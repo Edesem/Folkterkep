@@ -18,6 +18,7 @@ import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
+import { wirePageKeys } from './page-keys';
 import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
@@ -32,6 +33,7 @@ initTheme(() => restyleMap(map, buildStyle(DATA), restyled));
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
 const isCompact = () => matchMedia(COMPACT_QUERY).matches;
+const insets = () => sidebarInsets(isCompact(), innerHeight, innerWidth);
 /** Animation length, or none when the user asks for reduced motion. */
 const motionMs = (ms: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 const panLimits = () => {
@@ -41,7 +43,7 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    sidebarInsets(isCompact(), innerHeight, innerWidth),
+    insets(),
   );
 };
 
@@ -49,7 +51,7 @@ const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(DATA),
   // Open on the whole kingdom; a portrait phone opens zoomed in, as the kingdom is wide.
-  bounds: startBounds(panLimits(), innerWidth, innerHeight, sidebarInsets(isCompact(), innerHeight, innerWidth)),
+  bounds: startBounds(panLimits(), innerWidth, innerHeight, insets()),
   maxBounds: panLimits(),
   minZoom: 3,
   maxZoom: 13,
@@ -374,11 +376,10 @@ function playFilm(youtube: string, from = filmLink(youtube)) {
   player.open(d?.youtube ?? decodeURIComponent(youtube), v && d ? renderRecordCard(v, d) : '', from);
 }
 
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.target === searchBox.input) return;
-  if (player.film !== null) player.close();
-  else if (!$('panel').hidden) closePanel();
-});
+/* Escape closes the film, else the panel; N and P open the villages in view (src/page-keys.ts). */
+const keyState = { map, insets, villages: () => shown, current: () => openId };
+const closeTop = () => (player.film !== null ? player.close() : $('panel').hidden || closePanel());
+wirePageKeys({ ...keyState, open: (id) => openVillage(id, true), escape: closeTop });
 
 /** Keep the address bar in step with the view, so it can be shared and survives a reload. */
 function syncUrl() {
