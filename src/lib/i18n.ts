@@ -67,9 +67,8 @@ const STRINGS = {
     recYes: 'Yes',
     viewInArchive: 'Open in the Néptánc Tudástár archive',
     lookHeading: 'Look',
-    themeArchive: 'Fieldwork archive',
+    themeArchive: 'Archive',
     themeKekfesto: 'Kékfestő',
-    themeClassic: 'Original',
   },
   hu: {
     title: 'Magyar néptánctérkép',
@@ -124,9 +123,8 @@ const STRINGS = {
     recYes: 'Igen',
     viewInArchive: 'Megnyitás a Néptánc Tudástárban',
     lookHeading: 'Megjelenés',
-    themeArchive: 'Terepgyűjtés',
+    themeArchive: 'Archívum',
     themeKekfesto: 'Kékfestő',
-    themeClassic: 'Eredeti',
   },
 } satisfies Record<Lang, Record<string, string | Plural>>;
 

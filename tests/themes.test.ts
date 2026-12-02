@@ -16,8 +16,8 @@ import { contrast, over, rgb } from './helpers/color';
 const palettes = THEME_IDS.map((id) => [id, PALETTES[id]] as const);
 
 describe('theme ids', () => {
-  it('offer the two new directions and the original look', () => {
-    expect([...THEME_IDS].sort()).toEqual(['archive', 'classic', 'kekfesto']);
+  it('offer the two directions', () => {
+    expect([...THEME_IDS].sort()).toEqual(['archive', 'kekfesto']);
     expect(PALETTES.archive.id).toBe('archive');
   });
   it('recognise only known ids', () => {
@@ -27,7 +27,8 @@ describe('theme ids', () => {
   });
   it('prefer the URL, then the saved choice, then the default', () => {
     expect(detectTheme('kekfesto', 'archive')).toBe('kekfesto');
-    expect(detectTheme(null, 'classic')).toBe('classic');
+    expect(detectTheme(null, 'kekfesto')).toBe('kekfesto');
+    expect(isThemeId('classic')).toBe(false);
     expect(detectTheme('nonsense', 'archive')).toBe('archive');
     expect(detectTheme(null, null)).toBe(DEFAULT_THEME);
   });
@@ -89,7 +90,7 @@ describe.each(palettes)('%s palette', (_id, p: Palette) => {
 });
 
 describe('the new directions', () => {
-  it('Fieldwork archive is a light, paper ground and Kékfestő a deep indigo one', () => {
+  it('Archive is a light, paper ground and Kékfestő a deep indigo one', () => {
     expect(contrast(rgb(PALETTES.archive.land), [255, 255, 255])).toBeLessThan(1.4);
     expect(contrast(rgb(PALETTES.kekfesto.land), [0, 0, 0])).toBeLessThan(2);
     const [r, g, b] = rgb(PALETTES.kekfesto.land);

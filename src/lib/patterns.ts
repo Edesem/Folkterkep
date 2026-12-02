@@ -8,7 +8,7 @@ import type { Palette } from './themes';
 
 export const PATTERN_KINDS = [
   'none',
-  // Survey-sheet hatching (Fieldwork archive).
+  // Survey-sheet hatching (Archive).
   'hatch',
   'hatch-wide',
   'crosshatch',

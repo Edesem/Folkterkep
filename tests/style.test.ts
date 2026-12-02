@@ -14,7 +14,7 @@ import { PALETTES, setTheme, THEME_IDS } from '../src/lib/themes';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
-  const style = buildStyle('data/', PALETTES.classic);
+  const style = buildStyle('data/', PALETTES.archive);
   const ids = style.layers.map((l) => l.id);
 
   it.each(THEME_IDS)('paints the %s theme background from its palette', (id) => {
@@ -79,14 +79,14 @@ describe('buildStyle', () => {
 });
 
 describe('country borders', () => {
-  const borders = buildStyle('data/', PALETTES.classic).layers.find((l) => l.id === 'borders') as {
-    paint: Record<string, unknown>;
-  };
-  it('are solid lines at least 2px wide even fully zoomed out', () => {
-    expect(borders.paint['line-dasharray']).toBeUndefined();
+  it.each(THEME_IDS)('keep a visible width even fully zoomed out in the %s theme', (id) => {
+    const borders = buildStyle('data/', PALETTES[id]).layers.find((l) => l.id === 'borders') as {
+      paint: Record<string, unknown>;
+    };
     const width = borders.paint['line-width'] as unknown[];
     expect(width[3]).toBe(5); // stop at zoom 5
-    expect(width[4]).toBeGreaterThanOrEqual(2);
+    expect(width[4]).toBeCloseTo(2.5 * PALETTES[id].borderScale);
+    expect(width[4]).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -101,13 +101,13 @@ describe('dialect colours', () => {
     }
   });
   it('colour each region by its assigned palette slot', () => {
-    const style = buildStyle('data/', PALETTES.classic);
+    const style = buildStyle('data/', PALETTES.archive);
     const fill = style.layers.find((l) => l.id === 'dialect-fill') as { paint: Record<string, unknown> };
-    expect(JSON.stringify(fill.paint['fill-color'])).toContain(dialectColors(PALETTES.classic)[0]);
+    expect(JSON.stringify(fill.paint['fill-color'])).toContain(dialectColors(PALETTES.archive)[0]);
     expect(JSON.stringify(fill.paint['fill-color'])).toContain('"color"');
   });
   it('pattern each region by its slot too, with one image id per slot', () => {
-    const pat = buildStyle('data/', PALETTES.classic).layers.find((l) => l.id === 'dialect-pattern') as {
+    const pat = buildStyle('data/', PALETTES.archive).layers.find((l) => l.id === 'dialect-pattern') as {
       paint: Record<string, unknown>;
     };
     const expr = JSON.stringify(pat.paint['fill-pattern']);
@@ -116,13 +116,13 @@ describe('dialect colours', () => {
 });
 
 describe('historic Kingdom of Hungary', () => {
-  const style = buildStyle('data/', PALETTES.classic);
+  const style = buildStyle('data/', PALETTES.archive);
   const ids = style.layers.map((l) => l.id);
   const layer = (id: string) =>
     style.layers.find((l) => l.id === id) as { filter?: unknown; paint: Record<string, unknown> };
 
   it('has its own colour, unlike present-day borders and dialect regions', () => {
-    expect(layer('historic-border').paint['line-color']).toBe(PALETTES.classic.historic);
+    expect(layer('historic-border').paint['line-color']).toBe(PALETTES.archive.historic);
   });
 
   it("uses the theme's dash for present-day borders, if it has one", () => {

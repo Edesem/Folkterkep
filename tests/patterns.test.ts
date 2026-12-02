@@ -53,9 +53,6 @@ describe('patternImage', () => {
     expect(patternImage('marker-15', PALETTES.archive)).toBeNull();
     expect(patternImage('rg-99', PALETTES.archive)).toBeNull();
   });
-  it('is transparent for a palette that draws no patterns', () => {
-    expect(alphaSum(patternImage('rg-5', PALETTES.classic)!.data)).toBe(0);
-  });
   it('draws the printed Kékfestő motifs: dot-star, four-petal cross, dotted leaf and six-petal flower', () => {
     expect(PALETTES.kekfesto.patternKinds).toEqual(['dotstar', 'quatrefoil', 'leaf', 'flower']);
     for (const k of PALETTES.kekfesto.patternKinds) expect(PATTERN_KINDS).toContain(k);

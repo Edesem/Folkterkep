@@ -4,13 +4,12 @@
  * `<html data-theme="<id>">`). The map is rebuilt from the palette when the page loads, so changing
  * theme reloads the page.
  *
- * `classic` is the original charcoal look, kept only so it can be compared with the two new
- * directions: `archive` (Fieldwork archive: aged paper and survey inks) and `kekfesto` (indigo
- * blue-dye print). Remove the losers, and `classic`, once one direction is chosen.
+ * The two directions are `archive` (Archive: aged paper and survey inks) and `kekfesto` (indigo
+ * blue-dye print).
  */
 import type { PatternKind } from './patterns';
 
-export const THEME_IDS = ['archive', 'kekfesto', 'classic'] as const;
+export const THEME_IDS = ['archive', 'kekfesto'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = 'archive';
 export const isThemeId = (s: unknown): s is ThemeId => THEME_IDS.includes(s as ThemeId);
@@ -48,35 +47,8 @@ export interface Palette {
   patternOpacity: number;
 }
 
-const classic: Palette = {
-  id: 'classic',
-  background: '#232527',
-  land: '#2a2c2f',
-  border: '#c9ccd1',
-  borderCasing: '#141516',
-  borderDash: null,
-  borderScale: 1,
-  river: '#3d7bb0',
-  lake: '#2f6894',
-  historic: '#eb4d4a',
-  outsideDim: { color: '#0c0d0e', opacity: 0.42 },
-  village: '#ff2e3b',
-  villageStroke: '#f2ede4',
-  villageActive: '#ffd27a',
-  villageActiveStroke: '#141516',
-  shades: [
-    ['#2b74d6', '#4d97f0', '#7db6f7', '#b0d3fb'],
-    ['#2f9a3c', '#46b855', '#7dd087', '#b4e6b9'],
-    ['#7650d4', '#9670ec', '#b597f4', '#d5c4fa'],
-  ],
-  fillOpacity: [0.34, 0.2],
-  patternInks: ['#2b74d6', '#2f9a3c', '#7650d4'],
-  patternKinds: ['none', 'none', 'none', 'none'],
-  patternOpacity: 0,
-};
-
 /**
- * Fieldwork archive. Survey-sheet inks on aged paper: teal, ochre and plum washes (never red or
+ * Archive. Survey-sheet inks on aged paper: teal, ochre and plum washes (never red or
  * green: the 1914 border is the only carmine line), sepia dash-dot borders, hollow survey-station
  * dots. Region sub-shades are told apart by hatching as well as by tone.
  */
@@ -139,7 +111,7 @@ const kekfesto: Palette = {
   patternOpacity: 0.8,
 };
 
-export const PALETTES: Record<ThemeId, Palette> = { archive, kekfesto, classic };
+export const PALETTES: Record<ThemeId, Palette> = { archive, kekfesto };
 
 /** Theme from the URL's `?theme=`, else the saved choice, else the default. */
 export function detectTheme(param: string | null, saved: string | null): ThemeId {

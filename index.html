@@ -14,7 +14,7 @@
       // detectTheme() in src/lib/themes.ts.
       (function () {
         try {
-          var ids = ['archive', 'kekfesto', 'classic'];
+          var ids = ['archive', 'kekfesto'];
           var q = new URLSearchParams(location.search).get('theme') || location.hash.slice(1);
           var saved = localStorage.getItem('theme');
           var id = ids.indexOf(q) >= 0 ? q : ids.indexOf(saved) >= 0 ? saved : 'archive';
@@ -80,13 +80,10 @@
         <div class="look">
           <h2 data-i18n="lookHeading">Look</h2>
           <div id="theme-switch" class="seg" role="group" aria-label="Look" data-i18n-aria-label="lookHeading">
-            <button type="button" data-look="archive" aria-pressed="false" data-i18n="themeArchive">
-              Fieldwork archive
-            </button>
+            <button type="button" data-look="archive" aria-pressed="false" data-i18n="themeArchive">Archive</button>
             <button type="button" data-look="kekfesto" aria-pressed="false" data-i18n="themeKekfesto" lang="hu">
               Kékfestő
             </button>
-            <button type="button" data-look="classic" aria-pressed="false" data-i18n="themeClassic">Original</button>
           </div>
         </div>
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
