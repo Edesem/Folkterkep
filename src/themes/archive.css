@@ -471,6 +471,11 @@ html[data-theme='archive'] body.zoomed-out .region-label {
   font-size: 11px;
 }
 /* City and river names are outlined in paper (stroke under fill), so they hold up on the hatching. */
+html[data-theme='archive'] .village-label {
+  font: 700 12.5px/1 var(--typed);
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
+}
 html[data-theme='archive'] .city-name {
   font: 400 13.5px var(--serif);
   letter-spacing: 0.01em;

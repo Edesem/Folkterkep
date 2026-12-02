@@ -423,6 +423,11 @@ html[data-theme='kekfesto'] .region-label .swatch {
   height: 9px;
 }
 /* City and river names are outlined in the ground colour (stroke under fill), so they hold up on any fill. */
+html[data-theme='kekfesto'] .village-label {
+  font: 600 12px/1 var(--sans);
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
+}
 html[data-theme='kekfesto'] .city-name {
   font: 500 12.5px var(--sans);
   -webkit-text-stroke: 3.5px var(--halo);
