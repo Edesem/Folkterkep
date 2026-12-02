@@ -282,13 +282,16 @@ a:focus-visible,
 #search:disabled {
   opacity: 0.6;
 }
-/* Over the filters below, so they do not jump while typing. */
-.search-results {
+/* Over the open filters, so they do not jump while typing. With the card collapsed (a phone) the
+   list stays in the flow and the card grows: #sidebar clips what overflows it. */
+#sidebar:not(.collapsed) .search-results {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   z-index: 5;
+}
+.search-results {
   margin: 6px 0 0;
   padding: 4px;
   list-style: none;

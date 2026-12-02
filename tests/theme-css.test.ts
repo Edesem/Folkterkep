@@ -167,3 +167,11 @@ describe('small print stays readable', () => {
     expect(declarations('.credit')).toContain('text-wrap: pretty;');
   });
 });
+
+describe('search results', () => {
+  it('overlay the filters only while they are open, and stay in the flow when the card is collapsed', () => {
+    // #sidebar clips its content: over a collapsed card (a phone) an overlaid list would be cut off.
+    expect(declarations('.search-results')).not.toContain('position: absolute;');
+    expect(declarations('#sidebar:not(.collapsed) .search-results')).toContain('position: absolute;');
+  });
+});
