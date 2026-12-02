@@ -32,7 +32,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   sub-regions instead, and a dialect filter shows the ticked sub-regions.
 - **English and Hungarian:** an EN / HU switch beside the title changes the whole interface,
   including countries and the official Hungarian names of the dialects and dance types from the
-  Hungarian Néptánc Tudástár catalogue, and points archive links there. Hungarian-language browsers get Hungarian by default; the choice is
+  Hungarian Néptánc Tudástár catalogue, and points archive links there. The page opens in Hungarian (EN stays first on the switch); the choice is
   remembered, and `?lang=hu` or `?lang=en` in the URL picks one directly.
 - **Village search:** type in the box under the title to find a village by its Hungarian or
   present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and

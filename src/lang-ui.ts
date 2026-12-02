@@ -4,10 +4,10 @@ import { storageOf } from './storage';
 
 const storage = storageOf('lang');
 
-/** Pick the language (URL `?lang=`, the saved choice, else the browser's) and translate the page. */
+/** Pick the language (URL `?lang=`, the saved choice, else Hungarian) and translate the page. */
 export function initLang(): void {
   const urlLang = new URLSearchParams(location.search).get('lang');
-  setLang(detectLang(isLang(urlLang) ? urlLang : storage.get(), navigator.languages ?? [navigator.language]));
+  setLang(detectLang(isLang(urlLang) ? urlLang : storage.get()));
   translatePage();
 }
 

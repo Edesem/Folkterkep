@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="hu">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Folktérkép – Hungarian village folk dances, on the map and on film</title>
+    <title>Folktérkép – Magyar falusi néptáncok térképen és filmen</title>
     <meta
       name="description"
-      content="Village folk dances of the historic Kingdom of Hungary, with archive films from Néptánc Tudástár."
+      content="A történelmi Magyar Királyság falusi néptáncai a Néptánc Tudástár archív filmjeivel."
     />
     <script>
       // Set the look before the first paint, so a light theme never flashes dark. Keep in step with
@@ -26,16 +26,16 @@
     </script>
   </head>
   <body>
-    <aside id="sidebar" class="card" aria-label="About and filters" data-i18n-aria-label="sidebarLabel">
+    <aside id="sidebar" class="card" aria-label="Bemutatás és szűrők" data-i18n-aria-label="sidebarLabel">
       <header class="brand">
         <h1 data-i18n="title">Folktérkép</h1>
-        <div class="lang-switch seg" role="group" aria-label="Language" data-i18n-aria-label="language">
-          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="hu" lang="hu" aria-pressed="false">HU</button>
+        <div class="lang-switch seg" role="group" aria-label="Nyelv" data-i18n-aria-label="language">
+          <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="hu" lang="hu" aria-pressed="true">HU</button>
         </div>
-        <p class="tagline" data-i18n="tagline">Hungarian village folk dances, on the map and on film</p>
+        <p class="tagline" data-i18n="tagline">Magyar falusi néptáncok térképen és filmen</p>
         <p class="lede" data-i18n="lede">
-          Village dances of the former Kingdom of Hungary, filmed in the field from the 1930s onwards.
+          Az egykori Magyar Királyság falusi táncai, az 1930-as évektől terepen filmezve.
         </p>
       </header>
       <div class="find">
@@ -46,9 +46,9 @@
             autocomplete="off"
             spellcheck="false"
             disabled
-            placeholder="Find a village…"
+            placeholder="Falu keresése…"
             data-i18n-placeholder="searchPlaceholder"
-            aria-label="Find a village"
+            aria-label="Falu keresése"
             data-i18n-aria-label="searchLabel"
             role="combobox"
             aria-autocomplete="list"
@@ -59,7 +59,7 @@
             id="search-results"
             class="search-results"
             role="listbox"
-            aria-label="Find a village"
+            aria-label="Falu keresése"
             data-i18n-aria-label="searchLabel"
             hidden
           ></ul>
@@ -69,99 +69,99 @@
           class="icon-btn"
           aria-expanded="true"
           aria-controls="filters"
-          title="Show or hide filters"
+          title="Szűrők megjelenítése vagy elrejtése"
           data-i18n-title="toggleFilters"
-          aria-label="Show or hide filters"
+          aria-label="Szűrők megjelenítése vagy elrejtése"
           data-i18n-aria-label="toggleFilters"
         >
-          <span class="toggle-label" data-i18n="filtersButton">Filters</span>
+          <span class="toggle-label" data-i18n="filtersButton">Szűrők</span>
         </button>
       </div>
       <!-- Outside the collapsible filters, so a phone shows it too. -->
       <div class="status-row">
-        <p id="status" class="status" data-i18n="loading">Loading the villages…</p>
-        <button id="reload" type="button" class="reload" data-i18n="reload" hidden>Reload</button>
+        <p id="status" class="status" data-i18n="loading">A falvak betöltése…</p>
+        <button id="reload" type="button" class="reload" data-i18n="reload" hidden>Újratöltés</button>
       </div>
       <p id="notice" class="notice" role="status" hidden>
         <span id="notice-text"></span>
-        <button id="undo" type="button" class="reload" data-i18n="undo">Undo</button>
+        <button id="undo" type="button" class="reload" data-i18n="undo">Visszavonás</button>
       </p>
       <!-- The dance type picked in the search box: outside the collapsible filters, so a phone shows it too. -->
       <p id="type-filter" class="type-filter" hidden></p>
       <div id="filters">
         <div class="filter-head">
-          <h2 data-i18n="dialectsHeading">Dance dialects</h2>
-          <button id="clear-filter" class="link-btn" data-i18n="showAll" hidden>Show all</button>
+          <h2 data-i18n="dialectsHeading">Táncdialektusok</h2>
+          <button id="clear-filter" class="link-btn" data-i18n="showAll" hidden>Összes</button>
         </div>
         <p id="stats" class="stats" aria-live="polite"></p>
         <ul id="dialects" class="dialects"></ul>
         <div class="region-view">
-          <h2 data-i18n="regionView">On the map</h2>
-          <div id="region-view" class="seg" role="group" aria-label="On the map" data-i18n-aria-label="regionView">
-            <button type="button" data-subs="main" aria-pressed="true" data-i18n="mainDialects">Main dialects</button>
+          <h2 data-i18n="regionView">A térképen</h2>
+          <div id="region-view" class="seg" role="group" aria-label="A térképen" data-i18n-aria-label="regionView">
+            <button type="button" data-subs="main" aria-pressed="true" data-i18n="mainDialects">Fődialektusok</button>
             <button type="button" data-subs="all" aria-pressed="false" data-i18n="allSubDialects">
-              All sub-dialects
+              Összes aldialektus
             </button>
           </div>
         </div>
         <div class="sound-filter">
-          <h2 data-i18n="soundHeading">Sound</h2>
-          <div id="sound-switch" class="seg" role="group" aria-label="Sound" data-i18n-aria-label="soundHeading">
-            <button type="button" data-sound="all" aria-pressed="true" data-i18n="allFilms">All films</button>
-            <button type="button" data-sound="audio" aria-pressed="false" data-i18n="soundOnly">With sound only</button>
+          <h2 data-i18n="soundHeading">Hang</h2>
+          <div id="sound-switch" class="seg" role="group" aria-label="Hang" data-i18n-aria-label="soundHeading">
+            <button type="button" data-sound="all" aria-pressed="true" data-i18n="allFilms">Minden film</button>
+            <button type="button" data-sound="audio" aria-pressed="false" data-i18n="soundOnly">Csak hangos</button>
           </div>
         </div>
         <details class="layers">
-          <summary><h2 data-i18n="layersLabel">Map layers</h2></summary>
+          <summary><h2 data-i18n="layersLabel">Térképrétegek</h2></summary>
           <div class="legend">
             <label class="legend-row toggle">
               <input type="checkbox" id="historic-toggle" checked />
               <span class="key key-historic" aria-hidden="true"></span>
-              <span data-i18n="kingdom1914">Kingdom of Hungary, 1914</span>
+              <span data-i18n="kingdom1914">Magyar Királyság, 1914</span>
             </label>
             <div class="legend-row legend-sub" id="historic-sub">
               <span class="key key-croatia" aria-hidden="true"></span>
-              <span data-i18n="croatia">Croatia-Slavonia (autonomous)</span>
+              <span data-i18n="croatia">Horvát-Szlavónország (autonóm)</span>
             </div>
             <label class="legend-row toggle">
               <input type="checkbox" id="regions-toggle" checked />
               <span class="key key-regions" aria-hidden="true"></span>
-              <span data-i18n="dialectRegions">Dance dialect regions (approximate)</span>
+              <span data-i18n="dialectRegions">Táncdialektus-területek (közelítő)</span>
             </label>
             <p class="legend-row legend-sub legend-note" data-i18n="regionsNote">
-              Drawn around the archive's villages; the archive publishes no boundaries.
+              Az archívum falvai köré rajzolva; az archívum nem közöl határokat.
             </p>
             <div class="legend-row">
               <span class="key key-village" aria-hidden="true"></span>
-              <span data-i18n="villageDots">Village with films (larger: more films)</span>
+              <span data-i18n="villageDots">Falu filmekkel (nagyobb: több film)</span>
             </div>
             <div class="legend-row">
               <span class="key key-border" aria-hidden="true"></span>
-              <span data-i18n="presentBorders">Present-day borders</span>
+              <span data-i18n="presentBorders">Mai országhatárok</span>
             </div>
           </div>
         </details>
         <div class="theme-choice">
-          <h2 data-i18n="themeHeading">Theme</h2>
-          <div id="theme-switch" class="seg" role="group" aria-label="Theme" data-i18n-aria-label="themeHeading">
-            <button type="button" data-look="archive" aria-pressed="false" data-i18n="themeArchive">Archive</button>
+          <h2 data-i18n="themeHeading">Téma</h2>
+          <div id="theme-switch" class="seg" role="group" aria-label="Téma" data-i18n-aria-label="themeHeading">
+            <button type="button" data-look="archive" aria-pressed="false" data-i18n="themeArchive">Archívum</button>
             <button type="button" data-look="kekfesto" aria-pressed="false" data-i18n="themeKekfesto" lang="hu">
               Kékfestő
             </button>
           </div>
         </div>
         <p class="credit" data-i18n-html="credit">
-          Data &amp; films:
-          <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>,
-          HUN-REN BTK Institute for Musicology. 1914 borders:
-          <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map
-          data: Natural Earth, GeoNames.
+          Adatok és filmek:
+          <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>,
+          HUN-REN BTK Zenetudományi Intézet. 1914-es határok:
+          <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0).
+          Térképadatok: Natural Earth, GeoNames.
         </p>
       </div>
     </aside>
 
-    <aside id="panel" class="card" aria-label="Village dances" data-i18n-aria-label="panelLabel" hidden>
-      <button id="panel-close" class="icon-btn close" aria-label="Close" data-i18n-aria-label="close">×</button>
+    <aside id="panel" class="card" aria-label="A falu táncai" data-i18n-aria-label="panelLabel" hidden>
+      <button id="panel-close" class="icon-btn close" aria-label="Bezárás" data-i18n-aria-label="close">×</button>
       <div id="panel-body"></div>
     </aside>
 
@@ -170,18 +170,18 @@
       class="player"
       role="dialog"
       aria-modal="true"
-      aria-label="Dance film"
+      aria-label="Táncfilm"
       data-i18n-aria-label="playerLabel"
       hidden
     >
       <div class="player-frame">
-        <button id="player-close" class="icon-btn close" aria-label="Close video" data-i18n-aria-label="closeVideo">
+        <button id="player-close" class="icon-btn close" aria-label="Videó bezárása" data-i18n-aria-label="closeVideo">
           ×
         </button>
         <div class="ratio">
           <iframe
             id="player-iframe"
-            title="Dance film"
+            title="Táncfilm"
             data-i18n-title="playerLabel"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowfullscreen
@@ -189,14 +189,14 @@
         </div>
         <div class="player-nav">
           <button id="player-prev" type="button" class="step">
-            <span aria-hidden="true">‹</span> <span data-i18n="prevFilm">Previous film</span>
+            <span aria-hidden="true">‹</span> <span data-i18n="prevFilm">Előző film</span>
           </button>
           <p class="player-help">
-            <span data-i18n="notPlaying">Film not playing?</span>
-            <a id="player-youtube" target="_blank" rel="noopener" data-i18n="openOnYoutube">Watch on YouTube</a>
+            <span data-i18n="notPlaying">Nem indul a film?</span>
+            <a id="player-youtube" target="_blank" rel="noopener" data-i18n="openOnYoutube">Megnézés a YouTube-on</a>
           </p>
           <button id="player-next" type="button" class="step">
-            <span data-i18n="nextFilm">Next film</span> <span aria-hidden="true">›</span>
+            <span data-i18n="nextFilm">Következő film</span> <span aria-hidden="true">›</span>
           </button>
         </div>
         <div id="player-caption" class="record-card"></div>
@@ -204,10 +204,12 @@
     </div>
 
     <!-- After the cards, so keyboard users reach the search box before the map. -->
-    <div id="map" role="application" aria-label="Map of village folk dances" data-i18n-aria-label="mapLabel"></div>
+    <div id="map" role="application" aria-label="A falusi néptáncok térképe" data-i18n-aria-label="mapLabel"></div>
 
     <!-- Shown while the map has keyboard focus (style.css); the map's own label says the same to screen readers. -->
-    <p id="key-hint" class="key-hint" data-i18n="keyHint" aria-hidden="true">N / P: next or previous village in view</p>
+    <p id="key-hint" class="key-hint" data-i18n="keyHint" aria-hidden="true">
+      N / P: következő vagy előző látható falu
+    </p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

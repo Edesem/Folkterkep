@@ -10,13 +10,31 @@ afterEach(() => setLang('en'));
 
 describe('detectLang', () => {
   it('keeps an explicit choice', () => {
-    expect(detectLang('en', ['hu-HU'])).toBe('en');
-    expect(detectLang('hu', ['en-GB'])).toBe('hu');
+    expect(detectLang('en')).toBe('en');
+    expect(detectLang('hu')).toBe('hu');
   });
-  it('picks Hungarian for Hungarian-speaking browsers, English otherwise', () => {
-    expect(detectLang(null, ['de-DE', 'hu'])).toBe('hu');
-    expect(detectLang(null, ['en-US'])).toBe('en');
-    expect(detectLang('fr', [])).toBe('en');
+  it('opens in Hungarian when nothing was chosen, whatever the browser speaks', () => {
+    expect(detectLang(null)).toBe('hu');
+    expect(detectLang('fr')).toBe('hu');
+  });
+});
+
+describe('the page before any script has run', () => {
+  const html = readFileSync('index.html', 'utf8');
+  it('is Hungarian, with English first in the language switch', () => {
+    expect(html).toMatch(/<html lang="hu">/);
+    expect(html.indexOf('data-lang="en"')).toBeLessThan(html.indexOf('data-lang="hu"'));
+    expect(html).toMatch(/data-lang="hu" lang="hu" aria-pressed="true"/);
+    expect(html).toMatch(/data-lang="en" lang="en" aria-pressed="false"/);
+  });
+  it('carries the Hungarian text of every marked element', () => {
+    setLang('hu');
+    const pairs = [...html.matchAll(/data-i18n="(\w+)"[^>]*>([^<]*)</g)]
+      .map((m) => [m[1], m[2].trim().replace(/\s+/g, ' ')])
+      .filter(([, text]) => text);
+    expect(pairs.length).toBeGreaterThan(20);
+    expect(pairs).toEqual(pairs.map(([key]) => [key, t(key as Parameters<typeof t>[0])]));
+    setLang('en');
   });
 });
 
@@ -132,10 +150,10 @@ describe('the theme switch', () => {
     setLang('en');
   });
 
-  it('is labelled Theme in the page markup, before any script has run', () => {
+  it('is labelled Téma in the (Hungarian) page markup, before any script has run', () => {
     const html = readFileSync('index.html', 'utf8');
-    expect(html).toContain('<h2 data-i18n="themeHeading">Theme</h2>');
-    expect(html).toContain('aria-label="Theme" data-i18n-aria-label="themeHeading"');
+    expect(html).toContain('<h2 data-i18n="themeHeading">Téma</h2>');
+    expect(html).toContain('aria-label="Téma" data-i18n-aria-label="themeHeading"');
     expect(html).not.toContain('lookHeading');
   });
 });
@@ -148,7 +166,7 @@ describe('help the page gives in both languages', () => {
     setLang('hu');
     expect(t('notPlaying')).toBe('Nem indul a film?');
     setLang('en');
-    expect(html).toMatch(/<span data-i18n="notPlaying">Film not playing\?<\/span>\s*<a id="player-youtube"/);
+    expect(html).toMatch(/<span data-i18n="notPlaying">Nem indul a film\?<\/span>\s*<a id="player-youtube"/);
   });
   it('names the N and P village keys while the map has keyboard focus', () => {
     setLang('en');
