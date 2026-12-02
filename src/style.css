@@ -822,6 +822,15 @@ a:focus-visible,
 .step:disabled {
   visibility: hidden;
 }
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .take {
   margin-left: 6px;
   font-size: 12px;

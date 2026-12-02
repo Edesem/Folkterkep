@@ -60,7 +60,12 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
       film = null;
       setOpen(false);
       iframe.src = 'about:blank';
-      if (restoreFocus) lastFocus?.focus();
+      if (restoreFocus && lastFocus) {
+        // A step may have moved to a film in a group the user collapsed: open it, so its link can take focus.
+        const group = lastFocus.closest('details');
+        if (group) group.open = true;
+        lastFocus.focus();
+      }
       onChange();
     },
     get film() {

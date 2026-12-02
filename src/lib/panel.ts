@@ -20,7 +20,7 @@ function collectorsText(names: string[]): string {
 function renderDance(d: DanceRecord, take?: [number, number]): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
   const takeBadge = take
-    ? ` <span class="take" aria-label="${esc(t('takeOf', { n: take[0], of: take[1] }))}">${take[0]}/${take[1]}</span>`
+    ? ` <span class="take"><span aria-hidden="true">${take[0]}/${take[1]}</span><span class="sr-only">${esc(t('takeOf', { n: take[0], of: take[1] }))}</span></span>`
     : '';
   const audio = hasAudio(d);
   const sound = audio

@@ -270,9 +270,10 @@ describe('renderVillagePanel grouping a long list by dance', () => {
 
   it('numbers the films of a group, so takes with the same title can be told apart', () => {
     const groups = grouped(many).querySelectorAll('details.dance-group');
-    const takes = [...groups[3].querySelectorAll('li.dance .take')].map((x) => x.textContent);
+    const takes = [...groups[3].querySelectorAll('li.dance .take [aria-hidden="true"]')].map((x) => x.textContent);
     expect(takes).toEqual(['1/3', '2/3', '3/3']);
-    expect(groups[3].querySelector('.take')!.getAttribute('aria-label')).toBe('film 1 of 3');
+    // Screen readers get words instead of "1/3" (an aria-label on a plain span is not read).
+    expect(groups[3].querySelector('.take .sr-only')!.textContent).toBe('film 1 of 3');
     // A group of one film needs no number.
     expect(groups[0].querySelector('.take')).toBeNull();
   });

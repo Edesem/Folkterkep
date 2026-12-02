@@ -76,6 +76,15 @@ describe('createPlayer', () => {
     expect(player.film).toBeNull();
   });
 
+  it('opens a collapsed group to give focus back to the film it holds', () => {
+    document.getElementById('list')!.innerHTML =
+      '<details id="group"><summary>Lassú</summary><a class="video" id="f4" href="#" data-youtube="four"></a></details>';
+    const player = setup();
+    player.open('four', '', $('f4'));
+    player.close();
+    expect(($('group') as HTMLDetailsElement).open).toBe(true);
+  });
+
   it('does nothing when closed while already closed', () => {
     setup().close();
     expect(changes).toBe(0);
