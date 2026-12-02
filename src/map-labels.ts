@@ -62,7 +62,7 @@ export function addRiverLabels(labels: MapLabels, fc: FeatureCollection<RiverLab
 }
 
 /** Village names show from this zoom level in (style.css hides them further out). */
-export const VILLAGE_LABEL_MIN_ZOOM = 8;
+const VILLAGE_LABEL_MIN_ZOOM = 8;
 
 /**
  * Villages rank above towns of up to 250,000 people and minor rivers, below the major rivers and big
@@ -87,4 +87,20 @@ export function addVillageLabels(labels: MapLabels, villages: Village[]): (shown
     const ids = new Set(shown.map((v) => v.id));
     for (const [id, el] of byId) el.hidden = !ids.has(id);
   };
+}
+
+/** Small towns and minor rivers show from this zoom level in (style.css: `body.zoomed-out`). */
+const TOWN_LABEL_MIN_ZOOM = 6.2;
+
+/**
+ * Mark `<body>` for the labels shown at this zoom. When village names appear or go, declutter at
+ * once: a label hidden by `display: none` was skipped by the last declutter, so it would otherwise
+ * show unchecked until the zoom gesture ends.
+ */
+export function syncZoom(zoom: number, body: DOMTokenList, labels: MapLabels): void {
+  body.toggle('zoomed-out', zoom < TOWN_LABEL_MIN_ZOOM);
+  const far = zoom < VILLAGE_LABEL_MIN_ZOOM;
+  if (body.contains('villages-far') === far) return;
+  body.toggle('villages-far', far);
+  labels.declutter();
 }

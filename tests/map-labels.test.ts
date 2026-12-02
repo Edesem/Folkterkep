@@ -5,6 +5,7 @@ import {
   addRiverLabels,
   addVillageLabels,
   createMapLabels,
+  syncZoom,
   villageLabelPriority,
   type Anchor,
 } from '../src/map-labels';
@@ -165,5 +166,25 @@ describe('villageLabelPriority', () => {
     const p = villageLabelPriority(village('a', 'A', 1));
     expect(p).toBeGreaterThan(200); // a town of 200,000 people; a minor river is 120
     expect(villageLabelPriority(village('a', 'A', 150))).toBeLessThan(800); // a major river
+  });
+});
+
+describe('syncZoom', () => {
+  const run = (zooms: number[]) => {
+    const body = document.createElement('body');
+    let declutters = 0;
+    const labels = { add() {}, declutter: () => declutters++ };
+    for (const z of zooms) syncZoom(z, body.classList, labels);
+    return { body, declutters };
+  };
+
+  it('hides small towns below zoom 6.2 and village names below zoom 8', () => {
+    expect([...run([5]).body.classList].sort()).toEqual(['villages-far', 'zoomed-out']);
+    expect([...run([7]).body.classList]).toEqual(['villages-far']);
+    expect([...run([9]).body.classList]).toEqual([]);
+  });
+
+  it('declutters as soon as village names appear or go, not on every zoom step', () => {
+    expect(run([9, 9.5, 7, 7.5, 8.5, 8.8]).declutters).toBe(2);
   });
 });

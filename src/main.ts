@@ -19,7 +19,7 @@ import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey }
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
-import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, VILLAGE_LABEL_MIN_ZOOM } from './map-labels';
+import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
 import { storageOf } from './storage';
 import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns } from './theme-ui';
@@ -186,11 +186,7 @@ async function addRivers() {
   );
 }
 
-/** Small towns and minor rivers show from zoom 6.2, village names from VILLAGE_LABEL_MIN_ZOOM. */
-function syncZoomClasses() {
-  document.body.classList.toggle('zoomed-out', map.getZoom() < 6.2);
-  document.body.classList.toggle('villages-far', map.getZoom() < VILLAGE_LABEL_MIN_ZOOM);
-}
+const syncZoomClasses = () => syncZoom(map.getZoom(), document.body.classList, labels);
 map.on('zoom', syncZoomClasses);
 syncZoomClasses();
 
