@@ -937,6 +937,11 @@ body.zoomed-out .region-label {
   display: flex;
   flex-direction: column;
 }
+/* A city outside the kingdom carries its Hungarian and English names: show the page language's. */
+html[lang='en'] .city-names[data-lang='hu'],
+html:not([lang='en']) .city-names[data-lang='en'] {
+  display: none;
+}
 .city-names:has(.city-local)::before {
   content: '';
   height: 11px;

@@ -54,6 +54,8 @@ export interface RegionProps {
 export interface CityProps {
   name: string;
   local: string;
+  /** English name, for cities outside the kingdom (Vienna): the English page uses it. */
+  en?: string;
   pop: number;
 }
 /** river-labels.geojson (scripts/lib/rivers.ts). */

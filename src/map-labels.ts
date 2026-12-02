@@ -39,17 +39,21 @@ export function createMapLabels(place: PlaceLabel): MapLabels {
 }
 
 /**
- * Cities in Hungarian, with the present-day name below. Big cities beat everything but dialect names;
+ * Cities in Hungarian (outside the kingdom, in English on the English page), with the present-day name below. Big cities beat everything but dialect names;
  * other towns rank by population (in thousands).
  */
 export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps, PointGeometry>): void {
   for (const f of fc.features) {
-    const { name, local, pop } = f.properties;
+    const { name, local, en, pop } = f.properties;
     const el = document.createElement('div');
     el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
-    // The Hungarian name, and below it the present-day one when it differs (Kolozsvár, Cluj-Napoca).
-    const today = local && local !== name ? `<span class="city-local">${esc(local)}</span>` : '';
-    el.innerHTML = `<span class="city-dot"></span><span class="city-names"><span class="city-name">${esc(name)}</span>${today}</span>`;
+    // The name, and below it the present-day one when it differs (Kolozsvár, Cluj-Napoca).
+    const names = (shown: string, lang?: string) =>
+      `<span class="city-names"${lang ? ` data-lang="${lang}"` : ''}><span class="city-name">${esc(shown)}</span>${
+        local && local !== shown ? `<span class="city-local">${esc(local)}</span>` : ''
+      }</span>`;
+    // A city outside the kingdom has an English name: style.css shows the block for the page language.
+    el.innerHTML = `<span class="city-dot"></span>${en ? names(name, 'hu') + names(en, 'en') : names(name)}`;
     labels.add(el, pop >= 500_000 ? 5000 : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
   }
 }

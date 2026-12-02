@@ -6,6 +6,7 @@ import {
   featuresInBounds,
   pickCities,
   pickLakes,
+  insideMultiPolygon,
 } from '../scripts/lib/geo';
 import type { Bounds } from '../src/config';
 
@@ -165,6 +166,62 @@ describe('pickCities', () => {
       { name: 'Nagyvárad', local: 'Oradea', pop: 200000 },
       { name: 'Szeged', local: 'Szeged', pop: 170000 },
     ]);
+  });
+});
+
+describe('pickCities outside the kingdom', () => {
+  const place = (NAME: string, NAME_EN: string, NAME_HU: string, lon: number) => ({
+    type: 'Feature' as const,
+    properties: { NAME, NAME_EN, NAME_HU, POP_MAX: 100000 },
+    geometry: { type: 'Point' as const, coordinates: [lon, 47] },
+  });
+  it('adds the English name of a city outside the kingdom, and only there', () => {
+    const fc = {
+      type: 'FeatureCollection' as const,
+      features: [place('Vienna', 'Vienna', 'Bécs', 16.4), place('Oradea', 'Oradea', 'Nagyvárad', 21.9)],
+    };
+    const out = pickCities(fc, BOUNDS, 50000, ([lon]) => lon > 17);
+    expect(out.features.map((f) => f.properties)).toEqual([
+      { name: 'Bécs', local: 'Wien', en: 'Vienna', pop: 100000 },
+      { name: 'Nagyvárad', local: 'Oradea', pop: 100000 },
+    ]);
+  });
+});
+
+describe('insideMultiPolygon', () => {
+  // A 10×10 square with a 2×2 hole in the middle, and a second square further east.
+  const mp = [
+    [
+      [
+        [0, 0],
+        [10, 0],
+        [10, 10],
+        [0, 10],
+        [0, 0],
+      ],
+      [
+        [4, 4],
+        [6, 4],
+        [6, 6],
+        [4, 6],
+        [4, 4],
+      ],
+    ],
+    [
+      [
+        [20, 0],
+        [22, 0],
+        [22, 2],
+        [20, 2],
+        [20, 0],
+      ],
+    ],
+  ];
+  it('finds points inside any polygon, but not in its holes or outside', () => {
+    expect(insideMultiPolygon([1, 1], mp)).toBe(true);
+    expect(insideMultiPolygon([21, 1], mp)).toBe(true);
+    expect(insideMultiPolygon([5, 5], mp)).toBe(false);
+    expect(insideMultiPolygon([15, 5], mp)).toBe(false);
   });
 });
 

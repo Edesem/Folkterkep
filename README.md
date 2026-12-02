@@ -7,7 +7,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
 
 - **Map:** drawn in one of two looks (below), with the rivers that matter for dance geography (labelled in Hungarian; the Duna and Tisza
   widest and labelled even when zoomed out, unless a region or city label is in the way; the others
-  labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names, with the present-day name below).
+  labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names, with the present-day name below; cities outside the kingdom, Croatia-Slavonia included, take their English names on the English page).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
 - **Looks:** the Look switch in the filters picks one of two themes: **Archive** (aged paper, survey-sheet inks,
   hatched dialect regions, typed catalogue labels; the default) or **Kékfestő** (deep indigo with the pale printed
