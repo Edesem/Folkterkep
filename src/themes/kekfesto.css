@@ -115,6 +115,7 @@ html[data-theme='kekfesto'] .seg button + button {
 }
 html[data-theme='kekfesto'] .theme-choice h2,
 html[data-theme='kekfesto'] .layers h2,
+html[data-theme='kekfesto'] .region-view h2,
 html[data-theme='kekfesto'] .sound-filter h2,
 html[data-theme='kekfesto'] .filter-head h2 {
   font: 700 17px/1.1 var(--serif);

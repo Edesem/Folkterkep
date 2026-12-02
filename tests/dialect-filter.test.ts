@@ -45,6 +45,13 @@ describe('visibleRegions', () => {
     expect(visibleRegions(pool, new Set(), 'east')).toEqual(new Set(['west', 'kalotaszeg', 'mezoseg']));
   });
 
+  it('shows every sub-region with villages when all sub-dialects are asked for', () => {
+    const pool2 = [...pool, { ...pool[0], id: 'x', dialects: ['north-west'] }];
+    const all = visibleRegions(pool2, new Set(), null, true);
+    expect(all.has('east')).toBe(false);
+    expect([...all].sort()).toEqual([...new Set(pool2.flatMap((v) => v.dialects))].sort());
+  });
+
   it('shows only the ticked sub-regions that still have villages, whatever is open', () => {
     expect(visibleRegions(pool, new Set(['mezoseg', 'gyimes']), 'west')).toEqual(new Set(['mezoseg']));
   });

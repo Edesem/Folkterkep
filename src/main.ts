@@ -12,6 +12,7 @@ import { filtersToShow, knownTypes, searchDanceTypes, withDanceType, type FilmFi
 import { createTypeFilter } from './type-filter';
 import { inOpenView as inView } from './open-view';
 import { wireGroupToggles } from './dialect-groups';
+import { createRegionView } from './region-view';
 import { createSearchBox } from './search-box';
 import { buildStyle, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { framePadding, VILLAGE_ZOOM } from './lib/layout';
@@ -121,11 +122,16 @@ async function addDialectRegions() {
   regions.load(all, sound);
 }
 
-/** Main dialect whose sub-regions are drawn in place of its own region (hovered, or tapped on a touch screen). */
-let openGroup: string | null = null;
+/** Main dialects or every sub-dialect, and the main dialect under the pointer (src/region-view.ts). */
+const regionView = createRegionView($('region-view'), (why) => {
+  // A hovered main dialect only shows its sub-regions while no dialect is ticked.
+  if (!dataReady || (why === 'hover' && selected.size)) return;
+  syncRegions();
+  syncUrl();
+});
 
 function syncRegions() {
-  const visible = visibleRegions(pool, selected, openGroup);
+  const visible = visibleRegions(pool, selected, regionView.hovered, regionView.allSubs);
   const filter = ['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification;
   for (const id of REGION_LAYERS) {
     map.setFilter(id, filter);
@@ -133,14 +139,6 @@ function syncRegions() {
   }
   regions.sync(visible, regionsOn());
   labels.declutter();
-}
-
-/** Open the main dialect of the region under the pointer (null: none); only while no dialect filter is on. */
-function setOpenGroup(f: MapGeoJSONFeature | undefined) {
-  const id = f ? ((f.properties.group ?? f.properties.dialect) as string) : null;
-  if (id === openGroup) return;
-  openGroup = id;
-  if (dataReady && !selected.size) syncRegions();
 }
 
 /* ---------- cities and rivers (src/map-labels.ts) ---------- */
@@ -331,7 +329,7 @@ wirePageKeys({ ...keyState, open: (id) => panel.open(id, true), escape: closeTop
 /** Keep the address bar in step with the view, so it can be shared and survives a reload. */
 function syncUrl() {
   if (!dataReady) return;
-  const filters = { dialects: [...selected], sound: audioOnly, type: typeFilter.type };
+  const filters = { dialects: [...selected], sound: audioOnly, type: typeFilter.type, subs: regionView.allSubs };
   const state = { village: panel.openId, ...filters, film: player.film };
   const address = `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`;
   history.replaceState(history.state, '', address);
@@ -424,11 +422,11 @@ map.on('click', 'villages', (e) => {
   const v = villageOf(e.features?.[0]);
   if (v) panel.open(v.id, true);
 });
-map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
-map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));
+map.on('mousemove', 'dialect-fill', (e) => regionView.hoverRegion(e.features?.[0]));
+map.on('mouseleave', 'dialect-fill', () => regionView.hoverRegion(undefined));
 map.on('click', (e) => {
   // Touch screens have no hover: a tap on a main dialect's region opens it, a tap off the regions closes it.
-  if (regionsOn()) setOpenGroup(map.queryRenderedFeatures(e.point, { layers: ['dialect-fill'] })[0]);
+  if (regionsOn()) regionView.hoverRegion(map.queryRenderedFeatures(e.point, { layers: ['dialect-fill'] })[0]);
 });
 map.on('click', (e) => {
   // Same lookup as the village handler, so a dot the filter just removed counts as empty map.
@@ -476,6 +474,7 @@ async function start() {
   // Restore the view a shared or reloaded address names (src/lib/url-state.ts).
   const url = parseUrlState(location.search, new Set(villages.flatMap((v) => v.dialects)), knownTypes(villages));
   url.dialects.forEach((d) => selected.add(d));
+  regionView.setAll(url.subs);
   // A choice made on the sound switch while the data loaded stands.
   setFilmFilters({ audio: audioOnly || url.sound, type: url.type });
   applyFilter();

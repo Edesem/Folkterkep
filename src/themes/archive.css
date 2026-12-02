@@ -66,6 +66,7 @@ html[data-theme='archive'] .seg button[aria-pressed='true'] {
 }
 html[data-theme='archive'] .theme-choice h2,
 html[data-theme='archive'] .layers h2,
+html[data-theme='archive'] .region-view h2,
 html[data-theme='archive'] .sound-filter h2,
 html[data-theme='archive'] .filter-head h2 {
   font: 700 17px/1.1 var(--serif);

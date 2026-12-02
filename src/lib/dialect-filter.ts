@@ -12,18 +12,23 @@ import { dialectColors, groupColor } from './style';
 import { getPalette, SHADES_PER_GROUP } from './themes';
 
 /**
- * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the main
- * dialects, except `openGroup`, which shows its sub-regions. Only sub-regions with villages in
- * `pool` count, and a main dialect with none of them is left out.
+ * Regions to draw: the ticked sub-regions when a dialect filter is on; else every sub-region with
+ * villages when `allSubs` (the "All sub-dialects" map view); else the main dialects, with the
+ * sub-regions of `openGroup` (hovered or tapped) in place of its own region.
  */
-export function visibleRegions(pool: Village[], selected: ReadonlySet<string>, openGroup: string | null): Set<string> {
+export function visibleRegions(
+  pool: Village[],
+  selected: ReadonlySet<string>,
+  openGroup: string | null,
+  allSubs = false,
+): Set<string> {
   const present = new Set(dialectCounts(pool).map((c) => c.name));
   if (selected.size) return new Set([...selected].filter((d) => present.has(d)));
   const out = new Set<string>();
   for (const g of DIALECT_GROUPS) {
     const subs = g.subs.filter((x) => present.has(x.id));
     if (!subs.length) continue;
-    if (g.id === openGroup) for (const x of subs) out.add(x.id);
+    if (allSubs || g.id === openGroup) for (const x of subs) out.add(x.id);
     else out.add(g.id);
   }
   return out;

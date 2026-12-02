@@ -3,7 +3,7 @@ import { parseUrlState, writeUrlState, type UrlState } from '../src/lib/url-stat
 
 const known = new Set(['kalotaszeg', 'mezoseg']);
 const types = new Set(['legényes', 'csárdás']);
-const empty: UrlState = { village: null, dialects: [], sound: false, type: null, film: null };
+const empty: UrlState = { village: null, dialects: [], sound: false, type: null, subs: false, film: null };
 
 describe('parseUrlState', () => {
   it('reads nothing from a plain address', () => {
@@ -17,8 +17,14 @@ describe('parseUrlState', () => {
       dialects: ['kalotaszeg', 'mezoseg'],
       sound: true,
       type: null,
+      subs: false,
       film: 'PHWyq2qqiYg',
     });
+  });
+
+  it('reads the all-sub-dialects map view', () => {
+    expect(parseUrlState('?subs=1', known).subs).toBe(true);
+    expect(parseUrlState('?subs=0', known).subs).toBe(false);
   });
 
   it('reads a dance type the data has, and ignores one it does not', () => {
@@ -44,15 +50,16 @@ describe('writeUrlState', () => {
       dialects: ['mezoseg'],
       sound: true,
       type: 'csárdás',
+      subs: true,
       film: 'PHWyq2qqiYg',
     });
     expect(q).toBe(
-      '?lang=hu&theme=kekfesto&v=Sz%C3%A9k%7CSic%7CROU&d=mezoseg&sound=1&type=cs%C3%A1rd%C3%A1s&film=PHWyq2qqiYg',
+      '?lang=hu&theme=kekfesto&v=Sz%C3%A9k%7CSic%7CROU&d=mezoseg&sound=1&type=cs%C3%A1rd%C3%A1s&subs=1&film=PHWyq2qqiYg',
     );
   });
 
   it('leaves out what is not set, down to an empty query', () => {
-    expect(writeUrlState('?v=x&d=a&sound=1&type=t&film=y', empty)).toBe('');
+    expect(writeUrlState('?v=x&d=a&sound=1&type=t&subs=1&film=y', empty)).toBe('');
     expect(writeUrlState('?lang=en&film=y', { ...empty, village: 'a' })).toBe('?lang=en&v=a');
   });
 
@@ -62,6 +69,7 @@ describe('writeUrlState', () => {
       dialects: ['kalotaszeg', 'mezoseg'],
       sound: false,
       type: 'legényes',
+      subs: true,
       film: 'x-1_Y',
     };
     expect(parseUrlState(writeUrlState('', s), known, types)).toEqual(s);
