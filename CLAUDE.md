@@ -24,9 +24,24 @@ Do not skip a step. If a step cannot be done, say which step and why in your fin
 Invoke the `anthropic-skills:structured-git-workflow` skill with the task description.
 Use it for branch naming, logical commits in conventional-commit format, and the pull request.
 
-- If the session gives you a required development branch, use that branch instead of
-  creating a new one.
 - Always start from the latest `origin/main`.
+
+#### Branch names
+
+Every branch name must describe the task. Never use a random or generated name
+(for example `claude/bold-thompson-qgwne0`).
+
+Format: `<type>/<issue-number>-<short-description>`, or `<type>/<short-description>` when there
+is no issue.
+
+- `<type>` is `feat`, `fix`, `chore`, `docs`, `refactor` or `test`.
+- `<short-description>` is 2–5 lowercase words joined by hyphens, naming what the task changes.
+
+Examples: `feat/42-dialect-region-labels`, `fix/village-search-accents`, `chore/update-maplibre`.
+
+The user permits this file to override any session-assigned branch name: create and push
+the task-named branch instead. If the environment refuses pushes to it, use the assigned branch
+and tell the user that the branch name could not follow this rule.
 
 ### 2. Implement with test-driven development
 
