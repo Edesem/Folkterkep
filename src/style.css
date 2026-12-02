@@ -195,6 +195,19 @@ a:focus-visible,
   gap: 8px;
   margin: 18px 0 14px;
 }
+/* Main dialects or every sub-dialect on the map: a full-width switch under its heading, like the theme switch. */
+.region-view {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0 0;
+}
+.region-view .seg {
+  display: flex;
+}
+.region-view .seg button {
+  flex: 1;
+  white-space: nowrap;
+}
 /* The map legend and layer toggles: a closed section under the filters, opened when wanted. */
 .layers {
   margin-bottom: 4px;
@@ -231,6 +244,7 @@ a:focus-visible,
   margin: 8px 0 0;
 }
 .layers h2,
+.region-view h2,
 .sound-filter h2 {
   font: 700 17px/1.1 var(--serif);
   font-variant-caps: all-small-caps;

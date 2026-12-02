@@ -161,3 +161,24 @@ describe('help the page gives in both languages', () => {
     expect(css).toMatch(/body:has\(\.maplibregl-canvas:focus-visible\) \.key-hint \{[^}]*display: block;/);
   });
 });
+
+describe('the map region view switch', () => {
+  it('names its choices in both languages, and starts on the main dialects', () => {
+    setLang('en');
+    expect([t('regionView'), t('mainDialects'), t('allSubDialects')]).toEqual([
+      'On the map',
+      'Main dialects',
+      'All sub-dialects',
+    ]);
+    setLang('hu');
+    expect([t('regionView'), t('mainDialects'), t('allSubDialects')]).toEqual([
+      'A térképen',
+      'Fődialektusok',
+      'Összes aldialektus',
+    ]);
+    setLang('en');
+    const html = readFileSync('index.html', 'utf8');
+    expect(html).toMatch(/<button type="button" data-subs="main" aria-pressed="true"/);
+    expect(html).toMatch(/<button type="button" data-subs="all" aria-pressed="false"/);
+  });
+});
