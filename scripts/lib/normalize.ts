@@ -133,10 +133,20 @@ export function repairPlaces(dances: Dance[]): Dance[] {
     const countries = new Set(places.map((p) => p.country));
     // Fewer present-day names than Hungarian ones: the last one was repeated for the rest (see `at`).
     const short = locals.size < places.length;
-    const repaired = places.map((p) => {
+    const settled = places.map((p) => {
       const k = places.length > 1 ? known.get(p.hu) : undefined;
       // Only within the countries the film gives: Orava and Spiš lie on both sides of a border.
-      const q = k && countries.has(k.country) && (locals.has(k.local) || short) ? { ...k } : p;
+      return k && countries.has(k.country) && (locals.has(k.local) || short) ? { ...k } : null;
+    });
+    // One Hungarian name left without a known place and one present-day name left unused: they
+    // belong together (Andrásháza is Rădaia once its neighbours have Băgara, Viştea and Mera).
+    const open = settled.flatMap((q, i) => (q ? [] : [i]));
+    const unused = [...locals].filter((l) => !settled.some((q) => q?.local === l));
+    if (places.length > 1 && open.length === 1 && unused.length === 1) {
+      settled[open[0]] = { ...places[open[0]], local: unused[0] };
+    }
+    const repaired = places.map((p, i) => {
+      const q = settled[i] ?? p;
       const local = LOCAL_NAME_FIXES[q.hu];
       return local ? { ...q, local } : q;
     });
