@@ -8,17 +8,17 @@ import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { MAP_BOUNDS } from '../src/config';
+import { GEONAMES_COUNTRIES } from '../src/lib/countries';
 import type { Village } from '../src/types';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
 import { groupByVillage, parseDance, type RawDance } from './lib/normalize';
 
-const COUNTRIES = ['HU', 'RO', 'SK', 'UA', 'RS', 'HR', 'AT', 'SI'];
 const GN_DIR = 'data/raw/geonames';
 
 async function gazetteer(): Promise<GazEntry[]> {
   mkdirSync(GN_DIR, { recursive: true });
   const out: GazEntry[] = [];
-  for (const cc of COUNTRIES) {
+  for (const cc of GEONAMES_COUNTRIES) {
     const txt = `${GN_DIR}/${cc}.txt`;
     if (!existsSync(txt)) {
       const res = await fetch(`https://download.geonames.org/export/dump/${cc}.zip`);

@@ -1,4 +1,5 @@
 /** Offline geocoding of archive villages against GeoNames country dumps. */
+import { iso2Of } from '../../src/lib/countries';
 import { villageKey, type Place } from './normalize';
 
 export interface GazEntry {
@@ -14,20 +15,6 @@ export interface LatLon {
   lat: number;
   lon: number;
 }
-
-/** ISO alpha-3 (as used by the archive) → alpha-2 (as used by GeoNames). */
-const ISO3_TO_2: Record<string, string> = {
-  HUN: 'HU',
-  ROU: 'RO',
-  SVK: 'SK',
-  UKR: 'UA',
-  SRB: 'RS',
-  HRV: 'HR',
-  AUT: 'AT',
-  SVN: 'SI',
-  POL: 'PL',
-  MDA: 'MD',
-};
 
 export const normalizeName = (s: string): string =>
   s
@@ -65,7 +52,7 @@ export function buildIndex(entries: Iterable<GazEntry>): GazIndex {
 }
 
 function candidates(p: Place, idx: GazIndex): GazEntry[] {
-  const cc = ISO3_TO_2[p.country];
+  const cc = iso2Of(p.country);
   const look = (name: string) => idx.get(normalizeName(name)) ?? [];
   const inCountry = (xs: GazEntry[]) => (cc ? xs.filter((e) => e.country === cc) : xs);
   for (const list of [inCountry(look(p.local)), inCountry(look(p.hu)), look(p.local), look(p.hu)]) {
