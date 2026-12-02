@@ -5,9 +5,10 @@ import { MAP_BOUNDS } from './config';
 import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
-import { displayGroup, tn } from './lib/i18n';
+import { displayGroup, t, tn } from './lib/i18n';
 import { displayDialect, findDanceByFilm, renderRecordCard, renderVillagePanel, renderVillageTip } from './lib/panel';
-import { renderSearchResults, searchVillages } from './lib/search';
+import { searchDialects, searchVillages } from './lib/search';
+import { createSearchBox } from './search-box';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
@@ -17,7 +18,7 @@ import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
-import { hideBrokenImages, showLoaded, showLoadError } from './page-status';
+import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
@@ -190,6 +191,7 @@ function applyFilter() {
   renderStats();
   renderFilters();
   syncRegions();
+  hideNotice();
   syncUrl();
 }
 
@@ -374,7 +376,7 @@ function playFilm(youtube: string, from = filmLink(youtube)) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.target === searchInput) return;
+  if (e.key !== 'Escape' || e.target === searchBox.input) return;
   if (player.film !== null) player.close();
   else if (!$('panel').hidden) closePanel();
 });
@@ -387,50 +389,33 @@ function syncUrl() {
   history.replaceState(history.state, '', address);
 }
 
-/* ---------- village search ---------- */
-const searchInput = $<HTMLInputElement>('search');
-const searchList = $('search-results');
-let results: Village[] = [];
-let activeResult = -1;
+/* ---------- search: villages and dance dialects (src/search-box.ts) ---------- */
+const searchBox = createSearchBox({
+  find: (q) => ({ villages: searchVillages(villages, q), dialects: searchDialects(pool, q) }),
+  pickVillage: goToVillage,
+  pickDialect(ids) {
+    selected.clear();
+    ids.forEach((id) => selected.add(id));
+    applyFilter();
+    frameVillages(true);
+    searchBox.clear();
+  },
+});
 
-function setActiveResult(i: number) {
-  activeResult = i;
-  searchList.querySelectorAll('[role="option"]').forEach((el, j) => el.setAttribute('aria-selected', String(j === i)));
-  const el = i >= 0 ? searchList.querySelector<HTMLElement>(`#search-result-${i}`) : null;
-  el?.scrollIntoView({ block: 'nearest' });
-  if (el) searchInput.setAttribute('aria-activedescendant', el.id);
-  else searchInput.removeAttribute('aria-activedescendant');
-}
-
-function closeResults() {
-  searchList.hidden = true;
-  searchInput.setAttribute('aria-expanded', 'false');
-  setActiveResult(-1);
-}
-
-function renderResults() {
-  const q = searchInput.value;
-  if (!q.trim()) {
-    results = [];
-    closeResults();
-    return;
-  }
-  results = searchVillages(villages, q);
-  searchList.innerHTML = renderSearchResults(results);
-  searchList.hidden = false;
-  searchInput.setAttribute('aria-expanded', 'true');
-  setActiveResult(results.length ? 0 : -1);
-}
-
-/** Open a village found by search, first clearing any filter that hides it, and fly to it. */
+/** Open a village found by search, first clearing any filter that hides it (with Undo), and fly to it. */
 function goToVillage(id: string) {
   if (!shown.some((v) => v.id === id)) {
+    const before = { dialects: [...selected], audio: audioOnly };
     selected.clear();
-    if (audioOnly && !withAudioOnly(villages).some((v) => v.id === id)) {
-      audioOnly = false;
-      syncSoundSwitch();
-    }
+    if (audioOnly && !withAudioOnly(villages).some((v) => v.id === id)) audioOnly = false;
+    syncSoundSwitch();
     applyFilter();
+    showNotice(t('filtersCleared', { name: villages.find((v) => v.id === id)?.hu ?? '' }), () => {
+      before.dialects.forEach((d) => selected.add(d));
+      audioOnly = before.audio;
+      syncSoundSwitch();
+      applyFilter();
+    });
   }
   const v = shownVillage(id);
   if (!v) return;
@@ -442,44 +427,8 @@ function goToVillage(id: string) {
     padding: flyToPadding(isCompact(), innerHeight, innerWidth),
     duration: motionMs(1200),
   });
-  searchInput.value = '';
-  closeResults();
+  searchBox.clear();
 }
-
-searchInput.addEventListener('input', renderResults);
-searchInput.addEventListener('focus', () => {
-  if (searchInput.value.trim()) renderResults();
-});
-searchInput.addEventListener('blur', closeResults);
-searchInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (!searchList.hidden) closeResults();
-    else {
-      searchInput.value = '';
-      searchInput.blur();
-    }
-    e.preventDefault();
-  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    // A closed list reopens on its first result rather than stepping past it.
-    if (searchList.hidden) {
-      renderResults();
-      return;
-    }
-    if (!results.length) return;
-    const step = e.key === 'ArrowDown' ? 1 : -1;
-    setActiveResult((activeResult + step + results.length) % results.length);
-  } else if (e.key === 'Enter' && !searchList.hidden && activeResult >= 0) {
-    goToVillage(results[activeResult].id);
-    e.preventDefault();
-  }
-});
-// Keep focus in the box while clicking a result, so blur doesn't close the list first.
-searchList.addEventListener('mousedown', (e) => e.preventDefault());
-searchList.addEventListener('click', (e) => {
-  const id = (e.target as HTMLElement).closest<HTMLElement>('[role="option"]')?.dataset.id;
-  if (id) goToVillage(id);
-});
 
 /* ---------- map interaction ---------- */
 
@@ -543,7 +492,7 @@ wireLangSwitch(() => {
     selectedTip.setHTML(renderVillageTip(open));
   }
   tooltip.remove();
-  if (!searchList.hidden) renderResults();
+  searchBox.refresh();
 });
 
 /** After the look switch: re-apply to the new map style what the app set on the old one. */
@@ -581,7 +530,7 @@ async function start() {
   applyFilter();
   dataReady = true;
   showLoaded();
-  searchInput.disabled = false;
+  searchBox.input.disabled = false;
   syncUrl();
   if (url.village && villages.some((v) => v.id === url.village)) {
     goToVillage(url.village);

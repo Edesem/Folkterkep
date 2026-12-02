@@ -176,10 +176,11 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 
 Fix these when you work in the area, or as their own task. Remove an entry when it is fixed.
 
-- **`main.ts` still holds the UI sections.** Its pure decisions have moved to `src/lib/`. What is
-  left is (b): split the search combobox and the panel and player into their own modules
-  (the HTML map labels are done: `src/map-labels.ts`) that take their dependencies (the map, the state) as parameters, with
-  happy-dom tests. Lower the `max-lines` ratchet as you go.
+- **`main.ts` still holds the village panel.** Its pure decisions have moved to `src/lib/`, and the
+  map labels (`src/map-labels.ts`), the player (`src/player.ts`), the search combobox
+  (`src/search-box.ts`) and the page status (`src/page-status.ts`) are their own modules. What is
+  left is the village panel (open, close, re-render): move it into a module that takes the map and
+  the state as parameters, with happy-dom tests. Lower the `max-lines` ratchet as you go.
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
   single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes
   past the limit, split the code.

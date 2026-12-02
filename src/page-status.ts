@@ -39,3 +39,27 @@ export function hideBrokenImages(root: HTMLElement): void {
     true,
   );
 }
+
+let undoLast: (() => void) | null = null;
+
+/** Say that something the user did not ask for changed (a filter cleared), with an Undo button. */
+export function showNotice(text: string, undo: () => void): void {
+  $('notice-text').textContent = text;
+  $('notice').hidden = false;
+  undoLast = undo;
+  // One listener for every notice: it undoes only the latest change.
+  if (!$('undo').dataset.wired) {
+    $('undo').dataset.wired = '1';
+    $('undo').addEventListener('click', () => {
+      const undoIt = undoLast;
+      hideNotice();
+      undoIt?.();
+    });
+  }
+}
+
+/** The change the notice told about no longer stands (or the user moved on): drop the notice. */
+export function hideNotice(): void {
+  $('notice').hidden = true;
+  undoLast = null;
+}
