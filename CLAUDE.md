@@ -7,12 +7,15 @@ Instructions for Claude when working in this repository.
 Interactive map of Hungarian village folk dances (Vite + TypeScript + MapLibre GL).
 See `README.md` for features and data pipeline.
 
-| Command             | Purpose                                |
-| ------------------- | -------------------------------------- |
-| `npm test`          | Unit tests (Vitest, files in `tests/`) |
-| `npm run lint`      | ESLint                                 |
-| `npm run typecheck` | TypeScript check                       |
-| `npm run build`     | Typecheck + production build           |
+| Command                 | Purpose                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `npm test`              | Unit tests (Vitest, files in `tests/`)                             |
+| `npm run test:coverage` | Unit tests with the 80% coverage gate (as CI runs them)            |
+| `npm run lint`          | ESLint (fails on any warning)                                      |
+| `npm run typecheck`     | TypeScript check of the app, the pipeline and the tests            |
+| `npm run format`        | Format everything with Prettier (`format:check` only checks)       |
+| `npm run build`         | Typecheck + production build                                       |
+| `npm run check`         | Everything CI runs: format check, lint, coverage, typecheck, build |
 
 ## Required workflow for every task
 
@@ -52,8 +55,8 @@ Invoke the `anthropic-skills:test-driven-development` skill and follow it for th
 3. Write the minimum code to make it pass.
 4. Refactor while keeping the tests green.
 
-Before you open the PR, all of these must pass: `npm test`, `npm run lint`, `npm run typecheck`,
-`npm run build`.
+Before you open the PR, `npm run check` must pass. It runs what CI runs: the Prettier check, lint,
+the tests with the 80% coverage gate, typecheck and build.
 
 ### 3. Open the pull request
 
@@ -147,26 +150,27 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 6. **Escape all data in HTML templates.** UI is built with template strings and `innerHTML`, so
    pass every value that comes from data or user input through `esc()`. Only `data-i18n-html`
    strings from our own string table may contain markup.
-7. **Browser code must not use Node APIs, and scripts must not depend on the DOM.** One
-   `tsconfig.json` and one ESLint config cover both today, so the type checker will not catch this.
-   You must check it yourself.
+7. **Browser code must not use Node APIs, and scripts must not depend on the DOM.** This is
+   enforced: `tsconfig.app.json` (`src/`) has no Node types, `tsconfig.node.json` (`scripts/`) has
+   no DOM, and ESLint forbids Node globals and `node:` imports in `src/`. `src/lib/` is also kept
+   pure by lint: no DOM or browser globals, no `fetch`, and only type imports from `maplibre-gl`.
+   If lint stops you, pass the value in from `src/main.ts` instead of disabling the rule.
 8. **Every user-visible string goes in both languages** in `src/lib/i18n.ts` (`STRINGS.en` and
    `STRINGS.hu`). A key missing from `hu` fails the typecheck only because `t()` and `tn()` index
    `STRINGS[current]`, and an extra `hu` key is not caught at all, so compare both blocks yourself.
 9. **Remove dead code** instead of leaving it for later (for example, an unused export).
-10. **There is no CI.** Nothing runs the checks automatically. "All checks pass" means you ran
-    `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` yourself on the final commit.
+10. **CI must be green, and keep the gates where they are.** `.github/workflows/ci.yml` runs
+    `format:check`, lint, typecheck, the tests with coverage and the build on every PR. Do not lower
+    the 80% coverage thresholds in `vite.config.ts`, add files to its coverage `exclude` list, or
+    add `eslint-disable` comments to get a PR through: add tests or fix the code. Coverage leaves
+    out only `src/main.ts`, so logic placed there is untested. That is one more reason for rule 1.
+11. **Format with Prettier, not by hand.** Run `npm run format` before committing. Generated data
+    (`public/data/`, `src/data/`, `data/`) is in `.prettierignore` and must stay compact.
 
 ### Known violations (refactoring backlog)
 
 Fix these when you work in the area, or as their own task. Remove an entry when it is fixed.
 
-- **No CI workflow.** Add `.github/workflows/ci.yml` that runs the four checks on every PR.
-  This is the highest-value fix: every other rule depends on someone running the checks.
-- **No error handling on data load.** `map.on('load')`, `addDialectRegions`, `addCities` and
-  `addRiverLabels` in `main.ts` call `fetch(...).json()` without checking `res.ok`. If
-  `villages.json` fails, the load handler rejects without a handled error: the search box stays
-  disabled and the user sees an empty map with no message.
 - **`main.ts` is a 600+ line module with no tests.** Pull out, in this order: (a) pure decisions
   (`visibleRegions`, the main-dialect tick logic in the `#dialects` change handler, the
   "film to scroll back to" logic in the sound switch) into `src/lib/` with tests; (b) UI
@@ -189,8 +193,6 @@ Fix these when you work in the area, or as their own task. Remove an entry when 
   without running `npm run data:regions`, its region silently disappears from the map.
 - **`dialects.geojson` is requested and parsed twice**: once as a map source in `buildStyle` and
   again by `addDialectRegions` for the labels.
-- **A single `tsconfig.json`** gives `src/` Node types and gives scripts DOM types (rule 7). Split
-  it into an app config (DOM, no `node` types) and a scripts/tests config.
 - **Dead code:** `ARCHIVE_URL` in `src/config.ts` is unused (`archiveBase()` in `i18n.ts` replaced it).
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
   single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes

@@ -46,6 +46,8 @@ npm test           # unit tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build      # static site in dist/
+npm run format     # Prettier
+npm run check      # everything CI runs: format, lint, coverage (80%), typecheck, build
 ```
 
 ## Data pipeline
