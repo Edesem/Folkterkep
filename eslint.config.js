@@ -69,6 +69,12 @@ export default tseslint.config(
       ],
     },
   },
+  // A ratchet on the untested app shell (CLAUDE.md, rule 1): lower `max` as logic moves out of
+  // src/main.ts into tested modules, and never raise it.
+  {
+    files: ['src/main.ts'],
+    rules: { 'max-lines': ['error', { max: 540, skipBlankLines: true, skipComments: true }] },
+  },
   // Pure logic: no DOM, no network, no map instance. Type-only imports from maplibre-gl are fine.
   {
     files: ['src/lib/**/*.ts'],

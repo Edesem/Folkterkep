@@ -55,6 +55,8 @@ export const SHADE_CONFUSABLE: [number, number][] = [
 
 /** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
 export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
+/** Map layers that draw the 1914 kingdom (hidden together by the 1914 toggle). */
+export const HISTORIC_LAYERS = ['historic-outside', 'historic-croatia', 'historic-casing', 'historic-border'] as const;
 
 /** Legend key for the dialect regions: equal bands of the three main dialects' colours. */
 export function regionsKey(): string {
@@ -75,7 +77,8 @@ export function buildStyle(dataPath: string): StyleSpecification {
     version: 8,
     sources: {
       countries: { type: 'geojson', data: `${dataPath}countries.geojson` },
-      dialects: { type: 'geojson', data: `${dataPath}dialects.geojson` },
+      // Filled by the app from the copy it loads for the region labels, so the file is fetched once.
+      dialects: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       historic: { type: 'geojson', data: `${dataPath}historic.geojson` },
       rivers: { type: 'geojson', data: `${dataPath}rivers.geojson` },
       lakes: { type: 'geojson', data: `${dataPath}lakes.geojson` },

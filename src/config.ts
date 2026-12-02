@@ -10,5 +10,3 @@ export const MAP_BOUNDS: Bounds = [
   [13.9, 43.9],
   [27.4, 49.9],
 ];
-
-export const ARCHIVE_URL = 'https://neptanctudastar.abtk.hu/en/dances';
