@@ -73,7 +73,7 @@ export default tseslint.config(
   // src/main.ts into tested modules, and never raise it.
   {
     files: ['src/main.ts'],
-    rules: { 'max-lines': ['error', { max: 487, skipBlankLines: true, skipComments: true }] },
+    rules: { 'max-lines': ['error', { max: 482, skipBlankLines: true, skipComments: true }] },
   },
   // Pure logic: no DOM, no network, no map instance. Type-only imports from maplibre-gl are fine.
   {

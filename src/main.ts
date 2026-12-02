@@ -6,14 +6,7 @@ import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } f
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
 import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { displayGroup, t, tn } from './lib/i18n';
-import {
-  displayDialect,
-  findDanceByFilm,
-  renderRecordCard,
-  renderVillagePanel,
-  renderVillageTip,
-  youtubeEmbedUrl,
-} from './lib/panel';
+import { displayDialect, findDanceByFilm, renderRecordCard, renderVillagePanel, renderVillageTip } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
@@ -23,6 +16,8 @@ import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZ
 import { selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
+import { createPlayer } from './player';
+import { parseUrlState, writeUrlState } from './lib/url-state';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
@@ -194,6 +189,7 @@ function applyFilter() {
   renderStats();
   renderFilters();
   syncRegions();
+  syncUrl();
 }
 
 /** When our own framing animation ends (not the user's drags or flicks). */
@@ -253,10 +249,7 @@ $('sound-switch').addEventListener('click', (e) => {
   // Before the map and data have loaded, just remember the choice: the load handler applies it.
   if (!dataReady) return;
   // The panel is about to be rebuilt: close a playing film, leaving focus on the switch.
-  if (!player.hidden) {
-    lastFocus = null;
-    closePlayer();
-  }
+  player.close(false);
   const reopen = openId;
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
@@ -352,6 +345,7 @@ function openVillage(id: string) {
   $('panel-body').scrollTop = 0;
   tooltip.remove();
   selectedTip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(map);
+  syncUrl();
 }
 
 function closePanel() {
@@ -359,47 +353,41 @@ function closePanel() {
   selectedTip.remove();
   $('panel').hidden = true;
   setActive(null);
+  syncUrl();
 }
 $('panel-close').addEventListener('click', closePanel);
 
-/* ---------- in-page video player ---------- */
-const player = $('player');
-const iframe = $<HTMLIFrameElement>('player-iframe');
-let lastFocus: HTMLElement | null = null;
+/* ---------- in-page video player (src/player.ts) ---------- */
+const player = createPlayer(syncUrl);
 
 $('panel-body').addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.video');
   if (!a?.dataset.youtube || e.metaKey || e.ctrlKey) return;
   e.preventDefault();
-  lastFocus = a;
-  iframe.src = youtubeEmbedUrl(a.dataset.youtube);
+  playFilm(a.dataset.youtube, a);
+});
+
+/** Play a film of the open village, with its record card; focus goes back to its link in the panel on close. */
+const filmLink = (youtube: string) => $('panel-body').querySelector<HTMLElement>(`a.video[data-youtube="${youtube}"]`);
+function playFilm(youtube: string, from = filmLink(youtube)) {
   const v = openId === null ? undefined : shownVillage(openId);
-  const d = v && findDanceByFilm(v, a.dataset.youtube);
-  $('player-caption').innerHTML = v && d ? renderRecordCard(v, d) : '';
-  setPlayerOpen(true);
-  $('player-close').focus();
-});
-
-/** Show or hide the film. While it is open the page behind it is inert, so focus stays inside the dialog. */
-function setPlayerOpen(open: boolean) {
-  player.hidden = !open;
-  for (const id of ['map', 'sidebar', 'panel']) $(id).toggleAttribute('inert', open);
+  const d = v && findDanceByFilm(v, youtube);
+  player.open(d?.youtube ?? decodeURIComponent(youtube), v && d ? renderRecordCard(v, d) : '', from);
 }
 
-function closePlayer() {
-  setPlayerOpen(false);
-  iframe.src = 'about:blank';
-  lastFocus?.focus();
-}
-$('player-close').addEventListener('click', closePlayer);
-player.addEventListener('click', (e) => {
-  if (e.target === player) closePlayer();
-});
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.target === searchInput) return;
-  if (!player.hidden) closePlayer();
+  if (player.film !== null) player.close();
   else if (!$('panel').hidden) closePanel();
 });
+
+/** Keep the address bar in step with the view, so it can be shared and survives a reload. */
+function syncUrl() {
+  if (!dataReady) return;
+  const state = { village: openId, dialects: [...selected], sound: audioOnly, film: player.film };
+  const address = `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`;
+  history.replaceState(history.state, '', address);
+}
 
 /* ---------- village search ---------- */
 const searchInput = $<HTMLInputElement>('search');
@@ -591,9 +579,20 @@ async function start() {
   villages = toSubregions(await loadJson<Village[]>(`${DATA}villages.json`));
   await addDialectRegions();
   showVillageLabels = addVillageLabels(labels, villages);
+  // Restore the view a shared or reloaded address names (src/lib/url-state.ts).
+  const url = parseUrlState(location.search, new Set(villages.flatMap((v) => v.dialects)));
+  url.dialects.forEach((d) => selected.add(d));
+  // A choice made on the sound switch while the data loaded stands.
+  if (url.sound) audioOnly = true;
+  syncSoundSwitch();
   applyFilter();
   dataReady = true;
   searchInput.disabled = false;
+  syncUrl();
+  if (url.village && villages.some((v) => v.id === url.village)) {
+    goToVillage(url.village);
+    if (url.film && findDanceByFilm(shownVillage(url.village)!, url.film)) playFilm(url.film);
+  }
   // Optional layers: a missing file must not stop the label declutter below from being set up.
   await addCities().catch((err: unknown) => console.warn('city labels unavailable', err));
   await addRivers().catch((err: unknown) => console.warn('river labels unavailable', err));
