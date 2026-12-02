@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   renderVillagePanel,
@@ -161,6 +162,12 @@ describe('renderRecordCard', () => {
     const a = card().querySelector<HTMLAnchorElement>('a.youtube-link')!;
     expect(a.href).toBe('https://www.youtube.com/watch?v=PHWyq2qqiYg');
     expect(a.rel).toContain('noopener');
+  });
+  it('stacks the archive and YouTube links in their own block so they never run together', () => {
+    const links = card().querySelector('.record-links')!;
+    expect([...links.children].map((a) => a.tagName)).toEqual(['A', 'A']);
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toMatch(/\.record-links \{[^}]*display: flex;[^}]*flex-direction: column;/);
   });
   it('titles the card with the dance', () => {
     expect(card().querySelector('.record-title')!.textContent).toBe('Legényes');

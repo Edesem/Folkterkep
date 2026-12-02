@@ -336,6 +336,14 @@ a:focus-visible,
   color: var(--faint);
   font-size: 12.5px;
 }
+.no-results-title,
+.no-results-hint {
+  display: block;
+}
+.no-results-title {
+  color: var(--muted);
+  font-weight: 500;
+}
 
 /* One scroll area for legend, filters and credits, so the credits never squeeze the dialect list. */
 #filters {
@@ -1154,9 +1162,14 @@ body.villages-far .village-label {
   }
 }
 
+.record-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+}
 .record-link {
-  display: inline-block;
-  margin-top: 10px;
   font-size: 12.5px;
   color: var(--gold);
 }
