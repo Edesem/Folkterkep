@@ -1,0 +1,108 @@
+/**
+ * The dialect filter's decisions: which regions the map draws, which sub-regions a tick box
+ * changes, and the filter list's HTML. Pure functions of the villages and the filter state, so
+ * src/main.ts only has to apply them to the map and the page.
+ */
+import type { Village } from '../types';
+import { DIALECT_GROUPS, ISOLATES } from './dialects';
+import { countMatching, dialectCounts } from './filter';
+import { displayDialect, displayGroup, t } from './i18n';
+import { esc } from './panel';
+import { groupColor } from './style';
+
+/**
+ * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the main
+ * dialects, except `openGroup`, which shows its sub-regions. Only sub-regions with villages in
+ * `pool` count, and a main dialect with none of them is left out.
+ */
+export function visibleRegions(pool: Village[], selected: ReadonlySet<string>, openGroup: string | null): Set<string> {
+  const present = new Set(dialectCounts(pool).map((c) => c.name));
+  if (selected.size) return new Set([...selected].filter((d) => present.has(d)));
+  const out = new Set<string>();
+  for (const g of DIALECT_GROUPS) {
+    const subs = g.subs.filter((x) => present.has(x.id));
+    if (!subs.length) continue;
+    if (g.id === openGroup) for (const x of subs) out.add(x.id);
+    else out.add(g.id);
+  }
+  return out;
+}
+
+/** A tick box in the filter list: a main dialect's (`group`) or a sub-region's (`value`). */
+export interface FilterBox {
+  group?: string;
+  value: string;
+}
+
+/**
+ * Sub-region ids that a tick box adds to (`checked`) or removes from the filter. A main dialect's
+ * box ticks its sub-regions that have villages in `pool`, and unticks all of them, so a ticked one
+ * left without villages (e.g. by the sound filter) is cleared too.
+ */
+export function idsToToggle(box: FilterBox, checked: boolean, pool: Village[]): string[] {
+  const group = DIALECT_GROUPS.find((g) => g.id === box.group);
+  if (!group) return [box.value];
+  return group.subs.map((x) => x.id).filter((id) => !checked || pool.some((v) => v.dialects.includes(id)));
+}
+
+/** The first of `wanted` (in order) that is in `listed`: where to scroll back to after a re-render. */
+export const firstStillListed = (wanted: readonly string[], listed: readonly string[]): string | undefined =>
+  wanted.find((id) => listed.includes(id));
+
+export interface FilterListState {
+  /** Villages left after the sound filter. */
+  pool: Village[];
+  selected: ReadonlySet<string>;
+  /** Main dialects whose sub-regions are listed. */
+  expanded: ReadonlySet<string>;
+  /** Swatch colour of a sub-region's region on the map. */
+  swatchColor: (id: string) => string;
+}
+
+function filterRow(id: string, count: number, state: FilterListState, swatch: boolean, cls = ''): string {
+  const on = state.selected.has(id);
+  return `
+    <li><label class="dialect ${cls} ${on ? 'on' : ''}">
+      <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
+      ${swatch ? `<span class="swatch" style="--swatch:${esc(state.swatchColor(id))}"></span>` : ''}
+      <span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-count">${count}</span>
+    </label></li>`;
+}
+
+/**
+ * The filter list: the main dialects, each with a tick box for all its sub-regions and a button
+ * to list them, then the isolates. Sub-regions without villages are left out, except a ticked one
+ * (shown at 0 so it can be unticked); so is a main dialect left with none. A partly ticked main
+ * dialect's box carries `data-mixed`: set it to indeterminate after inserting the HTML.
+ */
+export function renderDialectFilters(state: FilterListState): string {
+  const { pool, selected, expanded } = state;
+  const counts = new Map(dialectCounts(pool).map((c) => [c.name, c.count]));
+  const listed = (id: string) => (counts.get(id) ?? 0) > 0 || selected.has(id);
+  const rows = DIALECT_GROUPS.map((g, gi) => {
+    const subs = g.subs.filter((x) => listed(x.id));
+    if (!subs.length) return '';
+    const ticked = subs.filter((x) => selected.has(x.id)).length;
+    const all = ticked === subs.length;
+    const open = expanded.has(g.id);
+    const id = esc(g.id);
+    const name = displayGroup(g);
+    const expand = esc(t('expandGroup', { name }));
+    return `
+    <li class="group">
+      <div class="group-row">
+        <button type="button" class="group-toggle" data-group="${id}" aria-expanded="${open}" aria-controls="subs-${id}"
+          aria-label="${expand}" title="${expand}"></button>
+        <label class="dialect group-label ${all ? 'on' : ''}">
+          <input type="checkbox" data-group="${id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
+          <span class="swatch" style="--swatch:${groupColor(gi)}"></span>
+          <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
+        </label>
+      </div>
+      <ul class="subs" id="subs-${id}" ${open ? '' : 'hidden'}>${subs.map((x) => filterRow(x.id, counts.get(x.id) ?? 0, state, true)).join('')}</ul>
+    </li>`;
+  });
+  const isolates = countMatching(pool, new Set([ISOLATES]));
+  if (isolates || selected.has(ISOLATES)) rows.push(filterRow(ISOLATES, isolates, state, false, 'isolates'));
+  return rows.join('');
+}

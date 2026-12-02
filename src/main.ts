@@ -3,12 +3,13 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { MAP_BOUNDS } from './config';
 import { declutter, type LabelBox } from './lib/declutter';
-import { DIALECT_GROUPS, ISOLATES, toSubregions } from './lib/dialects';
-import { boundsOf, countMatching, dialectCounts, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
+import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
+import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
+import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
-import { buildStyle, DIALECT_COLORS, groupColor, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, DIALECT_COLORS, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { flyToPadding, framePadding, PHONE_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
@@ -163,26 +164,8 @@ async function addDialectRegions() {
 /** Main dialect whose sub-regions are drawn in place of its own region (hovered, or tapped on a touch screen). */
 let openGroup: string | null = null;
 
-/**
- * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the three main
- * dialects, except the open one, which shows its sub-regions. Only sub-regions with villages left
- * after the sound filter count, and a main dialect with none of them is left out.
- */
-function visibleRegions(): Set<string> {
-  const present = new Set(dialectCounts(pool).map((c) => c.name));
-  if (selected.size) return new Set([...selected].filter((d) => present.has(d)));
-  const out = new Set<string>();
-  for (const g of DIALECT_GROUPS) {
-    const subs = g.subs.filter((x) => present.has(x.id));
-    if (!subs.length) continue;
-    if (g.id === openGroup) for (const x of subs) out.add(x.id);
-    else out.add(g.id);
-  }
-  return out;
-}
-
 function syncRegions() {
-  const visible = visibleRegions();
+  const visible = visibleRegions(pool, selected, openGroup);
   const filter = ['in', ['get', 'dialect'], ['literal', [...visible]]] as maplibregl.FilterSpecification;
   for (const id of REGION_LAYERS) {
     map.setFilter(id, filter);
@@ -241,49 +224,11 @@ async function addRiverLabels() {
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
 const expanded = new Set<string>();
 
-function filterRow(id: string, count: number, swatch: boolean, cls = '') {
-  const on = selected.has(id);
-  return `
-    <li><label class="dialect ${cls} ${on ? 'on' : ''}">
-      <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
-      ${swatch ? `<span class="swatch" style="--swatch:${DIALECT_COLORS[dialectColor.get(id) ?? -1] ?? 'transparent'}"></span>` : ''}
-      <span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-count">${count}</span>
-    </label></li>`;
-}
+const swatchColor = (id: string) => DIALECT_COLORS[dialectColor.get(id) ?? -1] ?? 'transparent';
 
-/**
- * The three main dialects, each with a tick box for all its sub-regions and a button to list them,
- * then the isolates. Sub-regions without villages are left out, except a ticked one (shown at 0
- * so it can be unticked, e.g. when it has no sound films); so is a main dialect left with none.
- */
 function renderFilters() {
   const list = $('dialects');
-  const counts = new Map(dialectCounts(pool).map((c) => [c.name, c.count]));
-  const listed = (id: string) => (counts.get(id) ?? 0) > 0 || selected.has(id);
-  const rows = DIALECT_GROUPS.map((g, gi) => {
-    const subs = g.subs.filter((x) => listed(x.id));
-    if (!subs.length) return '';
-    const ticked = subs.filter((x) => selected.has(x.id)).length;
-    const all = ticked === subs.length;
-    const open = expanded.has(g.id);
-    const name = displayGroup(g);
-    return `
-    <li class="group">
-      <div class="group-row">
-        <button type="button" class="group-toggle" data-group="${g.id}" aria-expanded="${open}" aria-controls="subs-${g.id}"
-          aria-label="${esc(t('expandGroup', { name }))}" title="${esc(t('expandGroup', { name }))}"></button>
-        <label class="dialect group-label ${all ? 'on' : ''}">
-          <input type="checkbox" data-group="${g.id}" ${all ? 'checked' : ''} ${ticked && !all ? 'data-mixed' : ''}>
-          <span class="swatch" style="--swatch:${groupColor(gi)}"></span>
-          <span class="dialect-name">${esc(name)}</span><span class="dialect-count">${countMatching(pool, new Set(subs.map((x) => x.id)))}</span>
-        </label>
-      </div>
-      <ul class="subs" id="subs-${g.id}" ${open ? '' : 'hidden'}>${subs.map((x) => filterRow(x.id, counts.get(x.id) ?? 0, true)).join('')}</ul>
-    </li>`;
-  });
-  const isolates = countMatching(pool, new Set([ISOLATES]));
-  if (isolates || selected.has(ISOLATES)) rows.push(filterRow(ISOLATES, isolates, false, 'isolates'));
-  list.innerHTML = rows.join('');
+  list.innerHTML = renderDialectFilters({ pool, selected, expanded, swatchColor });
   // Partly ticked main dialects: only settable from script.
   list.querySelectorAll<HTMLInputElement>('input[data-mixed]').forEach((i) => {
     i.indeterminate = true;
@@ -297,8 +242,7 @@ function renderStats() {
 }
 
 function applyFilter() {
-  // Close the open village first: the panel's index points into `shown`, so a stale one would
-  // refer to whichever village takes that index after filtering. This also clears the highlight.
+  // Close the open village first: the filter may hide it. This also clears the highlight.
   closePanel();
   tooltip.remove();
   pool = audioOnly ? withAudioOnly(villages) : villages;
@@ -334,12 +278,8 @@ function frameVillages(toShown = selected.size > 0) {
 
 $('dialects').addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
-  const group = DIALECT_GROUPS.find((g) => g.id === input.dataset.group);
   // A main dialect ticks or unticks all its listed sub-regions (a partly ticked one ticks them all).
-  const ids = group
-    ? group.subs.map((x) => x.id).filter((id) => !input.checked || pool.some((v) => v.dialects.includes(id)))
-    : [input.value];
-  for (const id of ids) {
+  for (const id of idsToToggle({ group: input.dataset.group, value: input.value }, input.checked, pool)) {
     if (input.checked) selected.add(id);
     else selected.delete(id);
   }
@@ -374,11 +314,10 @@ $('sound-switch').addEventListener('click', (e) => {
     lastFocus = null;
     closePlayer();
   }
-  const openId = openIndex !== null ? shown[openIndex].id : null;
+  const reopen = openId;
   applyFilter();
   // Keep the open village if it is still shown, now listing only the films that match.
-  const reopen = openId === null ? -1 : shown.findIndex((v) => v.id === openId);
-  if (reopen >= 0) {
+  if (reopen !== null && shown.some((v) => v.id === reopen)) {
     // Come back to the film the user was looking at if it is still listed, else to the top.
     const body = $('panel-body');
     const top = body.getBoundingClientRect().top + body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
@@ -389,7 +328,8 @@ $('sound-switch').addEventListener('click', (e) => {
     const wanted = at < 0 ? [] : before.slice(at).map(filmIdOf);
     openVillage(reopen);
     const after = [...body.querySelectorAll<HTMLElement>('li.dance')];
-    const again = wanted.map((id) => after.find((li) => filmIdOf(li) === id)).find(Boolean);
+    const landOn = firstStillListed(wanted, after.map(filmIdOf));
+    const again = after.find((li) => filmIdOf(li) === landOn);
     if (again) body.scrollTop = again.offsetTop - body.querySelector<HTMLElement>('.panel-head')!.offsetHeight;
     return;
   }
@@ -453,12 +393,16 @@ function setActive(id: string | null) {
   if (id !== null) map.setFeatureState({ source: 'villages', id }, { active: true });
 }
 
-let openIndex: number | null = null;
+/** Id of the village whose panel is open. */
+let openId: string | null = null;
 
-function openVillage(index: number) {
-  const v = shown[index];
+/** The shown village with this id, if the filter has not hidden it. */
+const shownVillage = (id: unknown): Village | undefined => shown.find((v) => v.id === id);
+
+function openVillage(id: string) {
+  const v = shownVillage(id);
   if (!v) return;
-  openIndex = index;
+  openId = id;
   setActive(v.id);
   $('panel-body').innerHTML = renderVillagePanel(v);
   $('panel').hidden = false;
@@ -466,7 +410,7 @@ function openVillage(index: number) {
 }
 
 function closePanel() {
-  openIndex = null;
+  openId = null;
   $('panel').hidden = true;
   setActive(null);
 }
@@ -554,10 +498,9 @@ function goToVillage(id: string) {
     }
     applyFilter();
   }
-  const i = shown.findIndex((v) => v.id === id);
-  if (i < 0) return;
-  openVillage(i);
-  const v = shown[i];
+  const v = shownVillage(id);
+  if (!v) return;
+  openVillage(id);
   map.flyTo({
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
@@ -609,24 +552,21 @@ searchList.addEventListener('click', (e) => {
 const tooltip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'village-tip', offset: 10 });
 
 /**
- * Index in `shown` of a rendered village. Looked up by village id, not the feature id: just after a
- * filter change the map can still render the previous list, whose indices no longer match.
+ * The shown village a rendered dot stands for. Just after a filter change the map can still render
+ * the previous list, so a dot the filter has just hidden gives undefined.
  */
-function shownIndex(f: MapGeoJSONFeature | undefined): number | null {
-  const i = f ? shown.findIndex((v) => v.id === f.properties.id) : -1;
-  return i < 0 ? null : i;
-}
+const villageOf = (f: MapGeoJSONFeature | undefined): Village | undefined =>
+  f ? shownVillage(f.properties.id) : undefined;
 
 map.on('mousemove', 'villages', (e) => {
   const f = e.features?.[0];
-  const i = shownIndex(f);
-  if (!f || i === null) {
+  const v = villageOf(f);
+  if (!f || !v) {
     map.getCanvas().style.cursor = '';
     tooltip.remove();
     return;
   }
   map.getCanvas().style.cursor = 'pointer';
-  const v = shown[i];
   const n = v.dances.length;
   tooltip
     .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
@@ -640,8 +580,8 @@ map.on('mouseleave', 'villages', () => {
   tooltip.remove();
 });
 map.on('click', 'villages', (e) => {
-  const i = shownIndex(e.features?.[0]);
-  if (i !== null) openVillage(i);
+  const v = villageOf(e.features?.[0]);
+  if (v) openVillage(v.id);
 });
 map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
 map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));
@@ -651,7 +591,7 @@ map.on('click', (e) => {
 });
 map.on('click', (e) => {
   // Same lookup as the village handler, so a dot the filter just removed counts as empty map.
-  if (shownIndex(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0]) === null) closePanel();
+  if (!villageOf(map.queryRenderedFeatures(e.point, { layers: ['villages'] })[0])) closePanel();
 });
 
 /* ---------- language switch ---------- */
@@ -670,9 +610,10 @@ function switchLang(lang: Lang) {
   renderStats();
   renderFilters();
   syncRegions();
-  if (openIndex !== null) {
+  const open = openId === null ? undefined : shownVillage(openId);
+  if (open) {
     const top = $('panel-body').scrollTop;
-    $('panel-body').innerHTML = renderVillagePanel(shown[openIndex]);
+    $('panel-body').innerHTML = renderVillagePanel(open);
     $('panel-body').scrollTop = top;
   }
   tooltip.remove();
