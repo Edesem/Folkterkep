@@ -107,7 +107,7 @@ html[data-theme='archive'] .seg button[aria-pressed='true'] {
   background: #2a1f16;
   color: #f6efdb;
 }
-html[data-theme='archive'] .look h2,
+html[data-theme='archive'] .theme-choice h2,
 html[data-theme='archive'] .sound-filter h2,
 html[data-theme='archive'] .filter-head h2 {
   font: 700 12.5px/1 var(--sans);

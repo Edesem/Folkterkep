@@ -11,7 +11,7 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   widest and labelled even when zoomed out, unless a region or city label is in the way; the others
   labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names, with the present-day name below; cities outside the kingdom, Croatia-Slavonia included, take their English names on the English page).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
-- **Looks:** the Look switch in the filters picks one of two themes: **Archive** (aged paper, survey-sheet inks,
+- **Themes:** the Theme switch in the filters picks one of two themes: **Archive** (aged paper, survey-sheet inks,
   hatched dialect regions, typed catalogue labels; the default) or **Kékfestő** (deep indigo with the pale printed
   motifs of blue-dye cloth). Choose one with `?theme=archive` or `?theme=kekfesto`, a `#kekfesto`-style hash, or the
   switch (the choice is remembered). Each theme is a palette in `src/lib/themes.ts` for the map and a stylesheet in

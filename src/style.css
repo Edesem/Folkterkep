@@ -229,20 +229,20 @@ a:focus-visible,
   display: none;
 }
 
-/* The look switch (a trial control: it goes when one direction is chosen), so it sits last, under the filters. */
-.look {
+/* The theme switch, a setting rather than a filter, so it sits last, under the filters. */
+.theme-choice {
   display: grid;
   gap: 7px;
   margin-top: 18px;
 }
-.look .seg {
+.theme-choice .seg {
   display: flex;
 }
-.look .seg button {
+.theme-choice .seg button {
   flex: 1;
   white-space: nowrap;
 }
-.look h2 {
+.theme-choice h2 {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.09em;
