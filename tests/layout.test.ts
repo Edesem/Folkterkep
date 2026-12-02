@@ -96,6 +96,13 @@ describe('map padding', () => {
     expect(flyToPadding(true, 600, 900).bottom).toBeGreaterThan(0);
     expect(flyToPadding(true, 390, 380).left).toBe(0);
   });
+  it('on a short landscape phone, keeps pan limits and framing clear of the title-card column', () => {
+    const side = LAYOUT.compactMargin + LAYOUT.sideCardWidth;
+    expect(sidebarInsets(true, 390, 844)).toEqual({ left: side });
+    expect(framePadding(true, 390, 844)).toEqual({ top: 40, bottom: 40, left: side + 8, right: 40 });
+    // Portrait phones keep the title card across the top.
+    expect(sidebarInsets(true, 844, 390)).toEqual({ top: LAYOUT.compactCardHeight });
+  });
   it('never asks for negative padding, even on a very short screen', () => {
     expect(flyToPadding(true, 200).bottom).toBe(0);
   });

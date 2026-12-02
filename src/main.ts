@@ -39,7 +39,7 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    sidebarInsets(isCompact()),
+    sidebarInsets(isCompact(), innerHeight, innerWidth),
   );
 };
 
@@ -209,7 +209,7 @@ function frameVillages(toShown = selected.size > 0) {
   const duration = motionMs(FRAME_MS);
   framingUntil = performance.now() + duration;
   map.fitBounds(b, {
-    padding: framePadding(isCompact()),
+    padding: framePadding(isCompact(), innerHeight, innerWidth),
     maxZoom: 9,
     duration,
   });
