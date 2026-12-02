@@ -8,7 +8,7 @@ import { boundsOf, countMatching, dialectCounts, filterVillages, toGeoJSON, with
 import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } from './lib/i18n';
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
-import { buildStyle, DIALECT_COLORS, groupColor, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, DIALECT_COLORS, groupColor, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
@@ -419,7 +419,6 @@ $('clear-filter').addEventListener('click', () => {
 });
 
 /* ---------- layer toggles ---------- */
-const HISTORIC_LAYERS = ['historic-outside', 'historic-croatia', 'historic-casing', 'historic-border'];
 function syncHistoric() {
   const on = historicOn();
   for (const id of HISTORIC_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');

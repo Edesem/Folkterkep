@@ -10,6 +10,7 @@ import {
   SHADE_CONFUSABLE,
   SHADES_PER_GROUP,
   HISTORIC_COLOR,
+  HISTORIC_LAYERS,
   OUTSIDE_DIM,
   REGION_LAYERS,
   regionsKey,
@@ -40,6 +41,11 @@ describe('buildStyle', () => {
   it('names every dialect region layer, so the regions toggle can hide them all', () => {
     const regionLayers = style.layers.filter((l) => 'source' in l && l.source === 'dialects').map((l) => l.id);
     expect([...REGION_LAYERS].sort()).toEqual(regionLayers.sort());
+  });
+
+  it('names every 1914 kingdom layer, so the 1914 toggle can hide them all', () => {
+    const historicLayers = style.layers.filter((l) => 'source' in l && l.source === 'historic').map((l) => l.id);
+    expect([...HISTORIC_LAYERS].sort()).toEqual(historicLayers.sort());
   });
 
   it('builds the regions legend key from the dialect palette', () => {
