@@ -500,3 +500,10 @@ html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
     margin: 14px 0 0;
   }
 }
+
+/* Narrow phones: the English lede would wrap to a third line; a smaller one keeps the title card within compactCardHeight. */
+@media (max-width: 380px) {
+  html[data-theme='kekfesto'] .lede {
+    font-size: 12.5px;
+  }
+}

@@ -1,10 +1,10 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 import { patternId } from './patterns';
-import { getPalette, type Palette } from './themes';
+import { getPalette, SHADES_PER_GROUP, type Palette } from './themes';
 
 /** Shade that is each main dialect's own colour, for its region, the legend and the filter list. */
 export const GROUP_SHADE = 1;
-export const SHADES_PER_GROUP = 4;
+export { SHADES_PER_GROUP };
 /** Region colours of the active theme, by slot: main dialect × SHADES_PER_GROUP + shade. */
 export const dialectColors = (palette: Palette = getPalette()): string[] => palette.shades.flat();
 export const groupColor = (groupIndex: number, palette: Palette = getPalette()): string =>

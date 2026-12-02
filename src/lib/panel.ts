@@ -61,7 +61,7 @@ export function renderVillagePanel(v: Village): string {
 
 /** The film of this village with this YouTube id. */
 export const findDanceByFilm = (v: Village, youtube: string): DanceRecord | undefined =>
-  v.dances.find((d) => d.youtube === youtube);
+  v.dances.find((d) => d.youtube === decodeURIComponent(youtube));
 
 /**
  * Catalogue details of one film, as a record card: a title and labelled fields. Fields the archive

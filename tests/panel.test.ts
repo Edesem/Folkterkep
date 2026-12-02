@@ -179,6 +179,10 @@ describe('renderRecordCard', () => {
 });
 
 describe('findDanceByFilm', () => {
+  it('finds a film by the URL-encoded id read from a link', () => {
+    const odd = { ...village, dances: [{ ...village.dances[0], youtube: 'a b/c' }] };
+    expect(findDanceByFilm(odd, encodeURIComponent('a b/c'))?.youtube).toBe('a b/c');
+  });
   it('finds the film with this YouTube id in the village', () => {
     expect(findDanceByFilm(village, 'PHWyq2qqiYg')?.id).toBe('Ft.8.1a-c');
     expect(findDanceByFilm(village, 'nope')).toBeUndefined();

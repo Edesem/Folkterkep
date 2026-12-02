@@ -122,3 +122,12 @@ describe.each(['archive', 'kekfesto'] as const)('%s map labels', (id) => {
     expect(declarations(`html[data-theme='${id}'] .river-label`, css)).toMatch(/-webkit-text-stroke/);
   });
 });
+
+describe('narrow phones', () => {
+  it('Kékfestő shrinks the lede at 380px and below, so the title card stays within compactCardHeight', () => {
+    const css = readFileSync('src/themes/kekfesto.css', 'utf8');
+    const narrow = css.slice(css.indexOf('@media (max-width: 380px)'));
+    expect(narrow.length).toBeGreaterThan(0);
+    expect(px(declarations("html[data-theme='kekfesto'] .lede", narrow), 'font-size')).toBeLessThanOrEqual(12.5);
+  });
+});

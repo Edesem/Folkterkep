@@ -9,6 +9,9 @@
  */
 import type { PatternKind } from './patterns';
 
+/** Sub-region shades per main dialect (shared by the map style, the region data pipeline and the pattern tiles). */
+export const SHADES_PER_GROUP = 4;
+
 export const THEME_IDS = ['archive', 'kekfesto'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = 'archive';
@@ -141,7 +144,6 @@ export function detectTheme(param: string | null, saved: string | null): ThemeId
 }
 
 let current: ThemeId = DEFAULT_THEME;
-export const getTheme = (): ThemeId => current;
 export const setTheme = (id: ThemeId): void => {
   current = id;
 };

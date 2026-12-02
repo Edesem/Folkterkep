@@ -4,7 +4,7 @@
  * `fill-pattern` over the region wash, so sub-regions differ by motif as well as by tone (which also
  * helps readers who cannot tell the tones apart).
  */
-import type { Palette } from './themes';
+import { SHADES_PER_GROUP, type Palette } from './themes';
 
 export const PATTERN_KINDS = [
   'none',
@@ -171,6 +171,9 @@ export function renderPattern(
   return { width: px, height: px, data };
 }
 
+/** Device pixel ratio to draw tiles at: the screen's own, but at least 2 (fine marks) and at most 3 (tile size). */
+export const patternRatio = (devicePixelRatio: number): number => Math.min(3, Math.max(2, Math.ceil(devicePixelRatio)));
+
 /** Id of the pattern image for a region colour slot (used by the style's `fill-pattern`). */
 export const patternId = (slot: number): string => `rg-${slot}`;
 
@@ -187,9 +190,8 @@ export function patternImage(
   const m = /^rg-(\d+)$/.exec(id);
   if (!m) return null;
   const slot = Number(m[1]);
-  const perGroup = palette.patternKinds.length;
-  const ink = palette.patternInks[Math.floor(slot / perGroup)];
+  const ink = palette.patternInks[Math.floor(slot / SHADES_PER_GROUP)];
   if (ink === undefined) return null;
-  const kind = palette.patternKinds[slot % perGroup];
+  const kind = palette.patternKinds[slot % SHADES_PER_GROUP];
   return { ...renderPattern(kind, ink, palette.patternOpacity, ratio, palette.motifScale), pixelRatio: ratio };
 }

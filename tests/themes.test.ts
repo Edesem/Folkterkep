@@ -10,6 +10,8 @@ import {
   THEME_IDS,
   type Palette,
 } from '../src/lib/themes';
+
+import { readFileSync } from 'node:fs';
 import { SHADES_PER_GROUP } from '../src/lib/style';
 import { contrast, over, rgb } from './helpers/color';
 
@@ -153,5 +155,23 @@ describe.each(['archive', 'kekfesto'] as const)('%s keeps its patterns quiet', (
 describe('Kékfestő motifs are small', () => {
   it('are drawn near their design size', () => {
     expect(PALETTES.kekfesto.motifScale).toBeLessThanOrEqual(1.3);
+  });
+});
+
+describe('the pre-paint script in index.html', () => {
+  const html = readFileSync('index.html', 'utf8');
+  it('lists exactly the theme ids and the default theme of themes.ts', () => {
+    const ids = /var ids = \[([^\]]*)\]/
+      .exec(html)![1]
+      .match(/'([^']+)'/g)!
+      .map((x) => x.slice(1, -1));
+    expect(ids).toEqual([...THEME_IDS]);
+    expect(html).toContain(`: '${DEFAULT_THEME}';`);
+    expect(html).toContain(`dataset.theme = '${DEFAULT_THEME}'`);
+  });
+  it('treats an empty ?theme= like a missing one, as initTheme does', () => {
+    const ui = readFileSync('src/theme-ui.ts', 'utf8');
+    expect(html).toContain("get('theme') || location.hash");
+    expect(ui).toContain("get('theme') || location.hash");
   });
 });

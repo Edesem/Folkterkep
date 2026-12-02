@@ -2,7 +2,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import './fonts/fonts.css';
 import './themes/archive.css';
 import './themes/kekfesto.css';
-import { patternImage } from './lib/patterns';
+import { patternImage, patternRatio } from './lib/patterns';
 import { detectTheme, getPalette, isThemeId, setTheme } from './lib/themes';
 import { storageOf } from './storage';
 
@@ -14,7 +14,7 @@ import { storageOf } from './storage';
 export function initTheme(): void {
   const saved = storageOf('theme');
   const params = new URLSearchParams(location.search);
-  setTheme(detectTheme(params.get('theme') ?? location.hash.slice(1), saved.get()));
+  setTheme(detectTheme(params.get('theme') || location.hash.slice(1), saved.get()));
   const current = getPalette().id;
   document.documentElement.dataset.theme = current;
   document.querySelectorAll<HTMLButtonElement>('#theme-switch button').forEach((b) => {
@@ -34,11 +34,26 @@ export function initTheme(): void {
   });
 }
 
-/** Draw region pattern tiles from the active palette when the style first asks for them. */
+/**
+ * Draw region pattern tiles from the active palette when the style first asks for them, at the
+ * screen's own density so a tile is never resampled. When the density changes (browser zoom, another
+ * display) the tiles are dropped, and the style asks for them again at the new density.
+ */
 export function registerPatterns(map: MapLibreMap): void {
   map.on('styleimagemissing', (e) => {
-    // Draw at the screen's own density, so the tile is never resampled.
-    const img = patternImage(e.id, getPalette(), Math.min(3, Math.max(2, Math.ceil(devicePixelRatio))));
+    const img = patternImage(e.id, getPalette(), patternRatio(devicePixelRatio));
     if (img && !map.hasImage(e.id)) map.addImage(e.id, img, { pixelRatio: img.pixelRatio });
   });
+  const watch = () => {
+    const query = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+    query.addEventListener(
+      'change',
+      () => {
+        for (const id of map.listImages().filter((x) => x.startsWith('rg-'))) map.removeImage(id);
+        watch();
+      },
+      { once: true },
+    );
+  };
+  watch();
 }

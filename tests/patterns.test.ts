@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PATTERN_KINDS, patternImage, renderPattern } from '../src/lib/patterns';
-import { PALETTES, THEME_IDS } from '../src/lib/themes';
+import { PATTERN_KINDS, patternImage, patternRatio, renderPattern } from '../src/lib/patterns';
+import { PALETTES, SHADES_PER_GROUP, THEME_IDS } from '../src/lib/themes';
 
 const alphaSum = (d: Uint8ClampedArray) => d.filter((_, i) => i % 4 === 3).reduce((s, a) => s + a, 0);
 
@@ -87,5 +87,30 @@ describe('patternImage', () => {
       expect(new Set(sums).size).toBe(4);
     }
     expect(THEME_IDS).toContain('archive');
+  });
+});
+
+describe('patternRatio', () => {
+  it('follows the screen density, never below 2 and never above 3', () => {
+    expect(patternRatio(1)).toBe(2);
+    expect(patternRatio(1.5)).toBe(2);
+    expect(patternRatio(2)).toBe(2);
+    expect(patternRatio(2.25)).toBe(3);
+    expect(patternRatio(4)).toBe(3);
+  });
+});
+describe('slot to dialect group', () => {
+  it('uses the shared shades-per-group constant', () => {
+    expect(PALETTES.kekfesto.patternKinds).toHaveLength(SHADES_PER_GROUP);
+    // Slot 4 is the first shade of the second main dialect: its ink is that group's.
+    const a = patternImage('rg-4', PALETTES.kekfesto, 2)!;
+    const b = renderPattern(
+      PALETTES.kekfesto.patternKinds[0],
+      PALETTES.kekfesto.patternInks[1],
+      PALETTES.kekfesto.patternOpacity,
+      2,
+      PALETTES.kekfesto.motifScale,
+    );
+    expect(a.data).toEqual(b.data);
   });
 });
