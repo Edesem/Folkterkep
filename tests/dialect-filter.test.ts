@@ -87,7 +87,9 @@ describe('renderDialectFilters', () => {
 
   it('lists the main dialects with villages, with their village counts, then the isolates', () => {
     const ul = render();
-    const names = [...ul.querySelectorAll(':scope > li > .group-row .dialect-name, :scope > li > .isolates .dialect-name')];
+    const names = [
+      ...ul.querySelectorAll(':scope > li > .group-row .dialect-name, :scope > li > .isolates .dialect-name'),
+    ];
     expect(names.map((el) => el.textContent)).toEqual(['Danubian dialect', 'Transylvanian dialect', 'Isolates']);
     const counts = [...ul.querySelectorAll('.group-label .dialect-count')].map((el) => el.textContent);
     expect(counts).toEqual(['1', '2']);
@@ -118,7 +120,9 @@ describe('renderDialectFilters', () => {
   it('leaves out the isolates when no village is one, unless they are ticked', () => {
     const withoutIsolates = pool.filter((v) => v.dialects.length);
     expect(render({ pool: withoutIsolates }).querySelector(`input[value="${ISOLATES}"]`)).toBeNull();
-    expect(render({ pool: withoutIsolates, selected: new Set([ISOLATES]) }).querySelector(`input[value="${ISOLATES}"]`)).not.toBeNull();
+    expect(
+      render({ pool: withoutIsolates, selected: new Set([ISOLATES]) }).querySelector(`input[value="${ISOLATES}"]`),
+    ).not.toBeNull();
   });
 
   it('uses the current language', () => {

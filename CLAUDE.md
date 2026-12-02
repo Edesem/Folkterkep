@@ -132,18 +132,23 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 1. **Keep `src/main.ts` thin.** Put any new decision logic (what to show, what to select, what to
    frame) in `src/lib/` as a pure function with a test, and call it from `main.ts`. Do not add more
    module-level `let` state to `main.ts`. It already has about ten loosely related flags
-   (`ready`, `dataReady`, `audioOnly`, `openIndex`, `openGroup`, …) whose interactions no test
-   covers, so a bug there is found only by manual review.
+   (`ready`, `dataReady`, `audioOnly`, `openId`, `openGroup`, …) whose interactions no test
+   covers, so a bug there is found only by manual review. A `max-lines` lint ratchet on
+   `src/main.ts` (in `eslint.config.js`) enforces this. Lower its `max` when you move code out;
+   never raise it. `src/lib/dialect-filter.ts` shows the pattern.
 2. **Refer to villages by id, never by array index.** An index into `shown` goes stale whenever a
-   filter changes. Comments in `main.ts` already work around this twice (`applyFilter`, `shownIndex`).
+   filter changes. `main.ts` keeps the open village as `openId` and resolves map dots with `villageOf`.
 3. **One source of truth per constant.** Export layer ids, palette values and layout sizes from one
    module and import them everywhere else. Follow the `REGION_LAYERS` pattern in `src/lib/style.ts`.
-   Do not repeat a string layer id or a pixel size that the CSS also defines.
+   Do not repeat a string layer id or a pixel size that the CSS also defines. Layout sizes live in
+   `src/lib/layout.ts`, and `tests/layout.test.ts` checks them against `style.css`. Countries live
+   in `src/lib/countries.ts`, shared by the app and the pipeline.
 4. **Generated data must match the code.** If you change anything the pipeline reads (sub-region ids
    or tags in `dialects.ts`, `SHADES_PER_GROUP` or `SHADE_CONFUSABLE` in `style.ts`, `rivers.ts`,
    `MAP_BOUNDS`), run the matching `npm run data:*` step and commit the regenerated files in the same
    PR. Each committed data file should have a test that reads it and checks it against the code,
-   like `tests/dialects.test.ts` and `tests/rivers.test.ts`.
+   like `tests/dialects.test.ts`, `tests/dialects-data.test.ts`, `tests/rivers.test.ts` and
+   `tests/countries.test.ts`.
 5. **Treat every fetched file as untrusted input.** Check `res.ok`, handle failure so the user can
    see it (for example, a message in the sidebar), and narrow `any` JSON to typed data at the
    boundary. Never let a missing optional layer stop the core map from working.
@@ -171,29 +176,10 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 
 Fix these when you work in the area, or as their own task. Remove an entry when it is fixed.
 
-- **`main.ts` is a 600+ line module with no tests.** Pull out, in this order: (a) pure decisions
-  (`visibleRegions`, the main-dialect tick logic in the `#dialects` change handler, the
-  "film to scroll back to" logic in the sound switch) into `src/lib/` with tests; (b) UI
-  sections (search combobox, panel and player, filter list, HTML labels) into their own modules
-  that take their dependencies as parameters.
-- **`openIndex` is an index into `shown`.** Replace it with the open village's id (rule 2).
-- **Duplicated constants.**
-  - `HISTORIC_LAYERS` in `main.ts` repeats layer ids from `style.ts` and has no test. Export it
-    from `style.ts`, as `REGION_LAYERS` is.
-  - Layout numbers in `main.ts` copy `style.css` by hand: `332`/`340` (desktop `#sidebar`, 300 px
-    plus 16 px margins), `396` (desktop `#panel`, 380 px plus 16 px), `640` (the phone
-    `@media (max-width: 640px)` breakpoint, also used as `innerWidth > 640`) and `196` (the height
-    of the collapsed title card on phones).
-  - The `prefers-reduced-motion` check is repeated in `frameVillages` and `goToVillage`.
-  - The country code tables are repeated in `i18n.ts`, `scripts/lib/geocode.ts` and
-    `scripts/build-data.ts`.
-  - Capitalisation is repeated: `capitalise` in `i18n.ts` and `title` in `panel.ts`.
-- **`dialects.geojson` has no contract test.** Nothing checks that its `dialect`, `group` and
-  `color` values still match `DIALECT_GROUPS` and the palette. If you rename a sub-region id
-  without running `npm run data:regions`, its region silently disappears from the map.
-- **`dialects.geojson` is requested and parsed twice**: once as a map source in `buildStyle` and
-  again by `addDialectRegions` for the labels.
-- **Dead code:** `ARCHIVE_URL` in `src/config.ts` is unused (`archiveBase()` in `i18n.ts` replaced it).
+- **`main.ts` still holds the UI sections.** Its pure decisions have moved to `src/lib/`. What is
+  left is (b): split the search combobox, the panel and player, and the HTML map labels into
+  their own modules that take their dependencies (the map, the state) as parameters, with
+  happy-dom tests. Lower the `max-lines` ratchet as you go.
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
   single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes
   past the limit, split the code.
