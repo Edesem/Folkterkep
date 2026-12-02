@@ -139,13 +139,15 @@ const LOCAL_CAPITALS: Record<string, string> = { Belgrade: 'Beograd', Bucharest:
 
 /**
  * Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in
- * Hungarian, with the present-day name in the local language.
+ * Hungarian, with the present-day name in the local language, and the English name for those
+ * outside the kingdom (`inKingdom` false).
  */
 export function pickCities(
   fc: FC<NEPlace['properties'], Point>,
   bounds: Bounds,
   minPop: number,
-): FC<{ name: string; local: string; pop: number }, Point> {
+  inKingdom: (pos: Pos) => boolean = () => true,
+): FC<{ name: string; local: string; en?: string; pop: number }, Point> {
   return {
     type: 'FeatureCollection',
     features: fc.features
@@ -159,6 +161,8 @@ export function pickCities(
             // A Hungarian name that only lengthens the present-day one (Klagenfurt am Wörthersee) is the same name.
             name: hu.startsWith(`${local} `) ? local : hu,
             local,
+            // Outside the kingdom the English page names a city in English (Vienna, Bucharest).
+            ...(!inKingdom(f.geometry.coordinates) && { en: f.properties.NAME_EN || f.properties.NAME }),
             pop: f.properties.POP_MAX,
           },
           geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates.map(round) },
@@ -220,4 +224,20 @@ export function pickLakes(
     }
   }
   return { type: 'FeatureCollection', features };
+}
+
+/** Whether a ring (closed, [lon, lat]) contains the point: ray casting. */
+function ringContains([x, y]: Pos, ring: Pos[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Whether a point lies in a MultiPolygon: inside a polygon's outer ring and in none of its holes. */
+export function insideMultiPolygon(pos: Pos, polygons: Pos[][][]): boolean {
+  return polygons.some(([outer, ...holes]) => ringContains(pos, outer) && !holes.some((h) => ringContains(pos, h)));
 }

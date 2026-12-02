@@ -108,10 +108,26 @@ describe('addCityLabels', () => {
     expect(placed[0].anchor).toBe('left');
   });
 
+  it('names a city outside the kingdom in English for the English page, in Hungarian for the Hungarian one', () => {
+    const { labels, placed } = setup();
+    addCityLabels(
+      labels,
+      points<CityProps>([
+        { name: 'Bécs', local: 'Wien', en: 'Vienna', pop: 2_000_000 },
+        { name: 'Zágráb', local: 'Zagreb', en: 'Zagreb', pop: 700_000 },
+      ]),
+    );
+    const block = (i: number, lang: string) => placed[i].el.querySelector(`.city-names[data-lang="${lang}"]`)!;
+    expect(block(0, 'hu').textContent).toBe('BécsWien');
+    expect(block(0, 'en').textContent).toBe('ViennaWien');
+    expect(block(1, 'hu').textContent).toBe('ZágrábZagreb');
+    expect(block(1, 'en').querySelector('.city-local')).toBeNull();
+  });
+
   it('escapes city names', () => {
     const { labels, placed } = setup();
-    addCityLabels(labels, points<CityProps>([{ name: '<b>x</b>', local: '<i>y</i>', pop: 1 }]));
-    expect(placed[0].el.querySelector('b, i')).toBeNull();
+    addCityLabels(labels, points<CityProps>([{ name: '<b>x</b>', local: '<i>y</i>', en: '<u>z</u>', pop: 1 }]));
+    expect(placed[0].el.querySelector('b, i, u')).toBeNull();
   });
 });
 

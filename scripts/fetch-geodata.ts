@@ -5,7 +5,7 @@
  *   river-labels.geojson – where to label each of those rivers
  *   lakes.geojson    – lakes such as the Balaton, Fertő and Tisza-tó (Natural Earth lakes, global + Europe)
  *   borders.geojson  – present-day country borders (Natural Earth admin-0 boundary lines)
- *   cities.geojson   – major cities, labelled in Hungarian (Natural Earth populated places)
+ *   cities.geojson   – major cities, labelled in Hungarian, outside the kingdom also in English (Natural Earth populated places)
  *   historic.geojson – the Kingdom of Hungary before 1918, incl. Croatia-Slavonia (HistoGIS)
  *
  * `npm run data:geo -- rivers` rebuilds only the two river files.
@@ -17,6 +17,7 @@ import {
   featuresInBounds,
   osmRiversToGeoJSON,
   pickCities,
+  insideMultiPolygon,
   pickLakes,
   simplifyLine,
   type Feature,
@@ -130,14 +131,6 @@ const countries = {
 };
 write('countries.geojson', simplifyFC(countries, 0.003));
 
-write(
-  'cities.geojson',
-  pickCities(
-    await getJson<FC<NEPlace['properties'], Point>>(`${NE}ne_10m_populated_places.geojson`),
-    MAP_BOUNDS,
-    90_000,
-  ),
-);
 /*
  * HistoGIS (Austrian Academy of Sciences, CC BY 4.0): Anna Piechl / Peter Paul Marckhgott-Sanabria,
  * "Austro-Hungarian Empire Entities 1910" (Transleithania = the Lands of the Crown of Saint Stephen)
@@ -165,3 +158,13 @@ const MASK_FRAME: [[number, number], [number, number]] = [
   [42, 60],
 ];
 write('historic.geojson', historicLayers(transleithania, hungaryProper, MASK_FRAME));
+// Cities outside Hungary proper (Vienna, Bucharest, and Zagreb in Croatia-Slavonia) get English names too.
+write(
+  'cities.geojson',
+  pickCities(
+    await getJson<FC<NEPlace['properties'], Point>>(`${NE}ne_10m_populated_places.geojson`),
+    MAP_BOUNDS,
+    90_000,
+    (pos) => insideMultiPolygon(pos, hungaryProper.coordinates),
+  ),
+);
