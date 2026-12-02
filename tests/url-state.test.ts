@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { parseUrlState, writeUrlState, type UrlState } from '../src/lib/url-state';
 
 const known = new Set(['kalotaszeg', 'mezoseg']);
-const empty: UrlState = { village: null, dialects: [], sound: false, film: null };
+const types = new Set(['legényes', 'csárdás']);
+const empty: UrlState = { village: null, dialects: [], sound: false, type: null, film: null };
 
 describe('parseUrlState', () => {
   it('reads nothing from a plain address', () => {
@@ -15,8 +16,15 @@ describe('parseUrlState', () => {
       village: 'Szék|Sic|ROU',
       dialects: ['kalotaszeg', 'mezoseg'],
       sound: true,
+      type: null,
       film: 'PHWyq2qqiYg',
     });
+  });
+
+  it('reads a dance type the data has, and ignores one it does not', () => {
+    expect(parseUrlState('?type=leg%C3%A9nyes', known, types).type).toBe('legényes');
+    expect(parseUrlState('?type=tango', known, types).type).toBeNull();
+    expect(parseUrlState('?type=legényes', known).type).toBeNull();
   });
 
   it('drops dialects the data does not have, and repeats', () => {
@@ -35,18 +43,27 @@ describe('writeUrlState', () => {
       village: 'Szék|Sic|ROU',
       dialects: ['mezoseg'],
       sound: true,
+      type: 'csárdás',
       film: 'PHWyq2qqiYg',
     });
-    expect(q).toBe('?lang=hu&theme=kekfesto&v=Sz%C3%A9k%7CSic%7CROU&d=mezoseg&sound=1&film=PHWyq2qqiYg');
+    expect(q).toBe(
+      '?lang=hu&theme=kekfesto&v=Sz%C3%A9k%7CSic%7CROU&d=mezoseg&sound=1&type=cs%C3%A1rd%C3%A1s&film=PHWyq2qqiYg',
+    );
   });
 
   it('leaves out what is not set, down to an empty query', () => {
-    expect(writeUrlState('?v=x&d=a&sound=1&film=y', empty)).toBe('');
+    expect(writeUrlState('?v=x&d=a&sound=1&type=t&film=y', empty)).toBe('');
     expect(writeUrlState('?lang=en&film=y', { ...empty, village: 'a' })).toBe('?lang=en&v=a');
   });
 
   it('round-trips', () => {
-    const s: UrlState = { village: 'Méra|Mera|ROU', dialects: ['kalotaszeg', 'mezoseg'], sound: false, film: 'x-1_Y' };
-    expect(parseUrlState(writeUrlState('', s), known)).toEqual(s);
+    const s: UrlState = {
+      village: 'Méra|Mera|ROU',
+      dialects: ['kalotaszeg', 'mezoseg'],
+      sound: false,
+      type: 'legényes',
+      film: 'x-1_Y',
+    };
+    expect(parseUrlState(writeUrlState('', s), known, types)).toEqual(s);
   });
 });
