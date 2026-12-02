@@ -802,6 +802,32 @@ a:focus-visible,
   border: 0;
   display: block;
 }
+/* Previous and next film of the open village, under the film. */
+.player-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.step {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.step:disabled {
+  visibility: hidden;
+}
+.take {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
 #player-caption {
   /* No margin here: an ID rule would beat the themes' .record-card margins. */
   color: var(--muted);

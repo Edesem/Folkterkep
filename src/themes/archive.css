@@ -350,7 +350,10 @@ html[data-theme='archive'] .player-frame {
   width: min(1100px, 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  grid-template-areas: 'film card';
+  grid-template-areas:
+    'film card'
+    'nav card';
+  align-content: center;
   align-items: center;
   gap: 0;
   background: var(--grain), var(--card);
@@ -557,6 +560,7 @@ html[data-theme='archive'] .maplibregl-ctrl-attrib-button {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'film'
+      'nav'
       'card';
     padding: 10px;
   }
@@ -569,4 +573,11 @@ html[data-theme='archive'] .maplibregl-ctrl-attrib-button {
       0 0 0 6px var(--video-bg),
       0 0 0 7px #000;
   }
+}
+
+/* Previous and next film: a row under the film, beside or above the record card. */
+html[data-theme='archive'] .player-nav {
+  grid-area: nav;
+  align-self: start;
+  margin: 0 11px 11px;
 }

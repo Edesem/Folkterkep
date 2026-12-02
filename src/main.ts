@@ -361,15 +361,9 @@ function closePanel() {
 $('panel-close').addEventListener('click', closePanel);
 
 /* ---------- in-page video player (src/player.ts) ---------- */
-const player = createPlayer(syncUrl);
+// Plays a film clicked in the panel, and steps through the panel's films (Previous, Next).
+const player = createPlayer(syncUrl, $('panel-body'), (a) => playFilm(a.dataset.youtube!, a));
 hideBrokenImages($('panel-body'));
-
-$('panel-body').addEventListener('click', (e) => {
-  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.video');
-  if (!a?.dataset.youtube || e.metaKey || e.ctrlKey) return;
-  e.preventDefault();
-  playFilm(a.dataset.youtube, a);
-});
 
 /** Play a film of the open village, with its record card; focus goes back to its link in the panel on close. */
 const filmLink = (youtube: string) => $('panel-body').querySelector<HTMLElement>(`a.video[data-youtube="${youtube}"]`);
