@@ -101,9 +101,6 @@ export function groupByVillage(dances: Dance[]): VillageGroup[] {
   return [...map.values()];
 }
 
-/** Archive place names that are regions, not villages: they would draw a village dot in the wrong place. */
-const NOT_VILLAGES = new Set(['Orava', 'Spiš']);
-
 /**
  * Present-day names the archive gets wrong for every film of a village, so no film can settle them:
  * Farkaslaka is Lupeni (the archive pairs it with its neighbours Corund and Ghindari), and
@@ -115,8 +112,7 @@ const LOCAL_NAME_FIXES: Record<string, string> = { Farkaslaka: 'Lupeni', Nádasd
  * The archive sorts each location field of a multi-village film on its own, so pairing them by
  * position can give a village another village's present-day name (Farkaslaka with Corund, Korond
  * with Lupeni). Re-pair such films using the place each Hungarian name has in single-village films
- * (the most common one), when the film lists that present-day name too. Regions that are not
- * villages are dropped.
+ * (the most common one), when the film lists that present-day name too.
  */
 export function repairPlaces(dances: Dance[]): Dance[] {
   const seen = new Map<string, Map<string, { place: Place; n: number }>>();
@@ -132,13 +128,15 @@ export function repairPlaces(dances: Dance[]): Dance[] {
     [...seen].map(([hu, variants]) => [hu, [...variants.values()].sort((a, b) => b.n - a.n)[0].place]),
   );
   return dances.map((d) => {
-    const places = d.places.filter((p) => !NOT_VILLAGES.has(p.hu));
+    const places = d.places;
     const locals = new Set(places.map((p) => p.local));
+    const countries = new Set(places.map((p) => p.country));
     // Fewer present-day names than Hungarian ones: the last one was repeated for the rest (see `at`).
     const short = locals.size < places.length;
     const repaired = places.map((p) => {
       const k = places.length > 1 ? known.get(p.hu) : undefined;
-      const q = k && (locals.has(k.local) || short) ? { ...k } : p;
+      // Only within the countries the film gives: Orava and Spiš lie on both sides of a border.
+      const q = k && countries.has(k.country) && (locals.has(k.local) || short) ? { ...k } : p;
       const local = LOCAL_NAME_FIXES[q.hu];
       return local ? { ...q, local } : q;
     });
