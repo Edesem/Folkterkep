@@ -38,14 +38,18 @@ export function createMapLabels(place: PlaceLabel): MapLabels {
   };
 }
 
-/** Big cities beat everything but dialect names; other towns rank by population (in thousands). */
+/**
+ * Cities in Hungarian, with the present-day name below. Big cities beat everything but dialect names;
+ * other towns rank by population (in thousands).
+ */
 export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps, PointGeometry>): void {
   for (const f of fc.features) {
     const { name, local, pop } = f.properties;
     const el = document.createElement('div');
     el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
-    el.innerHTML = `<span class="city-dot"></span><span class="city-name">${esc(name)}</span>`;
-    if (local && local !== name) el.title = local;
+    // The Hungarian name, and below it the present-day one when it differs (Kolozsvár, Cluj-Napoca).
+    const today = local && local !== name ? `<span class="city-local">${esc(local)}</span>` : '';
+    el.innerHTML = `<span class="city-dot"></span><span class="city-names"><span class="city-name">${esc(name)}</span>${today}</span>`;
     labels.add(el, pop >= 500_000 ? 5000 : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
   }
 }

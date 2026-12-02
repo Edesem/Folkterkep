@@ -126,9 +126,21 @@ export function featuresInBounds<P, G extends Geometry>(fc: FC<P, G>, bounds: Bo
   };
 }
 
-export type NEPlace = Feature<{ NAME: string; NAME_HU?: string | null; POP_MAX: number }, Point>;
+export type NEPlace = Feature<
+  { NAME: string; NAME_EN?: string | null; NAME_HU?: string | null; POP_MAX: number },
+  Point
+>;
 
-/** Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in Hungarian. */
+/**
+ * Natural Earth's English name is the present-day name in the local language with its diacritics
+ * (Târgu Mureș, where `NAME` has Tirgu Mures), except for these capitals, which English names its own way.
+ */
+const LOCAL_CAPITALS: Record<string, string> = { Belgrade: 'Beograd', Bucharest: 'București', Vienna: 'Wien' };
+
+/**
+ * Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in
+ * Hungarian, with the present-day name in the local language.
+ */
 export function pickCities(
   fc: FC<NEPlace['properties'], Point>,
   bounds: Bounds,
@@ -138,15 +150,20 @@ export function pickCities(
     type: 'FeatureCollection',
     features: fc.features
       .filter((f) => f.properties.POP_MAX >= minPop && inside(f.geometry.coordinates, bounds))
-      .map((f) => ({
-        type: 'Feature' as const,
-        properties: {
-          name: f.properties.NAME_HU || f.properties.NAME,
-          local: f.properties.NAME,
-          pop: f.properties.POP_MAX,
-        },
-        geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates.map(round) },
-      })),
+      .map((f) => {
+        const local = LOCAL_CAPITALS[f.properties.NAME] ?? (f.properties.NAME_EN || f.properties.NAME);
+        const hu = f.properties.NAME_HU || f.properties.NAME;
+        return {
+          type: 'Feature' as const,
+          properties: {
+            // A Hungarian name that only lengthens the present-day one (Klagenfurt am Wörthersee) is the same name.
+            name: hu.startsWith(`${local} `) ? local : hu,
+            local,
+            pop: f.properties.POP_MAX,
+          },
+          geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates.map(round) },
+        };
+      }),
   };
 }
 

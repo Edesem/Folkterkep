@@ -931,6 +931,26 @@ body.zoomed-out .region-label {
   white-space: nowrap;
   letter-spacing: 0.02em;
 }
+/* The present-day name below the Hungarian one; an empty line of the same height above keeps the
+   Hungarian name level with the dot. */
+.city-names {
+  display: flex;
+  flex-direction: column;
+}
+.city-names:has(.city-local)::before {
+  content: '';
+  height: 11px;
+}
+.city-local {
+  font: 500 10px/11px var(--sans);
+  color: var(--city);
+  opacity: 0.85;
+  text-shadow:
+    0 0 3px var(--halo-soft),
+    0 0 3px var(--halo-soft),
+    0 0 6px var(--halo-soft);
+  white-space: nowrap;
+}
 .city-major .city-name {
   font-size: 13px;
   font-weight: 500;
