@@ -183,3 +183,15 @@ describe('the pre-paint script in index.html', () => {
     expect(ui).toContain("get('theme') || location.hash");
   });
 });
+
+describe('Kékfestő dialect regions on the indigo ground', () => {
+  const p = PALETTES.kekfesto;
+  const land = rgb(p.land);
+  it('use no hue close to the ground, so a region never melts into it', () => {
+    for (const c of p.shades.flat()) expect(hueGap(hue(rgb(c)), hue(land)), c).toBeGreaterThanOrEqual(30);
+  });
+  it('are edged in inks of at least 3:1 against the ground, drawn wide enough to read', () => {
+    for (const ink of p.patternInks) expect(contrast(rgb(ink), land), ink).toBeGreaterThanOrEqual(3);
+    expect(p.outlineScale).toBeGreaterThanOrEqual(1.5);
+  });
+});
