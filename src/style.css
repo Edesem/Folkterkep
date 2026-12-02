@@ -1296,7 +1296,8 @@ body.villages-far .village-label {
     padding-inline: 12px;
   }
   .dialect,
-  .legend-row.toggle {
+  .legend-row.toggle,
+  .layers summary {
     min-height: 44px;
   }
   .icon-btn {
