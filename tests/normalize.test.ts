@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDance, groupByVillage, mergeSamePlace, repairPlaces } from '../scripts/lib/normalize';
+import { parseDance, groupByVillage, mergeSamePlace, repairPlaces, spreadSamePoint } from '../scripts/lib/normalize';
 
 const lvl = (...names: string[]) => ({ level_1: names.map((name, i) => ({ id: i, name })) });
 
@@ -248,6 +248,19 @@ describe('mergeSamePlace', () => {
     expect(mergeSamePlace([v('Elek', 'Elek', 3), v('Kincses', 'Elek', 1)])).toHaveLength(2);
   });
 
+  it('treats names that differ only in the spaces around a dash as one name', () => {
+    const merged = mergeSamePlace([v('Szádvárborsa-Borzova', 'B', 5), v('Szádvárborsa - Borzova', 'C', 2)]);
+    expect(merged.map((x) => `${x.hu}:${x.dances.length}`)).toEqual(['Szádvárborsa-Borzova:7']);
+    expect(mergeSamePlace([v('A – B', 'B', 1), v('A-B', 'B', 2)])).toHaveLength(1);
+  });
+
+  it('treats names one letter apart as one name (an old spelling), but not more', () => {
+    expect(mergeSamePlace([v('Lipót', 'Lipót', 6), v('Lipótt', 'Lipótt', 2)]).map((x) => x.hu)).toEqual(['Lipót']);
+    expect(mergeSamePlace([v('Pienini', 'Pienini', 1), v('Pieniny', 'Pieniny', 1)])).toHaveLength(1);
+    expect(mergeSamePlace([v('Kiskálló', 'Nagykálló', 3), v('Nagykálló', 'Nagykálló', 2)])).toHaveLength(2);
+    expect(mergeSamePlace([v('Arak', 'Halászi', 3), v('Arka', 'Halászi', 2)])).toHaveLength(2);
+  });
+
   it('lists a film once when it names both spellings of the village', () => {
     const merged = mergeSamePlace([v('A', 'A', 2), v('A', 'B', 1)].map((x) => ({ ...x, dances: [{ id: 'same' }] })));
     expect(merged[0].dances).toEqual([{ id: 'same' }]);
@@ -260,5 +273,39 @@ describe('mergeSamePlace', () => {
       { ...v('A', 'C', 1), dialects: ['Y'] },
     ]);
     expect(merged[0].dialects).toEqual(['X', 'Y']);
+  });
+});
+
+describe('spreadSamePoint', () => {
+  const v = (hu: string, films: number, lat = 46.5, lon = 23.4) => ({
+    hu,
+    lat,
+    lon,
+    dances: Array.from({ length: films }, (_, i) => ({ id: `${hu}.${i}` })),
+  });
+  const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
+    6371 *
+    Math.hypot(
+      ((b.lon - a.lon) * Math.PI * Math.cos((a.lat * Math.PI) / 180)) / 180,
+      ((b.lat - a.lat) * Math.PI) / 180,
+    );
+
+  it('keeps the village with the most films on a shared point and rings the others around it', () => {
+    const out = spreadSamePoint([v('Hidegségpatak', 12), v('Gyimesközéplok', 53), v('Setétpataka', 10)], 1.2);
+    const at = Object.fromEntries(out.map((x) => [x.hu, x]));
+    expect([at.Gyimesközéplok.lat, at.Gyimesközéplok.lon]).toEqual([46.5, 23.4]);
+    for (const hu of ['Hidegségpatak', 'Setétpataka']) expect(km(at.Gyimesközéplok, at[hu])).toBeCloseTo(1.2, 1);
+    expect(km(at.Hidegségpatak, at.Setétpataka)).toBeGreaterThan(1.5);
+    expect(out.map((x) => x.hu)).toEqual(['Hidegségpatak', 'Gyimesközéplok', 'Setétpataka']);
+  });
+
+  it('leaves villages on points of their own where they are', () => {
+    const lone = [v('A', 1), v('B', 1, 46.6)];
+    expect(spreadSamePoint(lone, 1.2)).toEqual(lone);
+  });
+
+  it('places the same way on every run', () => {
+    const group = () => [v('A', 2), v('B', 1), v('C', 1)];
+    expect(spreadSamePoint(group(), 1.2)).toEqual(spreadSamePoint(group().reverse(), 1.2).reverse());
   });
 });

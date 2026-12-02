@@ -11,7 +11,14 @@ import { MAP_BOUNDS } from '../src/config';
 import { GEONAMES_COUNTRIES } from '../src/lib/countries';
 import type { Village } from '../src/types';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
-import { groupByVillage, mergeSamePlace, parseDance, repairPlaces, type RawDance } from './lib/normalize';
+import {
+  groupByVillage,
+  mergeSamePlace,
+  parseDance,
+  repairPlaces,
+  spreadSamePoint,
+  type RawDance,
+} from './lib/normalize';
 
 const GN_DIR = 'data/raw/geonames';
 
@@ -66,7 +73,9 @@ for (const g of groups) {
     dances: g.dances.map(({ places: _places, ...d }) => d),
   });
 }
-const merged = mergeSamePlace(villages);
+/** How far apart, in km, dots that would share one point are spread (see spreadSamePoint). */
+const SPREAD_KM = 1.2;
+const merged = spreadSamePoint(mergeSamePlace(villages), SPREAD_KM);
 merged.sort((a, b) => a.hu.localeCompare(b.hu, 'hu'));
 
 const missing = unresolved.map((p) => `${p.hu}|${p.local}|${p.country}`).filter((k) => !overrides[k]);

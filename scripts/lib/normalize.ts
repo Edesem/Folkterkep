@@ -165,6 +165,28 @@ const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }): n
 /** Records closer than this with the same Hungarian name are one village spelt two ways. */
 const SAME_PLACE_KM = 2;
 
+/** Whether `a` becomes `b` by adding, dropping or changing at most one letter. */
+const oneLetterApart = (a: string, b: string): boolean => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const rest = (x: string, skip: number) => x.slice(i + skip);
+  return rest(a, 1) === rest(b, 1) || rest(a, 1) === rest(b, 0) || rest(a, 0) === rest(b, 1);
+};
+
+/** Shorter names are too alike to merge on one differing letter. */
+const MIN_SPELLING_VARIANT_LENGTH = 5;
+
+/**
+ * Names of one place: they differ only in the spaces around a dash (Szádvárborsa - Borzova,
+ * Szádvárborsa-Borzova) or, in names of 5 letters or more, in one letter (Lipót, the old spelling Lipótt).
+ */
+const sameName = (a: string, b: string): boolean => {
+  const norm = (x: string) => x.replace(/\s*[-–—]\s*/g, '-');
+  const [x, y] = [norm(a), norm(b)];
+  return x === y || (Math.min(x.length, y.length) >= MIN_SPELLING_VARIANT_LENGTH && oneLetterApart(x, y));
+};
+
 /**
  * Merge records of one Hungarian name that sit on the same point (the archive spells the present-day
  * name two ways: Luna and Lunca de Jos, Magyarpalatka and Pălatca) into the one with the most films,
@@ -175,7 +197,7 @@ export function mergeSamePlace<
 >(villages: V[]): V[] {
   const groups: V[][] = [];
   for (const v of villages) {
-    const g = groups.find((x) => x[0].hu === v.hu && km(x[0], v) < SAME_PLACE_KM);
+    const g = groups.find((x) => sameName(x[0].hu, v.hu) && km(x[0], v) < SAME_PLACE_KM);
     if (g) g.push(v);
     else groups.push([v]);
   }
@@ -190,4 +212,43 @@ export function mergeSamePlace<
       dances: [...new Map(all.flatMap((v) => v.dances).map((d) => [d.id, d])).values()],
     };
   });
+}
+
+/** Records closer than this sit on one point: one dot would hide the others. */
+const SAME_POINT_KM = 0.05;
+
+/** Degrees of latitude per km. */
+const LAT_PER_KM = 180 / (Math.PI * 6371);
+
+/**
+ * Different villages the archive places on one point (hamlets on their municipality's point:
+ * Hidegségpatak and Setétpataka on Gyimesközéplok) would share one dot, so only one could be
+ * clicked. Keep the one with the most films on the point and ring the others around it, `radiusKm`
+ * away, starting north and going clockwise. The order (most films, then name) makes every run
+ * place them the same way.
+ */
+export function spreadSamePoint<V extends { hu: string; lat: number; lon: number; dances: unknown[] }>(
+  villages: V[],
+  radiusKm: number,
+): V[] {
+  const groups: V[][] = [];
+  for (const v of villages) {
+    const g = groups.find((x) => km(x[0], v) < SAME_POINT_KM);
+    if (g) g.push(v);
+    else groups.push([v]);
+  }
+  const moved = new Map<V, V>();
+  for (const g of groups) {
+    if (g.length < 2) continue;
+    const [centre, ...ring] = [...g].sort(
+      (a, b) => b.dances.length - a.dances.length || a.hu.localeCompare(b.hu, 'hu'),
+    );
+    ring.forEach((v, i) => {
+      const angle = (2 * Math.PI * i) / ring.length;
+      const lat = centre.lat + radiusKm * Math.cos(angle) * LAT_PER_KM;
+      const lon = centre.lon + (radiusKm * Math.sin(angle) * LAT_PER_KM) / Math.cos((centre.lat * Math.PI) / 180);
+      moved.set(v, { ...v, lat: Number(lat.toFixed(5)), lon: Number(lon.toFixed(5)) });
+    });
+  }
+  return villages.map((v) => moved.get(v) ?? v);
 }
