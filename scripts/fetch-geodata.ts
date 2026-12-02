@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { MAP_BOUNDS } from '../src/config';
 import { featuresInBounds, osmRiversToGeoJSON, pickCities, pickLakes, simplifyLine, type FC } from './lib/geo';
 import { historicLayers } from './lib/historic';
-import { pickRivers } from './lib/rivers';
+import { pickRivers, riverNames } from './lib/rivers';
 
 const NE = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/';
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -39,7 +39,9 @@ function simplifyFC(fc: FC<any, any>, tol: number) {
 
 async function rivers() {
   try {
-    const q = `[out:json][timeout:900][maxsize:1073741824][bbox:${s},${w},${n},${e}];way[waterway=river];out tags geom qt;`;
+    // Only the listed rivers, by Hungarian or local name (the names hold no regex metacharacters).
+    const names = riverNames().join('|');
+    const q = `[out:json][timeout:900][bbox:${s},${w},${n},${e}];way[waterway=river][~"^name(:hu)?$"~"^(${names})$"];out tags geom qt;`;
     const osm = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: q }) });
     console.log(`rivers: ${osm.elements.length} OSM ways`);
     return { fc: osmRiversToGeoJSON(osm, 0.002), source: 'OpenStreetMap' };
@@ -63,7 +65,7 @@ const write = (name: string, data: unknown) => {
 };
 
 const r = await rivers();
-const picked = pickRivers(r.fc);
+const picked = pickRivers(r.fc, { endpoints: r.source === 'Natural Earth' });
 write('rivers.geojson', picked.lines);
 write('river-labels.geojson', picked.labels);
 console.log(`rivers: kept ${picked.lines.features.map((f) => f.properties.name).join(', ')}`);if (process.argv.includes('rivers')) process.exit(0);

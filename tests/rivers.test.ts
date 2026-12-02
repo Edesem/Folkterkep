@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { IMPORTANT_RIVERS, pickRivers, type River } from '../scripts/lib/rivers';
+import { IMPORTANT_RIVERS, pickRivers, riverNames, type River } from '../scripts/lib/rivers';
 
 type Props = { name: string | null; local: string | null };
 const line = (name: string | null, coordinates: number[][], local: string | null = name) =>
@@ -16,26 +16,30 @@ describe('pickRivers', () => {
   ];
 
   it('drops rivers that are not on the list', () => {
-    const out = pickRivers(fc(line('Nitra', [[18, 48], [18.5, 48.5]]), line('Mures', [[22, 46], [23, 47]])), rivers);
+    const out = pickRivers(fc(line('Nitra', [[18, 48], [18.5, 48.5]]), line('Mures', [[22, 46], [23, 47]])), { rivers });
     expect(out.lines.features.map((f) => f.properties)).toEqual([{ name: 'Maros', local: 'Mureș', major: false }]);
   });
 
   it('recognises an unnamed line by its endpoint, but never a named one', () => {
-    const out = pickRivers(fc(line(null, [[24, 48], [20, 46]]), line('Bârlad', [[24, 48], [25, 47]])), rivers);
+    const out = pickRivers(fc(line(null, [[24, 48], [20, 46]]), line('Bârlad', [[24, 48], [25, 47]])), { rivers, endpoints: true });
     expect(out.lines.features).toHaveLength(1);
     expect(out.lines.features[0].properties).toEqual({ name: 'Tisza', local: null, major: true });
     expect(out.lines.features[0].geometry.coordinates).toEqual([[[24, 48], [20, 46]]]);
   });
 
-  it('splits one source line between two rivers by longitude', () => {
-    const out = pickRivers(fc(line('Mur', [[15, 47], [16, 46.5], [17.5, 46], [19, 45.5]])), rivers);
+  it('leaves the endpoint rules off unless asked (they are for Natural Earth only)', () => {
+    expect(pickRivers(fc(line(null, [[24, 48], [20, 46]])), { rivers }).lines.features).toHaveLength(0);
+  });
+
+  it('splits one source line between two rivers by longitude, meeting at the cut', () => {
+    const out = pickRivers(fc(line('Mur', [[15, 47], [16, 46.5], [18, 46], [19, 45.5]])), { rivers });
     const byName = Object.fromEntries(out.lines.features.map((f) => [f.properties.name, f.geometry.coordinates]));
-    expect(byName['Mura']).toEqual([[[15, 47], [16, 46.5]]]);
-    expect(byName['Dráva']).toEqual([[[17.5, 46], [19, 45.5]]]);
+    expect(byName['Mura']).toEqual([[[15, 47], [16, 46.5], [17, 46.25]]]);
+    expect(byName['Dráva']).toEqual([[[17, 46.25], [18, 46], [19, 45.5]]]);
   });
 
   it('puts each label on the river, at the point nearest the hint', () => {
-    const out = pickRivers(fc(line('Maros', [[22, 46], [22.5, 46.5], [23, 47]])), rivers);
+    const out = pickRivers(fc(line('Maros', [[22, 46], [22.5, 46.5], [23, 47]])), { rivers });
     expect(out.labels.features).toEqual([
       { type: 'Feature', properties: { name: 'Maros', local: 'Mureș', major: false }, geometry: { type: 'Point', coordinates: [22.5, 46.5] } },
     ]);
@@ -47,6 +51,10 @@ describe('IMPORTANT_RIVERS', () => {
     const names = IMPORTANT_RIVERS.map((r) => r.name);
     expect(new Set(names).size).toBe(names.length);
     for (const r of IMPORTANT_RIVERS) expect(r.labelAt.length).toBeGreaterThan(0);
+  });
+  it('has names that are safe to put in the Overpass name regex', () => {
+    for (const n of riverNames()) expect(n).not.toMatch(/[.*+?^${}()|[\]\\"]/);
+    expect(riverNames()).toEqual(expect.arrayContaining(['Duna', 'Bodrog', 'Fekete-Körös', 'Aranyos']));
   });
   it('marks only the Danube and the Tisza as major', () => {
     expect(IMPORTANT_RIVERS.filter((r) => r.major).map((r) => r.name)).toEqual(['Duna', 'Tisza']);

@@ -14,7 +14,7 @@ type Pos = number[];
 export interface RiverMatch {
   /** Names the line may carry (Hungarian, local or English). */
   names?: string[];
-  /** An endpoint of the line, for lines without a name. */
+  /** An endpoint of the line, for lines without a name (Natural Earth only: see pickRivers). */
   end?: Pos;
   /** Keep only the stretches inside these longitudes (for a line that runs on into another river). */
   lon?: [number, number];
@@ -40,6 +40,7 @@ export const IMPORTANT_RIVERS: River[] = [
   { name: 'Maros', local: 'Mureș', match: [{ names: ['Maros', 'Mures', 'Mureș'] }], labelAt: [[24.3, 46.6]] },
   { name: 'Küküllő', local: 'Târnava', match: [{ names: ['Küküllő', 'Nagy-Küküllő', 'Kis-Küküllő', 'Târnava'] }, { end: [25.33, 46.59] }], labelAt: [[24.5, 46.25]] },
   // Natural Earth's "Someşul Cald" line is really the Kis-Szamos and the Szamos down to the Tisza.
+  { name: 'Aranyos', local: 'Arieș', match: [{ names: ['Aranyos', 'Arieș'] }], labelAt: [[23.4, 46.5]] },
   { name: 'Szamos', local: 'Someș', match: [{ names: ['Szamos', 'Kis-Szamos', 'Nagy-Szamos', 'Meleg-Szamos', 'Someș', 'Someșul Mare', 'Someşul Cald'] }], labelAt: [[23.2, 47.25]] },
   { name: 'Olt', local: 'Olt', match: [{ names: ['Olt'] }], labelAt: [[25.8, 46.0]] },
   // Moldavian Csángós live along the Szeret and the Tatros.
@@ -48,11 +49,13 @@ export const IMPORTANT_RIVERS: River[] = [
   // Where the Tisza and Transylvanian dialects meet: Bihar, the Körös region, Bánát.
   // Natural Earth's "Crisul Alb" line is the Fehér-Körös and then the Körös to the Tisza.
   { name: 'Körös', local: 'Criș', match: [{ names: ['Körös', 'Körösök', 'Hármas-Körös', 'Fehér-Körös', 'Crisul Alb'] }], labelAt: [[20.8, 46.85]] },
+  { name: 'Fekete-Körös', local: 'Crișul Negru', match: [{ names: ['Fekete-Körös', 'Crișul Negru'] }], labelAt: [[22.0, 46.6]] },
   { name: 'Sebes-Körös', local: 'Crișul Repede', match: [{ names: ['Sebes-Körös', 'Sebes Koros', 'Crișul Repede'] }], labelAt: [[22.3, 46.95]] },
   { name: 'Berettyó', local: 'Barcău', match: [{ names: ['Berettyó', 'Barcău'] }, { end: [22.79, 47.04] }], labelAt: [[21.8, 47.25]] },
   { name: 'Temes', local: 'Timiș', match: [{ names: ['Temes', 'Timiș', 'Timiş'] }], labelAt: [[21.5, 45.5]] },
   { name: 'Béga', local: 'Bega', match: [{ names: ['Béga', 'Bega'] }, { end: [21.65, 46.0] }], labelAt: [[21.4, 45.8]] },
   // Northern Hungary: Palóc lands, Borsod, Abaúj, Mátyusföld, Zoboralja.
+  { name: 'Bodrog', match: [{ names: ['Bodrog'] }], labelAt: [[21.6, 48.25]] },
   { name: 'Sajó', local: 'Slaná', match: [{ names: ['Sajó', 'Slana', 'Slaná'] }], labelAt: [[20.7, 48.3]] },
   { name: 'Hernád', local: 'Hornád', match: [{ names: ['Hernád', 'Hornád'] }], labelAt: [[21.0, 48.4]] },
   { name: 'Zagyva', match: [{ names: ['Zagyva'] }], labelAt: [[19.9, 47.6]] },
@@ -77,23 +80,42 @@ export interface RiverProps { name: string; local: string | null; major: boolean
 const parts = (g: Lines): Pos[][] => (g.type === 'LineString' ? [g.coordinates] : g.coordinates);
 const near = (a: Pos, b: Pos, tol: number) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol;
 
-/** Splits each part into the runs of points whose longitude lies inside [min, max]. */
-function clipLon(lines: Pos[][], [min, max]: [number, number]): Pos[][] {
+/** Every name the list matches on, for asking OpenStreetMap only for these rivers. */
+export const riverNames = (rivers: River[] = IMPORTANT_RIVERS) =>
+  [...new Set(rivers.flatMap((r) => r.match.flatMap((m) => m.names ?? [])))];
+
+const inLon = (p: Pos, [min, max]: [number, number]) => p[0] >= min && p[0] <= max;
+
+/** Where segment a–b crosses longitude x. */
+const crossAt = (a: Pos, b: Pos, x: number): Pos => [x, a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1])];
+
+/**
+ * Splits each part into the runs inside [min, max] longitude. A segment that crosses a bound is
+ * cut at the crossing, so two rivers split at the same longitude still meet.
+ */
+function clipLon(lines: Pos[][], range: [number, number]): Pos[][] {
   const out: Pos[][] = [];
   for (const line of lines) {
     let run: Pos[] = [];
-    for (const p of line) {
-      if (p[0] >= min && p[0] <= max) run.push(p);
-      else { if (run.length > 1) out.push(run); run = []; }
-    }
+    line.forEach((p, i) => {
+      const prev = line[i - 1];
+      if (inLon(p, range)) {
+        if (prev && !inLon(prev, range)) run.push(crossAt(prev, p, prev[0] < range[0] ? range[0] : range[1]));
+        run.push(p);
+      } else if (prev && inLon(prev, range)) {
+        run.push(crossAt(prev, p, p[0] < range[0] ? range[0] : range[1]));
+        if (run.length > 1) out.push(run);
+        run = [];
+      }
+    });
     if (run.length > 1) out.push(run);
   }
   return out;
 }
 
-function matches(m: RiverMatch, names: (string | null)[], lines: Pos[][]): boolean {
+function matches(m: RiverMatch, names: (string | null)[], lines: Pos[][], endpoints: boolean): boolean {
   if (m.names) return names.some((n) => n !== null && m.names!.includes(n));
-  if (m.end) {
+  if (m.end && endpoints) {
     if (names.some((n) => n !== null)) return false;
     return lines.some((l) => near(l[0], m.end!, END_TOLERANCE) || near(l[l.length - 1], m.end!, END_TOLERANCE));
   }
@@ -114,10 +136,12 @@ function nearestVertex(lines: Pos[][], p: Pos): Pos {
 /**
  * Keeps only the important rivers of `fc` (whose features carry `name` and `local`), each renamed
  * to its Hungarian name, and gives every one its label points on the line.
+ * `endpoints` turns on the endpoint rules, which were chosen for Natural Earth's unnamed lines:
+ * leave it off for OpenStreetMap, where many small unnamed streams end near those points.
  */
 export function pickRivers(
   fc: FC<{ name: string | null; local: string | null }, Lines>,
-  rivers: River[] = IMPORTANT_RIVERS,
+  { rivers = IMPORTANT_RIVERS, endpoints = false }: { rivers?: River[]; endpoints?: boolean } = {},
 ): { lines: FC<RiverProps, Lines>; labels: FC<RiverProps, { type: 'Point'; coordinates: Pos }> } {
   const lines: Feature<RiverProps, Lines>[] = [];
   const labels: Feature<RiverProps, { type: 'Point'; coordinates: Pos }>[] = [];
@@ -127,7 +151,7 @@ export function pickRivers(
     for (const f of fc.features) {
       const ps = parts(f.geometry);
       const names = [f.properties.name, f.properties.local];
-      const m = river.match.find((x) => matches(x, names, ps));
+      const m = river.match.find((x) => matches(x, names, ps, endpoints));
       if (!m) continue;
       const clipped = m.lon ? clipLon(ps, m.lon) : ps;
       if (clipped.length) kept.push(...clipped);

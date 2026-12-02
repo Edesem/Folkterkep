@@ -103,9 +103,9 @@ export function buildStyle(dataPath: string): StyleSpecification {
           // Only the rivers that matter for dance geography are drawn; the Danube and the Tisza widest.
           'line-width': [
             'interpolate', ['exponential', 1.6], ['zoom'],
-            5, ['case', ['get', 'major'], 1.6, 0.8],
-            8, ['case', ['get', 'major'], 2.6, 1.4],
-            11, ['case', ['get', 'major'], 4.5, 2.6],
+            5, ['case', ['==', ['get', 'major'], true], 1.6, 0.8],
+            8, ['case', ['==', ['get', 'major'], true], 2.6, 1.4],
+            11, ['case', ['==', ['get', 'major'], true], 4.5, 2.6],
           ],
           'line-opacity': 0.85,
         },

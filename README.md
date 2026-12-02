@@ -70,8 +70,9 @@ The generated data is committed in `public/data/`, so you only need these steps 
   `scripts/lib/rivers.ts` are kept: those that name or divide the dance dialects and their
   sub-regions (Duna, Tisza, Maros, Küküllő, Szamos, Olt, Körös, Rába, Dráva, …). Each one is
   renamed to its Hungarian name and given label points. Natural Earth leaves some lines unnamed
-  or gives them the wrong name, so a few are matched by an endpoint or split by longitude; the
-  comments in that file say which. Natural Earth has no line for the Bodrog, Fekete-Körös or
+  or gives them the wrong name, so a few are matched by an endpoint (Natural Earth only) or split
+  by longitude; the comments in that file say which. The Overpass query asks only for the listed
+  names. Natural Earth has no line for the Bodrog, Fekete-Körös or
   Aranyos, so they appear only when the OpenStreetMap source works.
 - **Lakes** come from Natural Earth's global and European lake layers, labelled with their
   Hungarian names where Natural Earth has one.
