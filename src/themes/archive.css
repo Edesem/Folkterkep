@@ -5,49 +5,7 @@
  * scholarly. The map itself (washes, hatching, dash-dot borders) is drawn from the `archive`
  * palette in src/lib/themes.ts; keep the two in step.
  */
-html[data-theme='archive'] {
-  --bg: #d3cfba;
-  --card: #f3ebd3;
-  --card-solid: #f3ebd3;
-  --line: #b9ab8a;
-  --rule: #a9b8cc; /* the pale blue ruled lines of a catalogue card */
-  --text: #2a1f16;
-  --muted: #55473a;
-  --faint: #6b5b47;
-  --accent: #2a1f16;
-  --error: #9e2316;
-  --accent-soft: rgba(147, 109, 16, 0.18);
-  --gold: #7a3f0f;
-  --historic: #c24a32;
-  --border-now: #5a4c3a;
-  --radius: 2px;
-  --shadow:
-    0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 8px 20px rgba(70, 48, 14, 0.26), 0 1px 3px rgba(70, 48, 14, 0.45);
-  --sans: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
-  --serif: 'Alegreya', Georgia, serif;
-  --typed: 'Courier Prime', 'Courier New', monospace;
-  --stamp: #2c4a78;
-  --hover: #e4d9ba;
-  --hover-row: #ebe0c3;
-  --field: #fbf6e4;
-  --check-border: #5a4c3a;
-  --scroll: #b3a583;
-  --halo: #ece3ca;
-  --halo-soft: #ece3ca;
-  --city: #3a2d20;
-  --city-dot: #3a2d20;
-  --city-major: #1d140d;
-  --river-label: #2b5879;
-  --river-label-major: #234b6a;
-  --scrim: rgba(38, 27, 16, 0.88);
-  --on-accent: #f6efdb;
-  --video-bg: #1b1510;
-  --play-bg: rgba(27, 21, 16, 0.78);
-  --attrib-bg: rgba(243, 235, 211, 0.92);
-  --ctrl-icon: none;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color-scheme: light;
-}
+/* Its tokens are the base ones, in the :root rule of src/style.css. */
 html[data-theme='archive'] body {
   font: 16px/1.4 var(--sans);
 }
@@ -58,7 +16,6 @@ html[data-theme='archive'] ::selection {
 
 /* ---------- paper cards ---------- */
 html[data-theme='archive'] .card {
-  backdrop-filter: none;
   background: var(--grain), var(--card);
   border: 1px solid #8f7f60;
 }

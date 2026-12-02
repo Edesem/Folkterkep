@@ -216,3 +216,19 @@ describe('typography', () => {
     expect(declarations('.layers h2')).toContain('font-variant-caps: all-small-caps');
   });
 });
+
+describe('the base stylesheet', () => {
+  const archive = readFileSync('src/themes/archive.css', 'utf8');
+  const root = declarations(':root');
+  it('is the Archive look, so the page is right before or without a theme attribute', () => {
+    for (const token of ['--bg: #d3cfba;', '--card: #f3ebd3;', '--text: #2a1f16;', "--typed: 'Courier Prime'"])
+      expect(root).toContain(token);
+    expect(root).toContain('color-scheme: light;');
+    expect(archive).not.toMatch(/html\[data-theme='archive'\] \{[^}]*--bg:/);
+  });
+  it('has none of the old dark starter look: no Inter or Fraunces, no glass blur', () => {
+    expect(css).not.toMatch(/Inter|Fraunces/);
+    expect(css).not.toContain('backdrop-filter');
+    expect(archive).not.toContain('backdrop-filter');
+  });
+});
