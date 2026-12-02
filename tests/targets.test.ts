@@ -47,3 +47,14 @@ describe('the open film dialog', () => {
     expect(archive).not.toMatch(/punched hole/i);
   });
 });
+
+describe('the record card beside the film', () => {
+  it('is not given a margin by an ID rule that the themes cannot override', () => {
+    expect(declarations('#player-caption')).not.toMatch(/margin/);
+  });
+  it.each(['archive', 'kekfesto'])('keeps a clear gap from the film in %s', (id) => {
+    const source = readFileSync(`src/themes/${id}.css`, 'utf8');
+    const wide = declarations(`html[data-theme='${id}'] .record-card`, source.slice(0, source.indexOf('@media')));
+    expect(px(wide.replace(/margin:\s*0 0 0 /, 'margin-left: '), 'margin-left')).toBeGreaterThanOrEqual(28);
+  });
+});

@@ -368,7 +368,7 @@ html[data-theme='archive'] .ratio {
 html[data-theme='archive'] .record-card {
   grid-area: card;
   position: relative;
-  margin: 0 0 0 28px;
+  margin: 0 0 0 36px;
   padding: 12px 14px 14px;
   background: #fbf6e4;
   border: 1px solid #8f7f60;

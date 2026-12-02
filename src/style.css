@@ -737,7 +737,7 @@ a:focus-visible,
   display: block;
 }
 #player-caption {
-  margin: 10px 2px 0;
+  /* No margin here: an ID rule would beat the themes' .record-card margins. */
   color: var(--muted);
   font-family: var(--serif);
   font-size: 16px;
