@@ -142,12 +142,21 @@ describe('pickCities', () => {
           place('Belgrade', 'Belgrade', 'Belgrád'),
           place('Vienna', 'Vienna', 'Bécs'),
           place('Bucharest', 'Bucharest', 'Bukarest'),
+          place('Klagenfurt', 'Klagenfurt', 'Klagenfurt am Wörthersee'),
         ],
       },
       BOUNDS,
       50000,
     );
-    expect(out.features.map((f) => f.properties.local)).toEqual(['Târgu Mureș', 'Beograd', 'Wien', 'București']);
+    expect(out.features.map((f) => f.properties.local)).toEqual([
+      'Târgu Mureș',
+      'Beograd',
+      'Wien',
+      'București',
+      'Klagenfurt',
+    ]);
+    // A Hungarian name that only lengthens the present-day one is not a name of its own.
+    expect(out.features[4].properties.name).toBe('Klagenfurt');
   });
 
   it('keeps large cities inside the bounds with Hungarian and local names', () => {
