@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COMPACT_QUERY, flyToPadding, sidebarInsets } from '../src/lib/layout';
-import { cover, insets, isCompact, motionMs } from '../src/screen';
+import { cover, insets, isCompact, motionMs, visibleCards } from '../src/screen';
 
 const media = (matching: string[]) =>
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: matching.includes(q) }) as MediaQueryList);
@@ -23,5 +23,14 @@ describe('screen', () => {
     expect(motionMs(900)).toBe(900);
     media(['(prefers-reduced-motion: reduce)']);
     expect(motionMs(900)).toBe(0);
+  });
+});
+
+describe('visibleCards', () => {
+  it('lists the sidebar and the village panel while they are shown, so map labels give way to them', () => {
+    document.body.innerHTML = '<aside id="sidebar"></aside><aside id="panel" hidden></aside>';
+    expect(visibleCards().map((el) => el.id)).toEqual(['sidebar']);
+    document.getElementById('panel')!.hidden = false;
+    expect(visibleCards().map((el) => el.id)).toEqual(['sidebar', 'panel']);
   });
 });

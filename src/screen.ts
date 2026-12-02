@@ -9,3 +9,7 @@ export const insets = () => sidebarInsets(isCompact(), innerHeight, innerWidth);
 export const cover = () => flyToPadding(isCompact(), innerHeight, innerWidth);
 /** Animation length, or none when the user asks for reduced motion. */
 export const motionMs = (ms: number): number => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
+
+/** The sidebar and the village panel while they are shown: map labels under them give way. */
+export const visibleCards = (): HTMLElement[] =>
+  ['sidebar', 'panel'].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el && !el.hidden);

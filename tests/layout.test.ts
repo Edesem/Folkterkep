@@ -141,3 +141,31 @@ describe('the filter column order', () => {
     expect(html.slice(at('class="layers"'))).toMatch(/^[^>]*>\s*<summary>[\s\S]*?<div class="legend"/);
   });
 });
+
+describe('the Map layers section', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const layers = html.slice(html.indexOf('<details class="layers">'), html.indexOf('</details>'));
+  it('keeps the layer toggles apart from the key, each under its own label', () => {
+    expect(layers).toContain('data-i18n="layersToggles"');
+    expect(layers).toContain('data-i18n="mapKey"');
+    const toggles = layers.slice(layers.indexOf('data-i18n="layersToggles"'), layers.indexOf('data-i18n="mapKey"'));
+    const key = layers.slice(layers.indexOf('data-i18n="mapKey"'));
+    expect(toggles).toContain('id="historic-toggle"');
+    expect(toggles).toContain('id="regions-toggle"');
+    expect(key).not.toContain('type="checkbox"');
+    expect(key).toContain('key-village');
+  });
+});
+
+describe('credits and the filters toggle on a wide screen', () => {
+  it('credits the sources once, in the sidebar: the map attribution shows only on a phone', () => {
+    expect(css).toMatch(
+      /@media \(min-width: 961px\) \{\s*\.maplibregl-ctrl-bottom-left \.maplibregl-ctrl-attrib \{\s*display: none;/,
+    );
+  });
+  it('names the filters toggle on every screen, not only on a phone', () => {
+    expect(rule('.toggle-label')).not.toContain('display: none;');
+    // It is also an .icon-btn (32px wide): the label needs the width to follow it.
+    expect(rule('#sidebar-toggle')).toContain('width: auto;');
+  });
+});

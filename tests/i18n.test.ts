@@ -213,3 +213,13 @@ describe('the note under the dance dialects heading', () => {
     expect(html.indexOf('data-i18n="dialectNote"')).toBeLessThan(html.indexOf('id="dialects"'));
   });
 });
+
+describe('the Map layers labels', () => {
+  it('name the toggles and the key in both languages', () => {
+    setLang('en');
+    expect([t('layersToggles'), t('mapKey')]).toEqual(['Layers', 'Key']);
+    setLang('hu');
+    expect([t('layersToggles'), t('mapKey')]).toEqual(['Rétegek', 'Jelmagyarázat']);
+    setLang('en');
+  });
+});
