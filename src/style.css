@@ -998,6 +998,10 @@ body:has(.maplibregl-canvas:focus-visible) .key-hint {
 .step:disabled {
   visibility: hidden;
 }
+/* The record's Details toggle: only a phone folds the fields (compact rules below). */
+#player-details {
+  display: none;
+}
 /* Text for screen readers only. */
 .sr-only {
   position: absolute;
@@ -1253,6 +1257,27 @@ body.villages-far .village-label {
   }
   .dance {
     grid-template-columns: 112px 1fr;
+  }
+  /* The map keeps its room: the tagline says what the intro paragraph says, and both step aside for a village. */
+  .lede {
+    display: none;
+  }
+  body:has(#panel:not([hidden])) .tagline {
+    display: none;
+  }
+  /* Main dialect labels by their first word ("Erdélyi"), so all three fit at the opening zoom. */
+  .region-name-rest {
+    display: none;
+  }
+  /* The film first: the record's fields fold behind Details. */
+  #player-details {
+    display: block;
+    justify-self: start;
+    margin-top: 10px;
+  }
+  .player-frame:has(#player-details[aria-expanded='false']) #player-caption dl.record,
+  .player-frame:has(#player-details[aria-expanded='false']) #player-caption .record-links {
+    display: none;
   }
   /* Keep the attribution clear of the zoom buttons: it wraps instead of running under them. */
   .maplibregl-ctrl-bottom-left {

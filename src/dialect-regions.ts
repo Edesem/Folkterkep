@@ -6,8 +6,10 @@
  */
 import { DIALECT_GROUPS } from './lib/dialects';
 import { displayDialect, displayGroup } from './lib/i18n';
+import { esc } from './lib/panel';
+import { splitFirstWord } from './lib/text';
 import { dialectColors } from './lib/style';
-import type { MapLabels } from './map-labels';
+import { MAJOR_CITY_PRIORITY, type MapLabels } from './map-labels';
 import type { FeatureCollection, RegionProps } from './types';
 
 export type RegionData = FeatureCollection<RegionProps, GeoJSON.MultiPolygon>;
@@ -51,7 +53,8 @@ export function createDialectRegions(o: DialectRegionsOptions): DialectRegions {
       el.hidden = true;
       set.labels.set(dialect, el);
       // Main dialect names win over sub-region names, which win over cities.
-      o.labels.add(el, (group ? 1000 : 2000) + villages, label, 'bottom', [0, -10]);
+      // Main dialect names beat every other label, the big cities included; sub-region names come below cities.
+      o.labels.add(el, (group ? 1000 : MAJOR_CITY_PRIORITY + 1000) + villages, label, 'bottom', [0, -10]);
     }
     return set;
   };
@@ -75,7 +78,12 @@ export function createDialectRegions(o: DialectRegionsOptions): DialectRegions {
           el.hidden = set !== current || !on || !visible.has(d);
           if (el.hidden) continue;
           const group = DIALECT_GROUPS.find((g) => g.id === d);
-          el.querySelector('.region-name')!.textContent = group ? displayGroup(group) : displayDialect(d);
+          const name = el.querySelector('.region-name')!;
+          if (group) {
+            // A main dialect's first word ("Erdélyi") is its short name: a phone shows only that (style.css).
+            const [head, rest] = splitFirstWord(displayGroup(group));
+            name.innerHTML = `${esc(head)}<span class="region-name-rest">${esc(rest)}</span>`;
+          } else name.textContent = displayDialect(d);
           el.querySelector<HTMLElement>('.swatch')!.style.setProperty('--swatch', dialectColors()[set.colors.get(d)!]);
         }
       }

@@ -20,6 +20,11 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
   const dialog = $('player');
   const iframe = $('player-iframe') as HTMLIFrameElement;
   const youtubeLink = $('player-youtube') as HTMLAnchorElement;
+  /** On a phone, the record's fields fold behind this button (style.css); each film starts folded. */
+  const details = $('player-details');
+  details.addEventListener('click', () =>
+    details.setAttribute('aria-expanded', String(details.getAttribute('aria-expanded') !== 'true')),
+  );
   let film: string | null = null;
   let lastFocus: HTMLElement | null = null;
 
@@ -51,6 +56,7 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
       // Under the frame: an embed that a network blocks shows only an error page, never an event we can catch.
       youtubeLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(youtube)}`;
       $('player-caption').innerHTML = caption;
+      details.setAttribute('aria-expanded', 'false');
       setOpen(true);
       prev.disabled = !neighbour(-1);
       next.disabled = !neighbour(1);

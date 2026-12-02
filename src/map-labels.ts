@@ -43,6 +43,9 @@ export function createMapLabels(place: PlaceLabel, obstacles: () => HTMLElement[
   };
 }
 
+/** Label priority of a city of 500,000 or more: above every other label but the main dialect names. */
+export const MAJOR_CITY_PRIORITY = 5000;
+
 /**
  * Cities in Hungarian (outside the kingdom, in English on the English page), with the present-day name below. Big cities beat everything but dialect names;
  * other towns rank by population (in thousands).
@@ -59,7 +62,7 @@ export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps
       }</span>`;
     // A city outside the kingdom has an English name: style.css shows the block for the page language.
     el.innerHTML = `<span class="city-dot"></span>${en ? names(name, 'hu') + names(en, 'en') : names(name)}`;
-    labels.add(el, pop >= 500_000 ? 5000 : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
+    labels.add(el, pop >= 500_000 ? MAJOR_CITY_PRIORITY : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
   }
 }
 
