@@ -22,9 +22,40 @@
     <aside id="sidebar" class="card" aria-label="About and filters" data-i18n-aria-label="sidebarLabel">
       <header class="brand">
         <h1 data-i18n="title">Hungarian Folk Dance Map</h1>
+        <div class="lang-switch seg" role="group" aria-label="Language" data-i18n-aria-label="language">
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="hu" lang="hu" aria-pressed="false">HU</button>
+        </div>
         <p class="lede" data-i18n="lede">
           Village dances of the former Kingdom of Hungary, filmed in the field from the 1930s onwards.
         </p>
+      </header>
+      <div class="find">
+        <div class="search" role="search">
+          <input
+            id="search"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            disabled
+            placeholder="Find a village…"
+            data-i18n-placeholder="searchPlaceholder"
+            aria-label="Find a village"
+            data-i18n-aria-label="searchLabel"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="search-results"
+          />
+          <ul
+            id="search-results"
+            class="search-results"
+            role="listbox"
+            aria-label="Find a village"
+            data-i18n-aria-label="searchLabel"
+            hidden
+          ></ul>
+        </div>
         <button
           id="sidebar-toggle"
           class="icon-btn"
@@ -32,38 +63,9 @@
           aria-controls="filters"
           title="Show or hide filters"
           data-i18n-title="toggleFilters"
-        >
-          <span aria-hidden="true">▾</span>
-        </button>
-        <div class="lang-switch seg" role="group" aria-label="Language" data-i18n-aria-label="language">
-          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="hu" lang="hu" aria-pressed="false">HU</button>
-        </div>
-      </header>
-      <div class="search" role="search">
-        <input
-          id="search"
-          type="search"
-          autocomplete="off"
-          spellcheck="false"
-          disabled
-          placeholder="Find a village…"
-          data-i18n-placeholder="searchPlaceholder"
-          aria-label="Find a village"
-          data-i18n-aria-label="searchLabel"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded="false"
-          aria-controls="search-results"
-        />
-        <ul
-          id="search-results"
-          class="search-results"
-          role="listbox"
-          aria-label="Find a village"
-          data-i18n-aria-label="searchLabel"
-          hidden
-        ></ul>
+          aria-label="Show or hide filters"
+          data-i18n-aria-label="toggleFilters"
+        ></button>
       </div>
       <div id="filters">
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
