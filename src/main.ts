@@ -10,7 +10,7 @@ import { detectLang, displayGroup, getLang, isLang, setLang, t, tn, type Lang } 
 import { displayDialect, esc, renderVillagePanel, youtubeEmbedUrl } from './lib/panel';
 import { renderSearchResults, searchVillages } from './lib/search';
 import { buildStyle, DIALECT_COLORS, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
-import { flyToPadding, framePadding, PHONE_QUERY, sidebarInsets } from './lib/layout';
+import { flyToPadding, framePadding, COMPACT_QUERY, sidebarInsets } from './lib/layout';
 import { fitBoundsToViewport } from './lib/viewport';
 import { loadJson } from './load';
 import type { CityProps, FeatureCollection, PointGeometry, RegionProps, RiverLabelProps, Village } from './types';
@@ -67,7 +67,7 @@ translatePage();
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
-const isPhone = () => matchMedia(PHONE_QUERY).matches;
+const isCompact = () => matchMedia(COMPACT_QUERY).matches;
 /** Animation length, or none when the user asks for reduced motion. */
 const motionMs = (ms: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 const panLimits = () => {
@@ -77,7 +77,7 @@ const panLimits = () => {
     el.clientWidth || innerWidth,
     el.clientHeight || innerHeight,
     ZOOM_OUT_MARGIN,
-    sidebarInsets(isPhone()),
+    sidebarInsets(isCompact()),
   );
 };
 
@@ -270,7 +270,7 @@ function frameVillages(toShown = selected.size > 0) {
   const duration = motionMs(FRAME_MS);
   framingUntil = performance.now() + duration;
   map.fitBounds(b, {
-    padding: framePadding(isPhone()),
+    padding: framePadding(isCompact()),
     maxZoom: 9,
     duration,
   });
@@ -384,7 +384,7 @@ sidebarToggle.addEventListener('click', () => {
   sidebarToggle.setAttribute('aria-expanded', String(open));
   $('sidebar').classList.toggle('collapsed', !open);
 });
-if (isPhone()) sidebarToggle.click();
+if (isCompact()) sidebarToggle.click();
 
 /* ---------- village panel ---------- */
 function setActive(id: string | null) {
@@ -505,7 +505,7 @@ function goToVillage(id: string) {
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
     // Keep the village clear of the sidebar and the panel it just opened.
-    padding: flyToPadding(isPhone(), innerHeight),
+    padding: flyToPadding(isCompact(), innerHeight),
     duration: motionMs(1200),
   });
   searchInput.value = '';

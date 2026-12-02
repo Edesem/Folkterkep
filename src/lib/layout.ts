@@ -1,27 +1,36 @@
 import type { Insets } from './viewport';
 
 /**
- * Sizes of the floating cards, in CSS pixels. style.css sets the same values; tests/layout.test.ts
- * fails if the two drift apart, so change both together.
+ * Sizes of the floating cards, in CSS pixels. style.css sets the same values (as the --edge,
+ * --sidebar-width and --panel-width custom properties); tests/layout.test.ts fails if the two drift
+ * apart, so change both together.
+ *
+ * Wide screens put the sidebar on the left and the village panel on the right. Compact screens
+ * (phones, tablets in portrait) put the sidebar at the top and the panel in a bottom sheet.
  */
 export const LAYOUT = {
-  /** Gap between a card and the screen edge (#sidebar, #panel). */
+  /** Wide screens: gap between a card and the screen edge (--edge). */
   margin: 16,
-  /** Desktop #sidebar width. */
+  /** Wide screens: #sidebar width (--sidebar-width). */
   sidebarWidth: 300,
-  /** Desktop #panel width. */
+  /** Wide screens: #panel width (--panel-width). */
   panelWidth: 380,
-  /** Phones: the @media (max-width) breakpoint. */
-  phoneMaxWidth: 640,
-  /** Phones: #panel height as a fraction of the screen (62vh). */
-  phonePanelHeight: 0.62,
-  /** Phones: height of the collapsed title card with the search box (rendered, not set in CSS). */
-  phoneCardHeight: 196,
+  /** Least map width left between the sidebar and the panel on a wide screen. */
+  minMapStrip: 220,
+  /** Compact screens: the @media (max-width) breakpoint. */
+  compactMaxWidth: 960,
+  /** Compact screens: the most of the screen height the #panel bottom sheet takes (62vh). */
+  sheetHeight: 0.62,
+  /**
+   * Compact screens: bottom edge of the collapsed title card with the search box (rendered, not set
+   * in CSS). 159px when the title fits on one line; 176px on a 360px-wide phone, where it wraps.
+   */
+  compactCardHeight: 176,
 } as const;
 
-export const PHONE_QUERY = `(max-width: ${LAYOUT.phoneMaxWidth}px)`;
+export const COMPACT_QUERY = `(max-width: ${LAYOUT.compactMaxWidth}px)`;
 
-/** Width the desktop sidebar covers, margins included. */
+/** Width the wide-screen sidebar covers, margins included. */
 const SIDEBAR_COVER = LAYOUT.margin + LAYOUT.sidebarWidth + LAYOUT.margin;
 
 export interface Padding {
@@ -31,16 +40,16 @@ export interface Padding {
   right: number;
 }
 
-/** Screen space the sidebar covers: a left column on desktop, the collapsed title card on phones. */
-export const sidebarInsets = (phone: boolean): Insets =>
-  phone ? { top: LAYOUT.phoneCardHeight } : { left: SIDEBAR_COVER };
+/** Screen space the sidebar covers: a left column on wide screens, the collapsed title card on compact ones. */
+export const sidebarInsets = (compact: boolean): Insets =>
+  compact ? { top: LAYOUT.compactCardHeight } : { left: SIDEBAR_COVER };
 
-/** Padding for framing a set of villages: beside the sidebar on desktop. */
-export const framePadding = (phone: boolean): Padding =>
-  phone ? { top: 60, bottom: 60, left: 40, right: 40 } : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
+/** Padding for framing a set of villages: beside the sidebar on wide screens. */
+export const framePadding = (compact: boolean): Padding =>
+  compact ? { top: 60, bottom: 60, left: 40, right: 40 } : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
 
 /** Padding that keeps a village flown to clear of the sidebar and of the village panel it opens. */
-export const flyToPadding = (phone: boolean, screenHeight: number): Padding =>
-  phone
-    ? { top: LAYOUT.phoneCardHeight + 4, bottom: screenHeight * LAYOUT.phonePanelHeight, left: 0, right: 0 }
+export const flyToPadding = (compact: boolean, screenHeight: number): Padding =>
+  compact
+    ? { top: LAYOUT.compactCardHeight + 4, bottom: screenHeight * LAYOUT.sheetHeight, left: 0, right: 0 }
     : { top: 0, bottom: 0, left: SIDEBAR_COVER, right: LAYOUT.panelWidth + LAYOUT.margin };
