@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDialectRegions, type RegionData } from '../src/dialect-regions';
 import { setLang } from '../src/lib/i18n';
 import { dialectColors } from '../src/lib/style';
-import type { MapLabels } from '../src/map-labels';
+import { MAJOR_CITY_PRIORITY, type MapLabels } from '../src/map-labels';
 
 const region = (dialect: string, color: number, label: [number, number], group?: string) => ({
   type: 'Feature' as const,
@@ -94,6 +94,9 @@ describe('dialect regions', () => {
     r.sync(new Set(['east']), true);
     const [main, sub] = labelsAt([24, 46.5]).concat(labelsAt([23, 46.8]));
     expect(main.priority).toBeGreaterThan(sub.priority);
+    // Main dialect names beat even the big cities' labels; sub-region names give way to them.
+    expect(main.priority).toBeGreaterThan(MAJOR_CITY_PRIORITY);
+    expect(sub.priority).toBeLessThan(MAJOR_CITY_PRIORITY);
     expect(main.el.querySelector<HTMLElement>('.swatch')!.style.getPropertyValue('--swatch')).toBe(dialectColors()[9]);
   });
 
@@ -104,5 +107,17 @@ describe('dialect regions', () => {
     setLang('hu');
     r.sync(new Set(['east']), true);
     expect(shownNames()).toEqual(['Erdélyi táncdialektus']);
+  });
+
+  it('keeps a main dialect\'s first word apart, so a phone can show just "Erdélyi"', () => {
+    const r = createDialectRegions({ labels, setData });
+    r.load(all, null);
+    r.use(false);
+    setLang('hu');
+    r.sync(new Set(['east', 'kalotaszeg']), true);
+    const main = added.find((l) => !l.el.hidden && l.el.textContent === 'Erdélyi táncdialektus')!;
+    expect(main.el.querySelector('.region-name-rest')!.textContent).toBe(' táncdialektus');
+    const sub = added.find((l) => !l.el.hidden && l.el.textContent === 'Kalotaszeg')!;
+    expect(sub.el.querySelector('.region-name-rest')).toBeNull();
   });
 });

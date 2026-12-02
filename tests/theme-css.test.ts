@@ -232,3 +232,27 @@ describe('the base stylesheet', () => {
     expect(archive).not.toContain('backdrop-filter');
   });
 });
+
+describe('on a phone', () => {
+  const compact = css.slice(css.indexOf('@media (max-width: 960px) {'));
+  it('drops the intro paragraph, and the tagline while a village is open, so the map keeps its room', () => {
+    expect(declarations('.lede', compact)).toContain('display: none;');
+    expect(compact).toMatch(/body:has\(#panel:not\(\[hidden\]\)\) \.tagline \{[^}]*display: none;/);
+  });
+  it('names the main dialects on the map by their first word only', () => {
+    expect(declarations('.region-name-rest', compact)).toContain('display: none;');
+  });
+  it('plays the film as a full-screen sheet with Close in its top bar and the details folded', () => {
+    for (const theme of ['archive', 'kekfesto']) {
+      const sheet = readFileSync(`src/themes/${theme}.css`, 'utf8');
+      const phone = sheet.slice(sheet.indexOf('@media (max-width: 960px) {'));
+      const sel = (s: string) => declarations(`html[data-theme='${theme}'] ${s}`, phone);
+      expect(sel('.player'), theme).toContain('padding: 0;');
+      expect(sel('.player-frame'), theme).toContain('height: 100dvh;');
+      expect(sel('.player-frame .close'), theme).toContain('position: absolute;');
+      expect(sel('.player-frame .close'), theme).not.toContain('position: fixed;');
+    }
+    expect(compact).toMatch(/#player-details\[aria-expanded='false'\]\) #player-caption dl\.record/);
+    expect(declarations('#player-details')).toContain('display: none;');
+  });
+});

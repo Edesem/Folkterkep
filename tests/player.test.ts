@@ -10,7 +10,7 @@ const PAGE = `<div id="map"></div><div id="sidebar"></div>
   <a class="video" id="f3" href="#" data-youtube="three"></a>
 </div></div>
 <div id="player" hidden><button id="player-close"></button><div id="player-iframe"></div>
-<button id="player-prev"></button><a id="player-youtube"></a><button id="player-next"></button><div id="player-caption"></div></div>`;
+<button id="player-prev"></button><a id="player-youtube"></a><button id="player-next"></button><div id="player-caption"></div><button id="player-details" aria-expanded="false"></button></div>`;
 
 describe('createPlayer', () => {
   let changes = 0;
@@ -32,6 +32,20 @@ describe('createPlayer', () => {
     document.body.innerHTML = PAGE;
     changes = 0;
     played = [];
+  });
+
+  it('folds the record details behind a Details button, closed again for each film', () => {
+    const player = setup();
+    const details = $('player-details');
+    player.open('one', '', $('from'));
+    expect(details.getAttribute('aria-expanded')).toBe('false');
+    details.click();
+    expect(details.getAttribute('aria-expanded')).toBe('true');
+    details.click();
+    expect(details.getAttribute('aria-expanded')).toBe('false');
+    details.click();
+    player.open('two', '', $('from'));
+    expect(details.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('links the open film on YouTube under the frame, for when the embedded player cannot load', () => {
