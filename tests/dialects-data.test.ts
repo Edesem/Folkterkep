@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAP_BOUNDS } from '../src/config';
 import { DIALECT_GROUPS, groupOf, subregion } from '../src/lib/dialects';
-import { DIALECT_COLORS, GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
+import { dialectColors, GROUP_SHADE, SHADES_PER_GROUP } from '../src/lib/style';
 import type { FeatureCollection, RegionProps } from '../src/types';
 
 /**
@@ -29,7 +29,7 @@ describe('dialects.geojson', () => {
       expect(p.group, p.dialect).toBe(groupOf(p.dialect)?.id);
       const gi = DIALECT_GROUPS.findIndex((g) => g.id === p.group);
       expect(Math.floor(p.color / SHADES_PER_GROUP), p.dialect).toBe(gi);
-      expect(p.color).toBeLessThan(DIALECT_COLORS.length);
+      expect(p.color).toBeLessThan(dialectColors().length);
     }
   });
 

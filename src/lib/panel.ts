@@ -59,6 +59,42 @@ export function renderVillagePanel(v: Village): string {
   <ul class="dances">${v.dances.map(renderDance).join('')}</ul>`;
 }
 
+/** The film of this village with this YouTube id. */
+export const findDanceByFilm = (v: Village, youtube: string): DanceRecord | undefined =>
+  v.dances.find((d) => d.youtube === decodeURIComponent(youtube));
+
+/**
+ * Catalogue details of one film, as a record card: a title and labelled fields. Fields the archive
+ * has no value for are left out rather than shown empty. The card is shown beside the open film.
+ */
+export function renderRecordCard(v: Village, d: DanceRecord): string {
+  const today = [v.local && v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
+  const type = d.type && d.type.toLocaleLowerCase('hu') !== d.name.toLocaleLowerCase('hu') ? displayType(d.type) : null;
+  const rows: [string, string | null][] = [
+    [t('recVillage'), v.hu],
+    [t('recToday'), today],
+    [t('recCounty'), v.county || null],
+    [t('recDialect'), d.dialect ? displayDialect(d.dialect) : null],
+    [t('recType'), type],
+    [t('recYear'), d.year ? String(d.year) : null],
+    [
+      d.collectors.length > 1 ? t('recCollectors') : t('recCollector'),
+      d.collectors.length ? collectorsText(d.collectors) : null,
+    ],
+    [t('recArchiveNo'), d.id],
+    [t('recSound'), hasAudio(d) ? t('recYes') : null],
+  ];
+  const fields = rows
+    .filter((r): r is [string, string] => Boolean(r[1]))
+    .map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`)
+    .join('');
+  return `<p class="record-title">${esc(capitalise(d.name))}</p><dl class="record">${fields}</dl><a class="record-link" href="${archiveUrl(d.id)}" target="_blank" rel="noopener">${esc(t('viewInArchive'))}</a>`;
+}
+
+/** Label for a village on the map: its Hungarian name, its present-day name and its film count. */
+export const renderVillageTip = (v: Village): string =>
+  `<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('dances', v.dances.length))}</em>`;
+
 /** Privacy-enhanced YouTube player URL for playing a dance film in-page. */
 export const youtubeEmbedUrl = (id: string): string =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;

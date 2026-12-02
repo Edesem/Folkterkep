@@ -1,16 +1,21 @@
 # Hungarian Folk Dance Map
 
-An interactive dark-mode map of village folk dances across the former Kingdom of Hungary
+An interactive map of village folk dances across the former Kingdom of Hungary
 (_Nagy Magyarország_). Each dot is a village with dance films in the
 [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.
 
-- **Map:** charcoal base, the rivers that matter for dance geography (labelled in Hungarian; the Duna and Tisza
+- **Map:** drawn in one of two looks (below), with the rivers that matter for dance geography (labelled in Hungarian; the Duna and Tisza
   widest and labelled even when zoomed out, unless a region or city label is in the way; the others
   labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
+- **Looks:** the Look switch in the filters picks one of two themes: **Archive** (aged paper, survey-sheet inks,
+  hatched dialect regions, typed catalogue labels; the default) or **Kékfestő** (deep indigo with the pale printed
+  motifs of blue-dye cloth). Choose one with `?theme=archive` or `?theme=kekfesto`, a `#kekfesto`-style hash, or the
+  switch (the choice is remembered). Each theme is a palette in `src/lib/themes.ts` for the map and a stylesheet in
+  `src/themes/` for the page. Region patterns appear only once you zoom in.
 - **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
-  is outlined in red, with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
+  is outlined (carmine in Archive, cream in Kékfestő), with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
   sidebar toggle shows or hides it.
 - **Villages:** 325 villages with 3,485 dance films. The Hungarian name comes first, then the
   present-day name and country.

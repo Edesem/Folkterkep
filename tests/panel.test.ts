@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest';
-import { renderVillagePanel, displayDialect } from '../src/lib/panel';
+import {
+  renderVillagePanel,
+  displayDialect,
+  findDanceByFilm,
+  renderRecordCard,
+  renderVillageTip,
+} from '../src/lib/panel';
+import { setLang } from '../src/lib/i18n';
 import type { Village } from '../src/types';
 
 const village: Village = {
@@ -114,5 +121,87 @@ describe('displayDialect', () => {
     expect(el.querySelector('.no-video')).not.toBeNull();
     expect(el.querySelector('.sound-badge')).not.toBeNull();
     expect(el.querySelector('.dance-name')!.textContent).toBe('<b>csárdás</b>');
+  });
+});
+
+describe('renderRecordCard', () => {
+  const card = (d = village.dances[0]) => {
+    const el = document.createElement('div');
+    el.innerHTML = renderRecordCard(village, d);
+    return el;
+  };
+  const fields = (el: HTMLElement) =>
+    Object.fromEntries(
+      [...el.querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextElementSibling!.textContent]),
+    );
+
+  it('lists the catalogue details of one film as labelled fields', () => {
+    setLang('en');
+    const f = fields(card());
+    expect(f['Village']).toBe('Magyarvista');
+    expect(f['Today']).toContain('Viştea');
+    expect(f['Dance dialect']).toBe(displayDialect('kalotaszeg'));
+    expect(f['Year filmed']).toBe('1951');
+    expect(f['Collector']).toBe('Martin György');
+    expect(f['Archive no.']).toBe('Ft.8.1a-c');
+  });
+  it('links back to the film in the archive', () => {
+    const a = card().querySelector<HTMLAnchorElement>('a.record-link')!;
+    expect(a.href).toContain('neptanctudastar.abtk.hu');
+    expect(decodeURIComponent(a.href)).toContain('Ft.8.1a-c');
+    expect(a.rel).toContain('noopener');
+  });
+  it('titles the card with the dance', () => {
+    expect(card().querySelector('.record-title')!.textContent).toBe('Legényes');
+  });
+  it('leaves out the fields a film has no value for, and escapes what is left', () => {
+    const f = fields(card(village.dances[1]));
+    expect(f['Year filmed']).toBeUndefined();
+    expect(f['Collector']).toBeUndefined();
+    expect(f['Dance dialect']).toBeUndefined();
+    expect(card(village.dances[1]).innerHTML).not.toContain('<b>');
+  });
+  it('speaks Hungarian when asked', () => {
+    setLang('hu');
+    const f = fields(card());
+    expect(f['Helység']).toBe('Magyarvista');
+    expect(f['Felvétel éve']).toBe('1951');
+    expect(f['Gyűjtő']).toBe('Martin György');
+    setLang('en');
+  });
+  it('uses the plural label for several collectors', () => {
+    const many = { ...village.dances[0], collectors: ['A', 'B'] };
+    expect(fields(card(many))['Collectors']).toBe('A, B');
+  });
+  it('marks a sound film', () => {
+    expect(fields(card({ ...village.dances[0], sound: true }))['Sound']).toBe('Yes');
+  });
+});
+
+describe('findDanceByFilm', () => {
+  it('finds a film by the URL-encoded id read from a link', () => {
+    const odd = { ...village, dances: [{ ...village.dances[0], youtube: 'a b/c' }] };
+    expect(findDanceByFilm(odd, encodeURIComponent('a b/c'))?.youtube).toBe('a b/c');
+  });
+  it('finds the film with this YouTube id in the village', () => {
+    expect(findDanceByFilm(village, 'PHWyq2qqiYg')?.id).toBe('Ft.8.1a-c');
+    expect(findDanceByFilm(village, 'nope')).toBeUndefined();
+  });
+});
+
+describe('renderVillageTip', () => {
+  it('shows the Hungarian name, the present-day name and the film count, escaped', () => {
+    setLang('en');
+    const el = document.createElement('div');
+    el.innerHTML = renderVillageTip({ ...village, hu: 'A<b>', local: 'B' });
+    expect(el.querySelector('strong')!.textContent).toBe('A<b>');
+    expect(el.querySelector('span')!.textContent).toBe('B');
+    expect(el.querySelector('em')!.textContent).toBe('2 dances');
+    expect(el.querySelector('b')).toBeNull();
+  });
+  it('omits the second name when it is the same', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillageTip({ ...village, local: village.hu });
+    expect(el.querySelector('span')).toBeNull();
   });
 });

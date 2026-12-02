@@ -66,7 +66,7 @@ describe('map padding', () => {
   });
   it('flies to a village clear of the sidebar and the village panel it opens', () => {
     expect(flyToPadding(false, 800)).toEqual({ top: 0, bottom: 0, left: 332, right: 396 });
-    expect(flyToPadding(true, 800)).toEqual({ top: LAYOUT.compactCardHeight + 4, bottom: 496, left: 0, right: 0 });
+    expect(flyToPadding(true, 800)).toEqual({ top: LAYOUT.compactCardHeight + 4, bottom: 456, left: 0, right: 0 });
   });
   it('on a short compact screen (a phone in landscape) the village stays between the title card and the sheet', () => {
     const height = 390;

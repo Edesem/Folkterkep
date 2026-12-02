@@ -1,0 +1,508 @@
+/*
+ * Direction B: Kékfestő (blue-dye print).
+ * Indigo-dyed cloth with the fine pale resist print: deep blue grounds, undyed-linen cream, a thread
+ * of saffron. The pattern is kept to borders, dividers and the dialect region fills (drawn from the
+ * `kekfesto` palette in src/lib/themes.ts); everything else is calm indigo. Dark, but dyed, not grey.
+ */
+html[data-theme='kekfesto'] {
+  --bg: #0a1230;
+  --card: rgba(13, 24, 62, 0.97);
+  --card-solid: #0e1a46;
+  --line: rgba(166, 188, 235, 0.3);
+  --text: #eef2fc;
+  --muted: #b7c4e8;
+  --faint: #93a6d6;
+  --accent: #efe6c8;
+  --accent-soft: rgba(159, 180, 226, 0.16);
+  /* Linen, not saffron: saffron is kept for the villages and the one open village. */
+  --gold: #efe6c8;
+  --historic: #efe5c8;
+  --border-now: #9fb4e2;
+  --radius: 5px;
+  --shadow: 0 14px 34px rgba(2, 5, 20, 0.6), 0 2px 6px rgba(2, 5, 20, 0.5);
+  --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Marcellus', Georgia, serif;
+  --hover: #1a2b66;
+  --hover-row: #172760;
+  --field: #0a1438;
+  --check-border: #8fa4d8;
+  --scroll: #3a4d8e;
+  --halo: #0a1230;
+  --halo-soft: #0a1230;
+  --city: #c9d6f4;
+  --city-dot: #c9d6f4;
+  --city-major: #fff;
+  --river-label: #8fb4f0;
+  --river-label-major: #a9c6f6;
+  --scrim: rgba(5, 9, 26, 0.9);
+  --on-accent: #0a1230;
+  --video-bg: #050a1c;
+  --play-bg: rgba(5, 10, 28, 0.72);
+  --attrib-bg: rgba(10, 18, 48, 0.88);
+  --ctrl-icon: invert(0.9);
+  /* The printed border: a row of small diamonds, each with a dot at its heart. */
+  --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M7 .8 12.6 4 7 7.2 1.4 4Z' fill='none' stroke='%239fb4e2' stroke-width='.9'/%3E%3Ccircle cx='7' cy='4' r='.9' fill='%239fb4e2'/%3E%3C/svg%3E");
+  /* Further printed rows, from the cloth references: a four-petal cross and a dot-star. */
+  --print-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9' fill='%239fb4e2'%3E%3Cellipse cx='8' cy='2' rx='.9' ry='1.5'/%3E%3Cellipse cx='8' cy='7' rx='.9' ry='1.5'/%3E%3Cellipse cx='5.3' cy='4.5' rx='1.5' ry='.9'/%3E%3Cellipse cx='10.7' cy='4.5' rx='1.5' ry='.9'/%3E%3C/svg%3E");
+  --print-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' fill='%239fb4e2'%3E%3Ccircle cx='10' cy='5' r='.9'/%3E%3Ccircle cx='7.8' cy='5' r='.7'/%3E%3Ccircle cx='12.2' cy='5' r='.7'/%3E%3Ccircle cx='10' cy='2.8' r='.7'/%3E%3Ccircle cx='10' cy='7.2' r='.7'/%3E%3Ccircle cx='5.8' cy='5' r='.6'/%3E%3Ccircle cx='14.2' cy='5' r='.6'/%3E%3Ccircle cx='8.4' cy='3.4' r='.55'/%3E%3Ccircle cx='11.6' cy='3.4' r='.55'/%3E%3Ccircle cx='8.4' cy='6.6' r='.55'/%3E%3Ccircle cx='11.6' cy='6.6' r='.55'/%3E%3Ccircle cx='0' cy='5' r='.9'/%3E%3Ccircle cx='20' cy='5' r='.9'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+html[data-theme='kekfesto'] body {
+  font: 15px/1.45 var(--sans);
+}
+html[data-theme='kekfesto'] ::selection {
+  background: #f2b63f;
+  color: #0a1230;
+}
+
+/* ---------- indigo cards with a selvedge keyline ---------- */
+html[data-theme='kekfesto'] .card {
+  backdrop-filter: none;
+  background: var(--card);
+  border: 1px solid rgba(166, 188, 235, 0.45);
+  box-shadow: var(--shadow);
+}
+html[data-theme='kekfesto'] .brand {
+  padding: 22px 22px 14px;
+  position: relative;
+}
+/* Printed band across the top of the sidebar. */
+html[data-theme='kekfesto'] #sidebar::before {
+  content: '';
+  display: block;
+  height: 8px;
+  margin: 9px 9px 0;
+  background: var(--print) repeat-x center / 14px 8px;
+  opacity: 0.75;
+}
+html[data-theme='kekfesto'] .brand h1 {
+  font: 400 23px/1.15 var(--serif);
+  letter-spacing: 0.02em;
+}
+html[data-theme='kekfesto'] .lede {
+  color: var(--muted);
+  font-size: 14px;
+}
+html[data-theme='kekfesto'] .find {
+  padding: 0 14px 14px 22px;
+}
+html[data-theme='kekfesto'] #sidebar:not(.collapsed) .find {
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme='kekfesto'] #filters {
+  padding: 18px 22px 16px;
+}
+
+/* ---------- controls ---------- */
+html[data-theme='kekfesto'] .icon-btn {
+  border-radius: 4px;
+}
+html[data-theme='kekfesto'] .seg {
+  border-color: rgba(166, 188, 235, 0.5);
+  border-radius: 4px;
+}
+html[data-theme='kekfesto'] .seg button {
+  font: 600 12.5px/1 var(--sans);
+  letter-spacing: 0.02em;
+  padding-inline: 6px;
+}
+html[data-theme='kekfesto'] .seg button[aria-pressed='true'] {
+  background: #efe6c8;
+  color: #0a1230;
+}
+html[data-theme='kekfesto'] .seg button + button {
+  border-left-color: rgba(166, 188, 235, 0.5);
+}
+html[data-theme='kekfesto'] .look h2,
+html[data-theme='kekfesto'] .sound-filter h2,
+html[data-theme='kekfesto'] .filter-head h2 {
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+html[data-theme='kekfesto'] #search {
+  background: var(--field);
+  border: 1px solid rgba(166, 188, 235, 0.5);
+  border-radius: 4px;
+  font-size: 14.5px;
+  padding: 8px 11px;
+}
+html[data-theme='kekfesto'] #search::placeholder {
+  color: #93a6d6;
+}
+html[data-theme='kekfesto'] .search-results {
+  background: #0c1740;
+  border: 1px solid rgba(166, 188, 235, 0.5);
+  border-radius: 4px;
+}
+html[data-theme='kekfesto'] .search-results [role='option'] {
+  border-radius: 3px;
+}
+html[data-theme='kekfesto'] .search-results [aria-selected='true'] {
+  background: #1d2f70;
+  box-shadow: inset 0 0 0 1px rgba(239, 230, 200, 0.6);
+}
+html[data-theme='kekfesto'] .result-name {
+  font-weight: 600;
+}
+html[data-theme='kekfesto'] .legend,
+html[data-theme='kekfesto'] .dialect {
+  font-size: 14.5px;
+}
+html[data-theme='kekfesto'] .legend-row input,
+html[data-theme='kekfesto'] .dialect input {
+  border-radius: 3px;
+}
+html[data-theme='kekfesto'] .legend-row input:checked,
+html[data-theme='kekfesto'] .dialect input:checked,
+html[data-theme='kekfesto'] .dialect input:indeterminate {
+  background: #efe6c8;
+  border-color: #efe6c8;
+}
+html[data-theme='kekfesto'] .legend-row #regions-toggle:checked {
+  background: #efe6c8;
+  border-color: #efe6c8;
+}
+html[data-theme='kekfesto'] .legend-row #regions-toggle:checked::after {
+  border-color: #0a1230;
+}
+html[data-theme='kekfesto'] .dialect {
+  border-radius: 4px;
+}
+html[data-theme='kekfesto'] .group-label .dialect-name {
+  font: 400 17px var(--serif);
+  letter-spacing: 0.015em;
+}
+html[data-theme='kekfesto'] .key-historic {
+  border-top-width: 3px;
+}
+html[data-theme='kekfesto'] .key-border {
+  border-top: 2px dashed var(--border-now);
+}
+html[data-theme='kekfesto'] .key-regions {
+  opacity: 1;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(238, 242, 252, 0.4);
+}
+html[data-theme='kekfesto'] .credit {
+  font-size: 12.5px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+html[data-theme='kekfesto'] .swatch {
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 1.5px rgba(238, 242, 252, 0.55);
+}
+
+/* ---------- village panel ---------- */
+html[data-theme='kekfesto'] .panel-head {
+  background: var(--card-solid);
+  border-bottom: 0;
+  padding: 20px 52px 16px 0;
+  z-index: 1;
+}
+html[data-theme='kekfesto'] .panel-head > * {
+  margin-left: 22px;
+}
+html[data-theme='kekfesto'] .panel-head::after {
+  content: '';
+  display: block;
+  height: 9px;
+  margin: 14px 9px -8px;
+  background: var(--print-cross) repeat-x center / 16px 9px;
+  opacity: 0.6;
+}
+html[data-theme='kekfesto'] .panel-head h2 {
+  font: 400 30px/1.1 var(--serif);
+  letter-spacing: 0.02em;
+}
+html[data-theme='kekfesto'] .panel-head .count {
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+html[data-theme='kekfesto'] #panel .close {
+  top: 20px;
+  right: 14px;
+}
+html[data-theme='kekfesto'] .dances {
+  padding: 14px 16px 18px;
+}
+html[data-theme='kekfesto'] .dance {
+  border-radius: 4px;
+  border-bottom: 1px dotted rgba(166, 188, 235, 0.35);
+  padding: 12px 8px;
+  grid-template-columns: 132px 1fr;
+}
+html[data-theme='kekfesto'] .dance:last-child {
+  border-bottom: 0;
+}
+html[data-theme='kekfesto'] .dance:hover {
+  background: var(--hover-row);
+}
+html[data-theme='kekfesto'] .dance-body h3 {
+  font: 600 15.5px/1.25 var(--sans);
+}
+/* A thumbnail is a print mounted on indigo: cream keyline, deep mat. */
+html[data-theme='kekfesto'] .video {
+  border-radius: 2px;
+  padding: 0;
+  box-shadow:
+    0 0 0 3px #0a1230,
+    0 0 0 4px rgba(239, 230, 200, 0.55);
+  margin: 4px;
+}
+html[data-theme='kekfesto'] .video img {
+  filter: saturate(0.7) contrast(1.02);
+}
+html[data-theme='kekfesto'] .video:hover img {
+  filter: saturate(1);
+  transform: none;
+}
+html[data-theme='kekfesto'] .dance:hover .video,
+html[data-theme='kekfesto'] .video:focus-visible {
+  box-shadow:
+    0 0 0 3px #0a1230,
+    0 0 0 4px #efe6c8;
+}
+html[data-theme='kekfesto'] .play {
+  background: rgba(239, 230, 200, 0.94);
+}
+html[data-theme='kekfesto'] .play::after {
+  border-left-color: #0a1230;
+}
+html[data-theme='kekfesto'] .video:hover .play {
+  background: #fff;
+}
+html[data-theme='kekfesto'] .sound-badge {
+  color: var(--gold);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+html[data-theme='kekfesto'] .source {
+  letter-spacing: 0.02em;
+}
+html[data-theme='kekfesto'] .no-video {
+  border-radius: 2px;
+  border-color: rgba(166, 188, 235, 0.5);
+}
+
+/* ---------- the open film ---------- */
+html[data-theme='kekfesto'] .player-frame {
+  width: min(1100px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas: 'film card';
+  align-items: center;
+  background: var(--card);
+  border: 1px solid rgba(166, 188, 235, 0.45);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  padding: 28px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+html[data-theme='kekfesto'] .player-frame .close {
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  background: rgba(10, 18, 48, 0.85);
+}
+html[data-theme='kekfesto'] .ratio {
+  grid-area: film;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 3px #0a1230,
+    0 0 0 4px rgba(239, 230, 200, 0.6);
+  margin: 4px;
+}
+html[data-theme='kekfesto'] .record-card {
+  grid-area: card;
+  margin: 0 0 0 28px;
+  padding: 0;
+}
+html[data-theme='kekfesto'] .record-card::before {
+  content: '';
+  display: block;
+  height: 10px;
+  margin: 0 44px 12px 0;
+  background: var(--print-star) repeat-x left center / 20px 10px;
+  opacity: 0.7;
+}
+html[data-theme='kekfesto'] .record-title {
+  margin: 0 0 12px;
+  font: 400 26px/1.15 var(--serif);
+  letter-spacing: 0.02em;
+}
+html[data-theme='kekfesto'] dl.record {
+  margin: 0;
+}
+html[data-theme='kekfesto'] dl.record dt {
+  font: 600 12px/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 9px;
+}
+html[data-theme='kekfesto'] dl.record dd {
+  margin: 2px 0 0;
+  padding-bottom: 8px;
+  font-size: 15.5px;
+  border-bottom: 1px dotted rgba(166, 188, 235, 0.35);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- village labels on the map: small indigo tags ---------- */
+html[data-theme='kekfesto'] .village-tip .maplibregl-popup-content {
+  min-width: 120px;
+  padding: 8px 12px 9px;
+  background: #0e1a46;
+  color: var(--text);
+  border: 1px solid #efe6c8;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 3px #0a1230,
+    0 8px 18px rgba(2, 5, 20, 0.55);
+  font: 13px/1.3 var(--sans);
+}
+html[data-theme='kekfesto'] .village-tip strong {
+  display: block;
+  font: 400 16px/1.2 var(--serif);
+  letter-spacing: 0.02em;
+}
+html[data-theme='kekfesto'] .village-tip span {
+  display: block;
+  color: var(--muted);
+}
+html[data-theme='kekfesto'] .village-tip em {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+}
+/* The open village's tag is lit: linen ground, indigo type. */
+html[data-theme='kekfesto'] .village-tip-open .maplibregl-popup-content {
+  background: #efe6c8;
+  color: #0a1230;
+  border-color: #f2b63f;
+  box-shadow:
+    0 0 0 3px #0a1230,
+    0 0 0 4px #f2b63f,
+    0 8px 18px rgba(2, 5, 20, 0.55);
+}
+html[data-theme='kekfesto'] .village-tip-open span {
+  color: #2b3a73;
+}
+html[data-theme='kekfesto'] .village-tip-open em {
+  color: #6b4700;
+}
+
+/* ---------- labels on the map ---------- */
+/* Dialect names sit on a dark indigo plate: the washes and motifs behind them are too busy to read type on. */
+html[data-theme='kekfesto'] .region-label {
+  font: 600 11.5px/1 var(--sans);
+  letter-spacing: 0.15em;
+  color: #fff;
+  background: rgba(8, 15, 42, 0.82);
+  padding: 4px 9px 4px 7px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(166, 188, 235, 0.35);
+  text-shadow: none;
+}
+html[data-theme='kekfesto'] .region-label .swatch {
+  width: 9px;
+  height: 9px;
+}
+/* City and river names are outlined in the ground colour (stroke under fill), so they hold up on any fill. */
+html[data-theme='kekfesto'] .city-name {
+  font: 500 12.5px var(--sans);
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
+}
+html[data-theme='kekfesto'] .city-major .city-name {
+  font: 400 15px var(--serif);
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 4px var(--halo);
+}
+html[data-theme='kekfesto'] .city-dot {
+  box-shadow: none;
+  border-radius: 50%;
+}
+html[data-theme='kekfesto'] .river-label {
+  font: italic 500 12.5px/1 var(--sans);
+  letter-spacing: 0.12em;
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
+}
+html[data-theme='kekfesto'] .river-major {
+  font-size: 14.5px;
+  letter-spacing: 0.2em;
+}
+
+/* ---------- map controls ---------- */
+html[data-theme='kekfesto'] .maplibregl-ctrl-group {
+  border: 1px solid rgba(166, 188, 235, 0.5);
+  border-radius: 5px !important;
+}
+html[data-theme='kekfesto'] .maplibregl-ctrl-group button + button {
+  border-top-color: rgba(166, 188, 235, 0.35) !important;
+}
+
+/* ---------- compact screens ---------- */
+@media (max-width: 960px) {
+  html[data-theme='kekfesto'] #panel {
+    border-radius: 14px 14px 0 0;
+  }
+  html[data-theme='kekfesto'] #sidebar::before {
+    height: 6px;
+    margin: 6px 9px 0;
+  }
+  html[data-theme='kekfesto'] .brand {
+    padding: 8px 18px 8px;
+    row-gap: 4px;
+  }
+  html[data-theme='kekfesto'] .lede {
+    font-size: 13.5px;
+  }
+  html[data-theme='kekfesto'] .find {
+    padding-bottom: 10px;
+  }
+  html[data-theme='kekfesto'] .brand h1 {
+    font-size: 19px;
+  }
+  html[data-theme='kekfesto'] .panel-head h2 {
+    font-size: 26px;
+  }
+  html[data-theme='kekfesto'] .player-frame .close {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+  }
+  html[data-theme='kekfesto'] .player {
+    padding-top: 64px;
+  }
+  html[data-theme='kekfesto'] .player-frame {
+    max-height: calc(100dvh - 80px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'film'
+      'card';
+    padding: 14px;
+  }
+  html[data-theme='kekfesto'] .record-card {
+    margin: 14px 0 0;
+  }
+}
+
+/* Narrow phones: the English lede would wrap to a third line; a smaller one keeps the title card within compactCardHeight. */
+@media (max-width: 380px) {
+  html[data-theme='kekfesto'] .lede {
+    font-size: 12.5px;
+  }
+}
