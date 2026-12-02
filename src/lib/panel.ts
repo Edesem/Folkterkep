@@ -56,7 +56,34 @@ export function renderVillagePanel(v: Village): string {
     <p class="place">${alt}${esc(countryName(v.country))}${v.county ? ` · ${esc(t('county', { name: v.county }))}` : ''}</p>
     <p class="count">${tn('dances', v.dances.length)}${v.dialects.length ? ` · ${v.dialects.map((x) => esc(displayDialect(x))).join(', ')}` : ''}</p>
   </header>
-  <ul class="dances">${v.dances.map(renderDance).join('')}</ul>`;
+  ${renderDanceList(v.dances)}`;
+}
+
+/** A village with at least this many films lists them grouped by dance; a shorter list stays flat. */
+const GROUP_FROM = 7;
+
+/**
+ * The village's films. A long list is grouped by dance name (case-insensitive), groups in
+ * alphabetical order, each film keeping its archive order, so a teacher can go straight to the
+ * village's csárdás or lassú. Each group is an open, collapsible section with its film count.
+ */
+function renderDanceList(dances: DanceRecord[]): string {
+  if (dances.length < GROUP_FROM) return `<ul class="dances">${dances.map(renderDance).join('')}</ul>`;
+  const groups = new Map<string, DanceRecord[]>();
+  for (const d of dances) {
+    const key = d.name.toLocaleLowerCase('hu');
+    groups.set(key, [...(groups.get(key) ?? []), d]);
+  }
+  return [...groups.values()]
+    .map((films) => ({ name: capitalise(films[0].name), films }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'hu'))
+    .map(
+      ({ name, films }) => `<details class="dance-group" open>
+    <summary><span class="group-name">${esc(name)}</span> <span class="group-count">${esc(tn('films', films.length))}</span></summary>
+    <ul class="dances">${films.map(renderDance).join('')}</ul>
+  </details>`,
+    )
+    .join('');
 }
 
 /** The film of this village with this YouTube id. */

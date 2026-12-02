@@ -146,6 +146,14 @@ html[data-theme='archive'] .result-name {
 html[data-theme='archive'] .result-place {
   font: 13px var(--typed);
 }
+html[data-theme='archive'] .result-meta {
+  font: 12px var(--typed);
+}
+html[data-theme='archive'] .dance-group .group-count {
+  font: 700 12px/1.35 var(--typed);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 html[data-theme='archive'] .legend,
 html[data-theme='archive'] .dialect {
   font-size: 15.5px;

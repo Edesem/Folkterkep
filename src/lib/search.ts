@@ -1,5 +1,5 @@
 import type { Village } from '../types';
-import { countryName, t } from './i18n';
+import { countryName, t, tn } from './i18n';
 import { esc } from './panel';
 
 /** Lower-case, accent-free form of a name, so "szek" finds "Szék" and "mera" finds "Méra". */
@@ -32,7 +32,10 @@ export function searchVillages(villages: Village[], query: string, limit = 8): V
     .map((x) => x.v);
 }
 
-/** Listbox options for the search box: Hungarian name, then present-day name and country. */
+/**
+ * Listbox options for the search box: Hungarian name, then present-day name and country, then
+ * county and film count, which tell apart villages that share a name.
+ */
 export function renderSearchResults(villages: Village[]): string {
   if (!villages.length) return `<li class="no-results">${esc(t('noVillageFound'))}</li>`;
   return villages
@@ -40,6 +43,7 @@ export function renderSearchResults(villages: Village[]): string {
       const place = [v.local !== v.hu ? v.local : null, countryName(v.country)].filter(Boolean).join(', ');
       return `<li role="option" id="search-result-${i}" data-id="${esc(v.id)}" aria-selected="false">
       <span class="result-name">${esc(v.hu)}</span><span class="result-place">${esc(place)}</span>
+      <span class="result-meta">${esc([v.county ? t('county', { name: v.county }) : null, tn('films', v.dances.length)].filter(Boolean).join(' · '))}</span>
     </li>`;
     })
     .join('');
