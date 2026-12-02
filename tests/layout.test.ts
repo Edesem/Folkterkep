@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COMPACT_QUERY, flyToPadding, framePadding, LAYOUT, sidebarInsets } from '../src/lib/layout';
+import { COMPACT_QUERY, flyToPadding, framePadding, LAYOUT, SIDE_SHEET_QUERY, sidebarInsets } from '../src/lib/layout';
 
 const css = readFileSync('src/style.css', 'utf8');
 /** Declarations of the first rule for `selector` (the wide-screen one; compact rules come later in a media query). */
@@ -39,6 +39,19 @@ describe('layout constants match style.css', () => {
     expect(rule(':root')).toContain('--zoom-height: 60px;');
     expect(rule('#panel')).toContain('max-height: calc(100vh - 3 * var(--edge) - var(--zoom-height));');
   });
+  it('short landscape screens put the village panel in a side sheet beside a narrower title card', () => {
+    expect(SIDE_SHEET_QUERY).toBe(
+      `${COMPACT_QUERY} and (max-height: ${LAYOUT.sideSheetMaxHeight}px) and (orientation: landscape)`,
+    );
+    const sideCss = css.slice(css.indexOf(`@media ${SIDE_SHEET_QUERY} {`));
+    expect(css).toContain(`@media ${SIDE_SHEET_QUERY} {`);
+    expect(rule(':root', sideCss)).toContain(`--side-card-width: ${LAYOUT.sideCardWidth}px;`);
+    expect(rule('#sidebar', sideCss)).toContain('width: var(--side-card-width);');
+    expect(rule('#panel', sideCss)).toContain(
+      'width: min(var(--panel-width), 100vw - 3 * var(--edge) - var(--side-card-width));',
+    );
+    expect(rule(':root', compactCss)).toContain(`--edge: ${LAYOUT.compactMargin}px;`);
+  });
   it('compact breakpoint', () => {
     expect(css).toContain(`@media ${COMPACT_QUERY} {`);
   });
@@ -73,6 +86,22 @@ describe('map padding', () => {
     const p = flyToPadding(true, height);
     expect(height - p.top - p.bottom).toBeGreaterThanOrEqual(LAYOUT.minVillageBand);
     expect(p.bottom).toBe(height - (LAYOUT.compactCardHeight + 4) - LAYOUT.minVillageBand);
+  });
+  it('on a short landscape phone, flies to a village between the title card and the side sheet', () => {
+    const side = LAYOUT.compactMargin + LAYOUT.sideCardWidth;
+    expect(flyToPadding(true, 390, 844)).toEqual({ top: 0, bottom: 0, left: side, right: LAYOUT.panelWidth + 12 });
+    // A narrower phone: the sheet takes what is left beside the title card.
+    expect(flyToPadding(true, 375, 667).right).toBe(667 - 2 * LAYOUT.compactMargin - LAYOUT.sideCardWidth);
+    // A tall screen keeps the bottom sheet, in either orientation.
+    expect(flyToPadding(true, 600, 900).bottom).toBeGreaterThan(0);
+    expect(flyToPadding(true, 390, 380).left).toBe(0);
+  });
+  it('on a short landscape phone, keeps pan limits and framing clear of the title-card column', () => {
+    const side = LAYOUT.compactMargin + LAYOUT.sideCardWidth;
+    expect(sidebarInsets(true, 390, 844)).toEqual({ left: side });
+    expect(framePadding(true, 390, 844)).toEqual({ top: 40, bottom: 40, left: side + 8, right: 40 });
+    // Portrait phones keep the title card across the top.
+    expect(sidebarInsets(true, 844, 390)).toEqual({ top: LAYOUT.compactCardHeight });
   });
   it('never asks for negative padding, even on a very short screen', () => {
     expect(flyToPadding(true, 200).bottom).toBe(0);

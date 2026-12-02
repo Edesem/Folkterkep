@@ -29,9 +29,28 @@ export const LAYOUT = {
    * a few pixels of slack for font fallbacks.
    */
   compactCardHeight: 190,
+  /** Compact screens: gap between a card and the screen edge (--edge in the compact media query). */
+  compactMargin: 12,
+  /** Compact screens no taller than this, in landscape (a phone on its side), use a side sheet. */
+  sideSheetMaxHeight: 500,
+  /** Side-sheet layout: #sidebar width (--side-card-width); the village panel takes the rest, up to panelWidth. */
+  sideCardWidth: 320,
 } as const;
 
 export const COMPACT_QUERY = `(max-width: ${LAYOUT.compactMaxWidth}px)`;
+
+/**
+ * A phone on its side: too short for a bottom sheet to show more than a strip of the dance list, so
+ * the title card narrows to a left column and the village panel becomes a sheet on the right.
+ */
+export const SIDE_SHEET_QUERY = `${COMPACT_QUERY} and (max-height: ${LAYOUT.sideSheetMaxHeight}px) and (orientation: landscape)`;
+
+/** Whether SIDE_SHEET_QUERY matches a compact screen of this size (a phone on its side). */
+const isSideSheet = (compact: boolean, screenHeight: number, screenWidth: number): boolean =>
+  compact && screenHeight <= LAYOUT.sideSheetMaxHeight && screenWidth > screenHeight;
+
+/** Width the side-sheet layout's title-card column covers, with its margin. */
+const SIDE_CARD_COVER = LAYOUT.compactMargin + LAYOUT.sideCardWidth;
 
 /** Width the wide-screen sidebar covers, margins included. */
 const SIDEBAR_COVER = LAYOUT.margin + LAYOUT.sidebarWidth + LAYOUT.margin;
@@ -46,21 +65,32 @@ export interface Padding {
 }
 
 /** Screen space the sidebar covers: a left column on wide screens, the collapsed title card on compact ones. */
-export const sidebarInsets = (compact: boolean): Insets =>
-  compact ? { top: LAYOUT.compactCardHeight } : { left: SIDEBAR_COVER };
+export const sidebarInsets = (compact: boolean, screenHeight = 0, screenWidth = 0): Insets =>
+  isSideSheet(compact, screenHeight, screenWidth)
+    ? { left: SIDE_CARD_COVER }
+    : compact
+      ? { top: LAYOUT.compactCardHeight }
+      : { left: SIDEBAR_COVER };
 
 /** Padding for framing a set of villages: beside the sidebar on wide screens. */
-export const framePadding = (compact: boolean): Padding =>
-  compact
-    ? { top: LAYOUT.compactCardHeight + 24, bottom: 60, left: 40, right: 40 }
-    : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
+export const framePadding = (compact: boolean, screenHeight = 0, screenWidth = 0): Padding =>
+  isSideSheet(compact, screenHeight, screenWidth)
+    ? { top: 40, bottom: 40, left: SIDE_CARD_COVER + 8, right: 40 }
+    : compact
+      ? { top: LAYOUT.compactCardHeight + 24, bottom: 60, left: 40, right: 40 }
+      : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
 
 /**
  * Padding that keeps a village flown to clear of the sidebar and of the village panel it opens. On a
  * short compact screen the sheet is capped (style.css) so the village keeps a band of map.
  */
-export const flyToPadding = (compact: boolean, screenHeight: number): Padding =>
-  compact
+export function flyToPadding(compact: boolean, screenHeight: number, screenWidth = 0): Padding {
+  if (isSideSheet(compact, screenHeight, screenWidth)) {
+    // Between the title-card column and the side sheet.
+    const sheet = Math.min(LAYOUT.panelWidth, screenWidth - 3 * LAYOUT.compactMargin - LAYOUT.sideCardWidth);
+    return { top: 0, bottom: 0, left: SIDE_CARD_COVER, right: sheet + LAYOUT.compactMargin };
+  }
+  return compact
     ? {
         top: CARD_COVER,
         bottom: Math.max(
@@ -71,3 +101,4 @@ export const flyToPadding = (compact: boolean, screenHeight: number): Padding =>
         right: 0,
       }
     : { top: 0, bottom: 0, left: SIDEBAR_COVER, right: LAYOUT.panelWidth + LAYOUT.margin };
+}

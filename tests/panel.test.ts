@@ -48,6 +48,10 @@ describe('renderVillagePanel', () => {
     expect(el.textContent).toContain('Kolozs county');
   });
 
+  it('lets focus move to the village name when the panel opens, without adding a tab stop', () => {
+    expect(render().querySelector('h2')!.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('lists every dance recorded in the village', () => {
     expect(render().querySelectorAll('li.dance')).toHaveLength(2);
   });

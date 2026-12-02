@@ -52,7 +52,7 @@ function renderDance(d: DanceRecord): string {
 export function renderVillagePanel(v: Village): string {
   const alt = v.local && v.local !== v.hu ? `${esc(v.local)}, ` : '';
   return `<header class="panel-head">
-    <h2>${esc(v.hu)}</h2>
+    <h2 tabindex="-1">${esc(v.hu)}</h2>
     <p class="place">${alt}${esc(countryName(v.country))}${v.county ? ` · ${esc(t('county', { name: v.county }))}` : ''}</p>
     <p class="count">${tn('films', v.dances.length)}${v.dialects.length ? ` · ${v.dialects.map((x) => esc(displayDialect(x))).join(', ')}` : ''}</p>
   </header>
