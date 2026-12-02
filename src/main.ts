@@ -685,8 +685,11 @@ function switchLang(lang: Lang) {
 /** Tell the user the data is missing, instead of leaving an empty map and a disabled search box. */
 function reportLoadError(err: unknown) {
   console.error('map data unavailable', err);
-  $('stats').textContent = t('loadError');
-  $('stats').classList.add('error');
+  const stats = $('stats');
+  // Marked like the static page text, so the language switch translates it too.
+  stats.dataset.i18n = 'loadError';
+  stats.textContent = t('loadError');
+  stats.classList.add('error');
 }
 
 map.on('load', () => {

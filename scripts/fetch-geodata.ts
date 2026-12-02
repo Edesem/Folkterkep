@@ -23,6 +23,7 @@ import {
   type FC,
   type Geometry,
   type NELake,
+  type NENamed,
   type NEPlace,
   type OverpassResponse,
   type Point,
@@ -77,7 +78,7 @@ async function rivers() {
     console.warn(`rivers: OpenStreetMap not used (${(err as Error).message}); using Natural Earth`);
     const feats: Feature<{ name: string | null; local: string | null }, Lines>[] = [];
     for (const f of ['ne_10m_rivers_lake_centerlines', 'ne_10m_rivers_europe']) {
-      const fc = featuresInBounds(await getJson<FC<NELake['properties'], Lines>>(`${NE}${f}.geojson`), MAP_BOUNDS);
+      const fc = featuresInBounds(await getJson<FC<NENamed, Lines>>(`${NE}${f}.geojson`), MAP_BOUNDS);
       feats.push(
         ...fc.features.map((x) => ({
           type: 'Feature' as const,

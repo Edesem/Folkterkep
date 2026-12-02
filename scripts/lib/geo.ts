@@ -150,7 +150,12 @@ export function pickCities(
   };
 }
 
-export type NELake = Feature<{ name?: string | null; name_hu?: string | null }, Geometry>;
+/** Natural Earth properties for a named feature (lakes, rivers): its local name and Hungarian name. */
+export interface NENamed {
+  name?: string | null;
+  name_hu?: string | null;
+}
+export type NELake = Feature<NENamed, Geometry>;
 
 /**
  * Natural Earth lakes inside the bounds as simplified MultiPolygons labelled in Hungarian.

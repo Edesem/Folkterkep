@@ -163,7 +163,7 @@ in good shape: small pure functions with tests and clear comments. Most of the r
     `format:check`, lint, typecheck, the tests with coverage and the build on every PR. Do not lower
     the 80% coverage thresholds in `vite.config.ts`, add files to its coverage `exclude` list, or
     add `eslint-disable` comments to get a PR through: add tests or fix the code. Coverage leaves
-    out only `src/main.ts`, so logic placed there is untested. That is one more reason for rule 1.
+    out only the entry points (`src/main.ts` and `scripts/*.ts`), so logic placed there is untested. That is one more reason for rule 1.
 11. **Format with Prettier, not by hand.** Run `npm run format` before committing. Generated data
     (`public/data/`, `src/data/`, `data/`) is in `.prettierignore` and must stay compact.
 
