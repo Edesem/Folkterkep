@@ -128,6 +128,28 @@ describe('pickCities', () => {
       city('Szeged', 'Szeged', 20.15, 46.25, 170000),
     ],
   };
+  it('gives the present-day name in the local language, not in English', () => {
+    const place = (NAME: string, NAME_EN: string, NAME_HU: string) => ({
+      type: 'Feature' as const,
+      properties: { NAME, NAME_EN, NAME_HU, POP_MAX: 100000 },
+      geometry: { type: 'Point' as const, coordinates: [20, 47] },
+    });
+    const out = pickCities(
+      {
+        type: 'FeatureCollection',
+        features: [
+          place('Tirgu Mures', 'Târgu Mureș', 'Marosvásárhely'),
+          place('Belgrade', 'Belgrade', 'Belgrád'),
+          place('Vienna', 'Vienna', 'Bécs'),
+          place('Bucharest', 'Bucharest', 'Bukarest'),
+        ],
+      },
+      BOUNDS,
+      50000,
+    );
+    expect(out.features.map((f) => f.properties.local)).toEqual(['Târgu Mureș', 'Beograd', 'Wien', 'București']);
+  });
+
   it('keeps large cities inside the bounds with Hungarian and local names', () => {
     const out = pickCities(fc, BOUNDS, 50000);
     expect(out.features.map((f) => f.properties)).toEqual([

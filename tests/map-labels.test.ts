@@ -91,7 +91,7 @@ describe('createMapLabels', () => {
 });
 
 describe('addCityLabels', () => {
-  it('names each city, marks the big ones and keeps the present-day name as a hover title', () => {
+  it('names each city, marks the big ones and shows a different present-day name below', () => {
     const { labels, placed } = setup();
     addCityLabels(
       labels,
@@ -101,16 +101,17 @@ describe('addCityLabels', () => {
       ]),
     );
     expect(placed.map((p) => p.el.querySelector('.city-name')!.textContent)).toEqual(['Kolozsvár', 'Budapest']);
-    expect(placed[0].el.title).toBe('Cluj-Napoca');
-    expect(placed[1].el.title).toBe('');
+    expect(placed[0].el.querySelector('.city-local')!.textContent).toBe('Cluj-Napoca');
+    expect(placed[1].el.querySelector('.city-local')).toBeNull();
+    expect(placed[0].el.title).toBe('');
     expect(placed[1].el.classList.contains('city-major')).toBe(true);
     expect(placed[0].anchor).toBe('left');
   });
 
   it('escapes city names', () => {
     const { labels, placed } = setup();
-    addCityLabels(labels, points<CityProps>([{ name: '<b>x</b>', local: '', pop: 1 }]));
-    expect(placed[0].el.querySelector('b')).toBeNull();
+    addCityLabels(labels, points<CityProps>([{ name: '<b>x</b>', local: '<i>y</i>', pop: 1 }]));
+    expect(placed[0].el.querySelector('b, i')).toBeNull();
   });
 });
 
