@@ -230,6 +230,9 @@ html[data-theme='kekfesto'] #panel .close {
 html[data-theme='kekfesto'] .dances {
   padding: 14px 16px 18px;
 }
+html[data-theme='kekfesto'] .dance-group > .dances {
+  padding: 4px 16px 8px;
+}
 html[data-theme='kekfesto'] .dance {
   border-radius: 4px;
   border-bottom: 1px dotted rgba(166, 188, 235, 0.35);

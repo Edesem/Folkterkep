@@ -196,12 +196,71 @@ describe('renderVillageTip', () => {
     el.innerHTML = renderVillageTip({ ...village, hu: 'A<b>', local: 'B' });
     expect(el.querySelector('strong')!.textContent).toBe('A<b>');
     expect(el.querySelector('span')!.textContent).toBe('B');
-    expect(el.querySelector('em')!.textContent).toBe('2 dances');
+    expect(el.querySelector('em')!.textContent).toBe('2 films');
     expect(el.querySelector('b')).toBeNull();
   });
   it('omits the second name when it is the same', () => {
     const el = document.createElement('div');
     el.innerHTML = renderVillageTip({ ...village, local: village.hu });
     expect(el.querySelector('span')).toBeNull();
+  });
+});
+
+describe('renderVillagePanel grouping a long list by dance', () => {
+  const film = (id: string, name: string) => ({ ...village.dances[1], id, name });
+  const many: Village = {
+    ...village,
+    dances: [
+      film('1', 'ritka tempó'),
+      film('2', 'csárdás'),
+      film('3', 'Ritka tempó'),
+      film('4', 'lassú'),
+      film('5', 'csárdás'),
+      film('6', 'ritka tempó'),
+      film('7', 'Árvátfalvi'),
+    ],
+  };
+  const grouped = (v: Village) => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel(v);
+    return el;
+  };
+
+  it('keeps a short list flat', () => {
+    expect(render().querySelector('details.dance-group')).toBeNull();
+  });
+
+  it('groups the films of a long list by dance name, alphabetically, with a film count', () => {
+    const groups = [...grouped(many).querySelectorAll('details.dance-group')];
+    expect(groups.map((g) => g.querySelector('summary .group-name')!.textContent)).toEqual([
+      'Árvátfalvi',
+      'Csárdás',
+      'Lassú',
+      'Ritka tempó',
+    ]);
+    expect(groups[3].querySelector('summary .group-count')!.textContent).toBe('3 films');
+    expect(groups[3].querySelectorAll('li.dance .source').length).toBe(3);
+    expect([...groups[3].querySelectorAll('li.dance .source')].map((a) => a.textContent)).toEqual(['1', '3', '6']);
+  });
+
+  it('opens every group and still lists every film once', () => {
+    const el = grouped(many);
+    expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
+    expect([...el.querySelectorAll('details.dance-group')].every((g) => g.hasAttribute('open'))).toBe(true);
+    expect(el.querySelectorAll('li.dance')).toHaveLength(7);
+  });
+
+  it('puts names that differ only in spacing in one group', () => {
+    const el = grouped({ ...many, dances: [...many.dances, film('8', ' ritka  tempó ')] });
+    expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
+  });
+
+  it('counts films in the panel head, the same unit as the groups', () => {
+    expect(grouped(many).querySelector('.panel-head .count')!.textContent).toMatch(/^7 films/);
+  });
+
+  it('escapes the group name', () => {
+    const el = grouped({ ...many, dances: [...many.dances, film('8', '<b>x</b>')] });
+    expect(el.querySelector('details.dance-group b')).toBeNull();
   });
 });

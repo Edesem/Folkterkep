@@ -60,6 +60,18 @@ describe('renderSearchResults', () => {
   };
   afterEach(() => setLang('en'));
 
+  it('tells villages of the same name apart by county and film count', () => {
+    const dance = { id: 'a', name: 'csárdás', year: null, dialect: null, type: null, youtube: null, collectors: [] };
+    const opt = list([
+      { ...v('Méra', 'Mera'), county: 'Kolozs', dances: [dance, { ...dance, id: 'b' }] },
+    ]).querySelector('[role="option"]')!;
+    expect(opt.querySelector('.result-meta')!.textContent).toBe('Kolozs county · 2 films');
+    setLang('hu');
+    expect(list([{ ...v('Méra'), county: 'Kolozs', dances: [dance] }]).querySelector('.result-meta')!.textContent).toBe(
+      'Kolozs vármegye · 1 film',
+    );
+  });
+
   it('makes one option per village with its id, Hungarian name, present-day name and country', () => {
     const opts = list([{ ...v('Szék', 'Sic'), country: 'ROU' }]).querySelectorAll('[role="option"]');
     expect(opts).toHaveLength(1);
