@@ -175,3 +175,11 @@ describe('search results', () => {
     expect(declarations('#sidebar:not(.collapsed) .search-results')).toContain('position: absolute;');
   });
 });
+
+describe('the Archive film-strip thumbnail in the village panel', () => {
+  const archive = readFileSync('src/themes/archive.css', 'utf8');
+  it('is its own stacking context, so its sprockets and play button cannot paint over the sticky panel header', () => {
+    const decl = declarations("html[data-theme='archive'] .video", archive);
+    expect(decl).toMatch(/isolation:\s*isolate|z-index:\s*0/);
+  });
+});
