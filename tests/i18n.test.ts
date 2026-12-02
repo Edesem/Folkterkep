@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DIALECT_GROUPS } from '../src/lib/dialects';
 import { countryName, detectLang, displayDialect, displayGroup, displayType, setLang, t, tn } from '../src/lib/i18n';
@@ -99,5 +100,25 @@ describe('load error message', () => {
     expect(t('loadError')).toMatch(/could not be loaded/);
     setLang('hu');
     expect(t('loadError')).toMatch(/nem sikerült betölteni/);
+  });
+});
+
+describe('the Folktérkép brand', () => {
+  it('names the project Folktérkép in every language, and explains it with a tagline per language', () => {
+    setLang('en');
+    const en = { title: t('title'), tagline: t('tagline') };
+    setLang('hu');
+    const hu = { title: t('title'), tagline: t('tagline') };
+    expect(en.title).toBe('Folktérkép');
+    expect(hu.title).toBe('Folktérkép');
+    expect(en.tagline).toBe('Hungarian village folk dances, on the map and on film');
+    expect(hu.tagline).toBe('Magyar falusi néptáncok térképen és filmen');
+  });
+
+  it('is the name in the page markup too, before any script has run', () => {
+    const html = readFileSync('index.html', 'utf8');
+    expect(html).toContain('<title>Folktérkép');
+    expect(html).toContain('<h1 data-i18n="title">Folktérkép</h1>');
+    expect(html).toContain('data-i18n="tagline"');
   });
 });

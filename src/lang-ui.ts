@@ -15,7 +15,7 @@ export function initLang(): void {
 export function translatePage(): void {
   const lang = getLang();
   document.documentElement.lang = lang;
-  document.title = t('title');
+  document.title = `${t('title')} – ${t('tagline')}`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
   type Key = Parameters<typeof t>[0];
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
