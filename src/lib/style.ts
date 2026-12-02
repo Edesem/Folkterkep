@@ -77,7 +77,8 @@ export function buildStyle(dataPath: string): StyleSpecification {
     version: 8,
     sources: {
       countries: { type: 'geojson', data: `${dataPath}countries.geojson` },
-      dialects: { type: 'geojson', data: `${dataPath}dialects.geojson` },
+      // Filled by the app from the copy it loads for the region labels, so the file is fetched once.
+      dialects: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       historic: { type: 'geojson', data: `${dataPath}historic.geojson` },
       rivers: { type: 'geojson', data: `${dataPath}rivers.geojson` },
       lakes: { type: 'geojson', data: `${dataPath}lakes.geojson` },

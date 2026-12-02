@@ -56,22 +56,15 @@ describe('buildStyle', () => {
     expect(key).toMatch(/ 100%\)$/);
   });
 
-  it('loads every layer from the static data folder', () => {
-    expect(
-      Object.values(style.sources)
-        .map((s) => (s as { data: string }).data)
-        .sort(),
-    ).toEqual(
-      [
-        'data/borders.geojson',
-        'data/countries.geojson',
-        'data/dialects.geojson',
-        'data/historic.geojson',
-        'data/lakes.geojson',
-        'data/rivers.geojson',
-        { type: 'FeatureCollection', features: [] },
-      ].sort() as never,
-    );
+  it('loads the static layers from the data folder', () => {
+    const data = (id: string) => (style.sources[id] as { data: unknown }).data;
+    for (const id of ['borders', 'countries', 'historic', 'lakes', 'rivers'])
+      expect(data(id)).toBe(`data/${id}.geojson`);
+  });
+
+  it('starts the villages and dialect regions empty: the app fills them from the one copy it loads', () => {
+    for (const id of ['villages', 'dialects'])
+      expect((style.sources[id] as { data: unknown }).data).toEqual({ type: 'FeatureCollection', features: [] });
   });
 });
 

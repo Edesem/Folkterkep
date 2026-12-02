@@ -145,7 +145,8 @@ function declutterLabels() {
 
 /* ---------- dialect regions ---------- */
 async function addDialectRegions() {
-  const fc = await loadJson<FeatureCollection<RegionProps>>(`${DATA}dialects.geojson`);
+  const fc = await loadJson<FeatureCollection<RegionProps, GeoJSON.MultiPolygon>>(`${DATA}dialects.geojson`);
+  map.getSource<GeoJSONSource>('dialects')?.setData(fc);
   for (const f of fc.features) {
     const { dialect, color, label } = f.properties;
     dialectColor.set(dialect, color);
