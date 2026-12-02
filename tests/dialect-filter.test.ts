@@ -136,6 +136,13 @@ describe('renderDialectFilters', () => {
     expect(count.nextElementSibling!.textContent).toBe('1 village');
   });
 
+  it('explains the unclassified villages in a visible line, not only on hover', () => {
+    const iso = render().querySelector('.isolates')!;
+    expect(iso.querySelector('.dialect-hint')!.textContent).toBe(
+      'Villages whose films the archive gives no dance dialect',
+    );
+  });
+
   it('explains the unclassified villages on hover', () => {
     expect(render().querySelector('.isolates')!.getAttribute('title')).toMatch(/no dance dialect/);
   });

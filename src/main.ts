@@ -174,7 +174,7 @@ function renderStats() {
 /** Villages left after the sound filter alone: dance types are searched in these. */
 const soundPool = () => (audioOnly ? withAudioOnly(villages) : villages);
 /** The dance type picked in the search box (src/type-filter.ts); clearing it shows every type again. */
-const typeFilter = createTypeFilter($('type-filter'), () => {
+const typeFilter = createTypeFilter($('type-filter'), soundPool, () => {
   applyFilter();
   frameVillages();
   searchBox.input.focus();

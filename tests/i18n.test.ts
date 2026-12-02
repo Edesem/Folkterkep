@@ -184,13 +184,13 @@ describe('the map region view switch', () => {
   it('names its choices in both languages, and starts on the main dialects', () => {
     setLang('en');
     expect([t('regionView'), t('mainDialects'), t('allSubDialects')]).toEqual([
-      'On the map',
+      'Regions on the map',
       'Main dialects',
       'All sub-dialects',
     ]);
     setLang('hu');
     expect([t('regionView'), t('mainDialects'), t('allSubDialects')]).toEqual([
-      'A térképen',
+      'Régiók a térképen',
       'Fődialektusok',
       'Összes aldialektus',
     ]);
@@ -198,5 +198,18 @@ describe('the map region view switch', () => {
     const html = readFileSync('index.html', 'utf8');
     expect(html).toMatch(/<button type="button" data-subs="main" aria-pressed="true"/);
     expect(html).toMatch(/<button type="button" data-subs="all" aria-pressed="false"/);
+  });
+});
+
+describe('the note under the dance dialects heading', () => {
+  it('says the areas are approximate and that a dialect opens to its sub-dialects, in both languages', () => {
+    setLang('en');
+    expect(t('dialectNote')).toBe('Areas are approximate. Open a dialect to see its sub-dialects.');
+    setLang('hu');
+    expect(t('dialectNote')).toBe('A területek közelítők. Egy dialektust kinyitva látszanak az aldialektusai.');
+    setLang('en');
+    const html = readFileSync('index.html', 'utf8');
+    expect(html.indexOf('data-i18n="dialectNote"')).toBeGreaterThan(html.indexOf('data-i18n="dialectsHeading"'));
+    expect(html.indexOf('data-i18n="dialectNote"')).toBeLessThan(html.indexOf('id="dialects"'));
   });
 });
