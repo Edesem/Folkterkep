@@ -1,4 +1,5 @@
 import maplibregl from 'maplibre-gl';
+import { visibleCards } from './screen';
 
 /** The hover label, and the open village's label that stays on the map (so a touch screen still names it). */
 export const tooltip = new maplibregl.Popup({
@@ -17,5 +18,8 @@ export const selectedTip = new maplibregl.Popup({
   focusAfterOpen: false,
 });
 
-/** The open village's tag, while it is on the map: other map labels give way to it. */
-export const openTipBoxes = (): HTMLElement[] => (selectedTip.isOpen() ? [selectedTip.getElement()] : []);
+/** What map labels give way to: the open village's tag while it is on the map, and the cards over the map. */
+export const labelObstacles = (): HTMLElement[] => [
+  ...(selectedTip.isOpen() ? [selectedTip.getElement()] : []),
+  ...visibleCards(),
+];

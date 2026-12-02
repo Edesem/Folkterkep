@@ -240,6 +240,12 @@ a:focus-visible,
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+.legend-head {
+  margin: 6px 0 2px;
+  font: 600 12px var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
 .layers .legend {
   margin: 8px 0 0;
 }
@@ -257,15 +263,19 @@ a:focus-visible,
   margin-top: 1px;
 }
 /* The filters toggle: a chevron drawn like .group-toggle's, pointing down while the filters show. */
+/* The way to the filters, named on every screen: a bare chevron by the search box read as its dropdown. */
 #sidebar-toggle {
   flex: none;
-  width: 34px;
+  width: auto;
   height: 34px;
   display: grid;
+  grid-auto-flow: column;
   place-items: center;
+  gap: 7px;
+  padding: 0 10px;
 }
 .toggle-label {
-  display: none;
+  font: 500 13px var(--sans);
 }
 #sidebar-toggle::before {
   content: '';
@@ -1239,6 +1249,14 @@ body.villages-far .village-label {
   left: calc(var(--edge) + var(--sidebar-width));
 }
 
+/* On a wide screen the sidebar's footer credits every source; the map's own attribution is for phones,
+   where the footer sits in the folded filters. */
+@media (min-width: 961px) {
+  .maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
+    display: none;
+  }
+}
+
 /* ---------- compact screens: phones and tablets in portrait ---------- */
 /* The sidebar becomes a title card at the top and the village panel a bottom sheet. */
 @media (max-width: 960px) {
@@ -1253,17 +1271,6 @@ body.villages-far .village-label {
   }
   .brand h1 {
     font-size: 17px;
-  }
-  /* The only way to the filters on a phone: name it, rather than a bare chevron. */
-  #sidebar-toggle {
-    width: auto;
-    grid-auto-flow: column;
-    gap: 7px;
-    padding: 0 10px;
-  }
-  .toggle-label {
-    display: inline;
-    font: 500 13px var(--sans);
   }
   #panel {
     top: auto;

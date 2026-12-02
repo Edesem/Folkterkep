@@ -21,7 +21,7 @@ import { cover, insets, isCompact, motionMs } from './screen';
 import { fitBoundsToViewport, startBounds } from './lib/viewport';
 import { loadJson } from './load';
 import { addCityLabels, addRiverLabels, addVillageLabels, createMapLabels, syncZoom } from './map-labels';
-import { openTipBoxes, selectedTip, tooltip } from './tips';
+import { labelObstacles, selectedTip, tooltip } from './tips';
 import { initTheme, registerPatterns, restyleMap } from './theme-ui';
 import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
@@ -100,7 +100,7 @@ const historicOn = () => $<HTMLInputElement>('historic-toggle').checked;
 /** Every HTML map label; MapLibre markers place them. */
 const labels = createMapLabels(
   (el, at, anchor, offset) => new maplibregl.Marker({ element: el, anchor, offset }).setLngLat(at).addTo(map),
-  openTipBoxes,
+  labelObstacles,
 );
 /** Shows the name labels of the villages on the map (set once the villages are loaded). */
 let showVillageLabels: (shown: Village[]) => void = () => {};
