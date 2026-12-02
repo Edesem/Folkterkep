@@ -367,8 +367,9 @@ $('panel-body').addEventListener('click', (e) => {
   playFilm(a.dataset.youtube, a);
 });
 
-/** Play a film of the open village, with its record card; `from` gets focus back when it closes. */
-function playFilm(youtube: string, from: HTMLElement | null) {
+/** Play a film of the open village, with its record card; focus goes back to its link in the panel on close. */
+const filmLink = (youtube: string) => $('panel-body').querySelector<HTMLElement>(`a.video[data-youtube="${youtube}"]`);
+function playFilm(youtube: string, from = filmLink(youtube)) {
   const v = openId === null ? undefined : shownVillage(openId);
   const d = v && findDanceByFilm(v, youtube);
   player.open(d?.youtube ?? decodeURIComponent(youtube), v && d ? renderRecordCard(v, d) : '', from);
@@ -384,11 +385,8 @@ document.addEventListener('keydown', (e) => {
 function syncUrl() {
   if (!dataReady) return;
   const state = { village: openId, dialects: [...selected], sound: audioOnly, film: player.film };
-  history.replaceState(
-    history.state,
-    '',
-    `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`,
-  );
+  const address = `${location.pathname}${writeUrlState(location.search, state)}${location.hash}`;
+  history.replaceState(history.state, '', address);
 }
 
 /* ---------- village search ---------- */
@@ -593,7 +591,7 @@ async function start() {
   syncUrl();
   if (url.village && villages.some((v) => v.id === url.village)) {
     goToVillage(url.village);
-    if (url.film && findDanceByFilm(shownVillage(url.village)!, url.film)) playFilm(url.film, null);
+    if (url.film && findDanceByFilm(shownVillage(url.village)!, url.film)) playFilm(url.film);
   }
   // Optional layers: a missing file must not stop the label declutter below from being set up.
   await addCities().catch((err: unknown) => console.warn('city labels unavailable', err));
