@@ -85,7 +85,11 @@ function filterRow(id: string, count: number, state: FilterListState, swatch: bo
     <li><label class="dialect ${cls} ${on ? 'on' : ''}"${hint ? ` title="${esc(hint)}"` : ''}>
       <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
       ${swatch ? swatchChip(state.swatchSlot(id)) : ''}
-      <span class="dialect-name">${esc(displayDialect(id))}</span>${countBadge(count)}
+      ${
+        hint
+          ? `<span class="dialect-text"><span class="dialect-name">${esc(displayDialect(id))}</span><span class="dialect-hint">${esc(hint)}</span></span>`
+          : `<span class="dialect-name">${esc(displayDialect(id))}</span>`
+      }${countBadge(count)}
     </label></li>`;
 }
 

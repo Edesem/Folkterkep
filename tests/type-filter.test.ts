@@ -2,6 +2,28 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setLang } from '../src/lib/i18n';
 import { createTypeFilter } from '../src/type-filter';
+import type { Village } from '../src/types';
+
+const film = (type: string) => ({
+  id: type,
+  name: type,
+  year: null,
+  dialect: null,
+  type,
+  youtube: null,
+  collectors: [],
+});
+const villages: Village[] = ['a', 'b', 'c'].map((id, i) => ({
+  id,
+  hu: id,
+  local: id,
+  county: '',
+  country: 'HUN',
+  lat: 47,
+  lon: 19,
+  dialects: [],
+  dances: i < 2 ? [film('legényes'), film('csárdás')] : [film('csárdás')],
+}));
 
 describe('createTypeFilter', () => {
   let cleared: number;
@@ -9,10 +31,23 @@ describe('createTypeFilter', () => {
   const setup = () => {
     document.body.innerHTML = '<p id="type-filter" hidden></p>';
     cleared = 0;
-    return createTypeFilter(root(), () => cleared++);
+    return createTypeFilter(
+      root(),
+      () => villages,
+      () => cleared++,
+    );
   };
   beforeEach(() => setLang('en'));
   afterEach(() => setLang('en'));
+
+  it('says how many villages have films of the chosen type', () => {
+    const f = setup();
+    f.set('legényes');
+    expect(root().querySelector('.type-filter-count')!.textContent).toBe('2 villages');
+    setLang('hu');
+    f.render();
+    expect(root().querySelector('.type-filter-count')!.textContent).toBe('2 falu');
+  });
 
   it('is hidden until a dance type is chosen', () => {
     const f = setup();
