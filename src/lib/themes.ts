@@ -47,6 +47,8 @@ export interface Palette {
   patternOpacity: number;
   /** How much larger than its design size a pattern motif is drawn (1 = as designed). */
   motifScale: number;
+  /** Zoom range over which the patterns fade in: invisible at the first, full at the second. */
+  patternFade: readonly [number, number];
 }
 
 /**
@@ -80,6 +82,7 @@ const archive: Palette = {
   patternKinds: ['crosshatch', 'hatch', 'hatch-wide', 'stipple'],
   patternOpacity: 0.55,
   motifScale: 1,
+  patternFade: [3, 4],
 };
 
 /**
@@ -108,11 +111,13 @@ const kekfesto: Palette = {
     ['#d4a02c', '#eab93c', '#f3d073', '#f9e6aa'],
     ['#b04e6e', '#cb6a87', '#de93a9', '#efbfcc'],
   ],
-  fillOpacity: [0.46, 0.32],
+  fillOpacity: [0.36, 0.26],
   patternInks: ['#dbe7ff', '#fff4d2', '#ffe3ea'],
   patternKinds: ['dotstar', 'quatrefoil', 'leaf', 'flower'],
-  patternOpacity: 0.85,
-  motifScale: 2,
+  patternOpacity: 0.45,
+  motifScale: 1.2,
+  // Zoomed out, the regions are small and the tiles would be cut off: wash only until you zoom in.
+  patternFade: [6.2, 8],
 };
 
 export const PALETTES: Record<ThemeId, Palette> = { archive, kekfesto };

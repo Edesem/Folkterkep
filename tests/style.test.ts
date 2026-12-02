@@ -115,6 +115,16 @@ describe('dialect colours', () => {
   });
 });
 
+describe('pattern layer', () => {
+  it.each(THEME_IDS)('fades in with zoom as the %s palette says', (id) => {
+    const pat = buildStyle('data/', PALETTES[id]).layers.find((l) => l.id === 'dialect-pattern') as {
+      paint: Record<string, unknown>;
+    };
+    const [from, to] = PALETTES[id].patternFade;
+    expect(pat.paint['fill-opacity']).toEqual(['interpolate', ['linear'], ['zoom'], from, 0, to, 1]);
+  });
+});
+
 describe('historic Kingdom of Hungary', () => {
   const style = buildStyle('data/', PALETTES.archive);
   const ids = style.layers.map((l) => l.id);

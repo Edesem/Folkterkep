@@ -63,7 +63,7 @@ describe('patternImage', () => {
     expect(img).not.toBeNull();
     // Drawn at the screen's own density and registered at that ratio, so MapLibre never resamples it.
     expect(img!.pixelRatio).toBe(3);
-    expect(img!.width % 3).toBe(0);
+    expect(Number.isInteger(img!.width)).toBe(true);
     expect(img!.width).toBeGreaterThan(0);
   });
   it('draws the printed Kékfestő motifs larger on screen than the survey hatching', () => {

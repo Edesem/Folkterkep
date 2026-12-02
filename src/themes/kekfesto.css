@@ -405,21 +405,31 @@ html[data-theme='kekfesto'] .village-tip-open em {
 }
 
 /* ---------- labels on the map ---------- */
+/* Dialect names sit on a dark indigo plate: the washes and motifs behind them are too busy to read type on. */
 html[data-theme='kekfesto'] .region-label {
   font: 600 11.5px/1 var(--sans);
-  letter-spacing: 0.17em;
+  letter-spacing: 0.15em;
   color: #fff;
+  background: rgba(8, 15, 42, 0.82);
+  padding: 4px 9px 4px 7px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(166, 188, 235, 0.35);
+  text-shadow: none;
 }
 html[data-theme='kekfesto'] .region-label .swatch {
   width: 9px;
   height: 9px;
 }
+/* City and river names are outlined in the ground colour (stroke under fill), so they hold up on any fill. */
 html[data-theme='kekfesto'] .city-name {
   font: 500 12.5px var(--sans);
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
 }
 html[data-theme='kekfesto'] .city-major .city-name {
   font: 400 15px var(--serif);
   letter-spacing: 0.04em;
+  -webkit-text-stroke: 4px var(--halo);
 }
 html[data-theme='kekfesto'] .city-dot {
   box-shadow: none;
@@ -428,6 +438,8 @@ html[data-theme='kekfesto'] .city-dot {
 html[data-theme='kekfesto'] .river-label {
   font: italic 500 12.5px/1 var(--sans);
   letter-spacing: 0.12em;
+  -webkit-text-stroke: 3.5px var(--halo);
+  paint-order: stroke fill;
 }
 html[data-theme='kekfesto'] .river-major {
   font-size: 14.5px;

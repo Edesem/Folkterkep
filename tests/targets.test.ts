@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PALETTES } from '../src/lib/themes';
+import { contrast, over, rgb } from './helpers/color';
 
 const css = readFileSync('src/style.css', 'utf8');
 /** Declarations of the rule(s) for `selector` in a stylesheet (selector lists allowed). */
@@ -92,5 +94,27 @@ describe('film-to-card gap matches the dialog edge gap', () => {
     const frame = declarations(`html[data-theme='${id}'] .player-frame`, wide);
     const card = declarations(`html[data-theme='${id}'] .record-card`, wide);
     expect(px(card.replace(/margin:\s*0 0 0 /, 'margin-left: '), 'margin-left')).toBe(px(frame, 'padding'));
+  });
+});
+
+describe('Kékfestő map labels', () => {
+  const kekfesto = readFileSync('src/themes/kekfesto.css', 'utf8');
+  const label = declarations("html[data-theme='kekfesto'] .region-label", kekfesto);
+  const plate = /background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(label);
+  it('sit on a dark plate, so the busy fills behind them do not matter', () => {
+    expect(plate).not.toBeNull();
+    expect(Number(plate![4])).toBeGreaterThanOrEqual(0.7);
+  });
+  it('are readable (7:1) on the plate over the brightest region wash', () => {
+    const p = PALETTES.kekfesto;
+    const land = rgb(p.land);
+    const washes = p.shades.flat().map((c) => over(rgb(c), p.fillOpacity[0], land));
+    const bright = washes.sort((a, b) => b[0] + b[1] + b[2] - (a[0] + a[1] + a[2]))[0];
+    const plateRgb = [Number(plate![1]), Number(plate![2]), Number(plate![3])];
+    expect(contrast([255, 255, 255], over(plateRgb, Number(plate![4]), bright))).toBeGreaterThanOrEqual(7);
+  });
+  it('outline city and river names so they hold up on the fills', () => {
+    expect(declarations("html[data-theme='kekfesto'] .city-name", kekfesto)).toMatch(/-webkit-text-stroke/);
+    expect(declarations("html[data-theme='kekfesto'] .river-label", kekfesto)).toMatch(/-webkit-text-stroke/);
   });
 });

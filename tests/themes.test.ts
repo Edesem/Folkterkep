@@ -106,3 +106,24 @@ describe('the new directions', () => {
     }
   });
 });
+
+describe('Kékfestő keeps its motifs quiet', () => {
+  const k = PALETTES.kekfesto;
+  it('draws the motifs faint and small', () => {
+    expect(k.patternOpacity).toBeLessThanOrEqual(0.5);
+    expect(k.motifScale).toBeLessThanOrEqual(1.3);
+  });
+  it('fades the motifs in only once zoomed in, so small regions are not full of cut-off tiles', () => {
+    expect(k.patternFade[0]).toBeGreaterThanOrEqual(6);
+    expect(k.patternFade[1]).toBeGreaterThan(k.patternFade[0]);
+  });
+  it('keeps the washes light enough that labels stay readable', () => {
+    expect(k.fillOpacity[0]).toBeLessThanOrEqual(0.38);
+  });
+});
+describe('every palette gives a pattern fade-in', () => {
+  it.each(THEME_IDS)('%s has an increasing zoom range', (id) => {
+    const [a, b] = PALETTES[id].patternFade;
+    expect(b).toBeGreaterThan(a);
+  });
+});
