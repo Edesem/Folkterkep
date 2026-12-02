@@ -19,8 +19,8 @@
   --edge: 16px;
   --sidebar-width: 300px;
   --panel-width: 380px;
-  /* MapLibre's zoom in / zoom out buttons, stacked (2 × 29px). */
-  --zoom-height: 58px;
+  /* MapLibre's zoom in / zoom out buttons, stacked (2 × 29px) in a 1px border. */
+  --zoom-height: 60px;
   color-scheme: dark;
 }
 
@@ -868,7 +868,8 @@ body.zoomed-out .river-label:not(.river-major) {
     right: 0;
     bottom: 0;
     width: auto;
-    max-height: 62vh;
+    /* Short screens (a phone in landscape) keep a band of map below the title card for the village. */
+    max-height: min(62vh, 100vh - 260px);
     border-radius: 16px 16px 0 0;
   }
   .dance {

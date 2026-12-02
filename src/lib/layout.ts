@@ -21,6 +21,8 @@ export const LAYOUT = {
   compactMaxWidth: 960,
   /** Compact screens: the most of the screen height the #panel bottom sheet takes (62vh). */
   sheetHeight: 0.62,
+  /** Compact screens: map height always left between the title card and the sheet, for the open village. */
+  minVillageBand: 80,
   /**
    * Compact screens: bottom edge of the collapsed title card with the search box (rendered, not set
    * in CSS). 159px when the title fits on one line; 176px on a 360px-wide phone, where it wraps.
@@ -32,6 +34,8 @@ export const COMPACT_QUERY = `(max-width: ${LAYOUT.compactMaxWidth}px)`;
 
 /** Width the wide-screen sidebar covers, margins included. */
 const SIDEBAR_COVER = LAYOUT.margin + LAYOUT.sidebarWidth + LAYOUT.margin;
+/** Height the collapsed compact title card covers, with a small gap below it. */
+const CARD_COVER = LAYOUT.compactCardHeight + 4;
 
 export interface Padding {
   top: number;
@@ -46,10 +50,20 @@ export const sidebarInsets = (compact: boolean): Insets =>
 
 /** Padding for framing a set of villages: beside the sidebar on wide screens. */
 export const framePadding = (compact: boolean): Padding =>
-  compact ? { top: 60, bottom: 60, left: 40, right: 40 } : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
+  compact
+    ? { top: LAYOUT.compactCardHeight + 24, bottom: 60, left: 40, right: 40 }
+    : { top: 60, bottom: 60, left: SIDEBAR_COVER + 8, right: 60 };
 
-/** Padding that keeps a village flown to clear of the sidebar and of the village panel it opens. */
+/**
+ * Padding that keeps a village flown to clear of the sidebar and of the village panel it opens. On a
+ * short compact screen the sheet is capped (style.css) so the village keeps a band of map.
+ */
 export const flyToPadding = (compact: boolean, screenHeight: number): Padding =>
   compact
-    ? { top: LAYOUT.compactCardHeight + 4, bottom: screenHeight * LAYOUT.sheetHeight, left: 0, right: 0 }
+    ? {
+        top: CARD_COVER,
+        bottom: Math.min(screenHeight * LAYOUT.sheetHeight, screenHeight - CARD_COVER - LAYOUT.minVillageBand),
+        left: 0,
+        right: 0,
+      }
     : { top: 0, bottom: 0, left: SIDEBAR_COVER, right: LAYOUT.panelWidth + LAYOUT.margin };

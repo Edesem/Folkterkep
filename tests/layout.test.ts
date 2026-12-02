@@ -27,14 +27,16 @@ describe('layout constants match style.css', () => {
   it('the village panel fits its content instead of always filling the screen height', () => {
     expect(rule('#panel')).not.toMatch(/(^|\s)bottom:/);
     expect(rule('#panel')).toContain('max-height:');
-    expect(rule('#panel', compactCss)).toContain(`max-height: ${LAYOUT.sheetHeight * 100}vh;`);
+    expect(rule('#panel', compactCss)).toContain(
+      `max-height: min(${LAYOUT.sheetHeight * 100}vh, 100vh - ${LAYOUT.compactCardHeight + 4 + LAYOUT.minVillageBand}px);`,
+    );
     expect(rule('#panel', compactCss)).not.toMatch(/(^|\s)height:/);
   });
   it('the attribution sits beside the sidebar instead of under it', () => {
     expect(rule('.maplibregl-ctrl-bottom-left')).toContain('left: calc(var(--edge) + var(--sidebar-width));');
   });
-  it('the village panel stops above the zoom buttons', () => {
-    expect(rule(':root')).toContain('--zoom-height: 58px;');
+  it('the village panel stops above the zoom buttons (two 29px buttons in a 1px border)', () => {
+    expect(rule(':root')).toContain('--zoom-height: 60px;');
     expect(rule('#panel')).toContain('max-height: calc(100vh - 3 * var(--edge) - var(--zoom-height));');
   });
   it('compact breakpoint', () => {
@@ -58,12 +60,18 @@ describe('map padding', () => {
     expect(sidebarInsets(false)).toEqual({ left: 332 });
     expect(sidebarInsets(true)).toEqual({ top: LAYOUT.compactCardHeight });
   });
-  it('frames villages beside the sidebar on wide screens', () => {
+  it('frames villages beside the sidebar on wide screens and below the title card on compact ones', () => {
     expect(framePadding(false)).toEqual({ top: 60, bottom: 60, left: 340, right: 60 });
-    expect(framePadding(true)).toEqual({ top: 60, bottom: 60, left: 40, right: 40 });
+    expect(framePadding(true)).toEqual({ top: LAYOUT.compactCardHeight + 24, bottom: 60, left: 40, right: 40 });
   });
   it('flies to a village clear of the sidebar and the village panel it opens', () => {
     expect(flyToPadding(false, 800)).toEqual({ top: 0, bottom: 0, left: 332, right: 396 });
     expect(flyToPadding(true, 800)).toEqual({ top: LAYOUT.compactCardHeight + 4, bottom: 496, left: 0, right: 0 });
+  });
+  it('on a short compact screen (a phone in landscape) the village stays between the title card and the sheet', () => {
+    const height = 390;
+    const p = flyToPadding(true, height);
+    expect(height - p.top - p.bottom).toBeGreaterThanOrEqual(LAYOUT.minVillageBand);
+    expect(p.bottom).toBe(height - (LAYOUT.compactCardHeight + 4) - LAYOUT.minVillageBand);
   });
 });
