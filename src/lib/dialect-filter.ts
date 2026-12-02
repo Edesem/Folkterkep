@@ -8,7 +8,8 @@ import { DIALECT_GROUPS, ISOLATES } from './dialects';
 import { countMatching, dialectCounts } from './filter';
 import { displayDialect, displayGroup, t, tn } from './i18n';
 import { esc } from './panel';
-import { groupColor } from './style';
+import { dialectColors, groupColor } from './style';
+import { getPalette, SHADES_PER_GROUP } from './themes';
 
 /**
  * Regions to draw, by id. With a dialect filter: the ticked sub-regions. Otherwise the main
@@ -55,20 +56,30 @@ export interface FilterListState {
   selected: ReadonlySet<string>;
   /** Main dialects whose sub-regions are listed. */
   expanded: ReadonlySet<string>;
-  /** Swatch colour of a sub-region's region on the map. */
-  swatchColor: (id: string) => string;
+  /** Colour slot of a sub-region's region on the map (undefined: none drawn). */
+  swatchSlot: (id: string) => number | undefined;
 }
 
 /** A village count, with its unit for screen readers and on hover. */
 const countBadge = (n: number): string =>
   `<span class="dialect-count" aria-hidden="true" title="${esc(tn('villages', n))}">${n}</span><span class="sr-only">${esc(tn('villages', n))}</span>`;
 
+/**
+ * A sub-region's key: its region's colour and the motif drawn over it on the map, so sub-regions of
+ * one main dialect differ by motif in the list too, not by tint alone.
+ */
+function swatchChip(slot: number | undefined): string {
+  const colour = (slot === undefined ? undefined : dialectColors()[slot]) ?? 'transparent';
+  const motif = slot === undefined ? 'none' : getPalette().patternKinds[slot % SHADES_PER_GROUP];
+  return `<span class="swatch" data-motif="${esc(motif)}" style="--swatch:${esc(colour)}"></span>`;
+}
+
 function filterRow(id: string, count: number, state: FilterListState, swatch: boolean, cls = '', hint = ''): string {
   const on = state.selected.has(id);
   return `
     <li><label class="dialect ${cls} ${on ? 'on' : ''}"${hint ? ` title="${esc(hint)}"` : ''}>
       <input type="checkbox" value="${esc(id)}" ${on ? 'checked' : ''}>
-      ${swatch ? `<span class="swatch" style="--swatch:${esc(state.swatchColor(id))}"></span>` : ''}
+      ${swatch ? swatchChip(state.swatchSlot(id)) : ''}
       <span class="dialect-name">${esc(displayDialect(id))}</span>${countBadge(count)}
     </label></li>`;
 }

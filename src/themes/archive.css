@@ -227,6 +227,23 @@ html[data-theme='archive'] .swatch {
   background: repeating-linear-gradient(135deg, rgba(29, 20, 13, 0.4) 0 1px, transparent 1px 4px), var(--swatch);
   box-shadow: 0 0 0 1px #3a2d20;
 }
+/* A sub-region's swatch carries its region's hatch (src/lib/patterns.ts), so it is told apart by more than tint. */
+html[data-theme='archive'] .swatch[data-motif='hatch'] {
+  background: repeating-linear-gradient(135deg, rgba(29, 20, 13, 0.5) 0 1px, transparent 1px 3.5px), var(--swatch);
+}
+html[data-theme='archive'] .swatch[data-motif='hatch-wide'] {
+  background: repeating-linear-gradient(45deg, rgba(29, 20, 13, 0.55) 0 1.5px, transparent 1.5px 6px), var(--swatch);
+}
+html[data-theme='archive'] .swatch[data-motif='crosshatch'] {
+  background:
+    repeating-linear-gradient(135deg, rgba(29, 20, 13, 0.45) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(45deg, rgba(29, 20, 13, 0.45) 0 1px, transparent 1px 4px), var(--swatch);
+}
+html[data-theme='archive'] .swatch[data-motif='stipple'] {
+  background:
+    radial-gradient(circle, rgba(29, 20, 13, 0.6) 0 0.9px, transparent 1.2px) 0 0 / 4px 4px,
+    var(--swatch);
+}
 
 /* ---------- village panel: the record card ---------- */
 html[data-theme='archive'] #panel {

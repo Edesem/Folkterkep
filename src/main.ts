@@ -13,7 +13,7 @@ import { createTypeFilter } from './type-filter';
 import { inOpenView as inView } from './open-view';
 import { wireGroupToggles } from './dialect-groups';
 import { createSearchBox } from './search-box';
-import { buildStyle, dialectColors, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
+import { buildStyle, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
 import { framePadding, VILLAGE_ZOOM } from './lib/layout';
 import { HomeControl } from './home-control';
 import { cover, insets, isCompact, motionMs } from './screen';
@@ -156,11 +156,11 @@ syncZoomClasses();
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
 const expanded = new Set<string>();
 
-const swatchColor = (id: string) => dialectColors()[regions.color(id) ?? -1] ?? 'transparent';
+const swatchSlot = (id: string) => regions.color(id);
 
 function renderFilters() {
   const list = $('dialects');
-  list.innerHTML = renderDialectFilters({ pool, selected, expanded, swatchColor });
+  list.innerHTML = renderDialectFilters({ pool, selected, expanded, swatchSlot });
   // Partly ticked main dialects: only settable from script.
   list.querySelectorAll<HTMLInputElement>('input[data-mixed]').forEach((i) => {
     i.indeterminate = true;
