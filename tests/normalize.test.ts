@@ -254,6 +254,13 @@ describe('mergeSamePlace', () => {
     expect(mergeSamePlace([v('A – B', 'B', 1), v('A-B', 'B', 2)])).toHaveLength(1);
   });
 
+  it('treats names one letter apart as one name (an old spelling), but not more', () => {
+    expect(mergeSamePlace([v('Lipót', 'Lipót', 6), v('Lipótt', 'Lipótt', 2)]).map((x) => x.hu)).toEqual(['Lipót']);
+    expect(mergeSamePlace([v('Pienini', 'Pienini', 1), v('Pieniny', 'Pieniny', 1)])).toHaveLength(1);
+    expect(mergeSamePlace([v('Kiskálló', 'Nagykálló', 3), v('Nagykálló', 'Nagykálló', 2)])).toHaveLength(2);
+    expect(mergeSamePlace([v('Arak', 'Halászi', 3), v('Arka', 'Halászi', 2)])).toHaveLength(2);
+  });
+
   it('lists a film once when it names both spellings of the village', () => {
     const merged = mergeSamePlace([v('A', 'A', 2), v('A', 'B', 1)].map((x) => ({ ...x, dances: [{ id: 'same' }] })));
     expect(merged[0].dances).toEqual([{ id: 'same' }]);
