@@ -384,13 +384,18 @@ html[data-theme='archive'] dl.record dt {
   margin: 0;
   padding-top: 6px;
 }
+/* Whole-pixel metrics keep every ruled line crisp, so none blurs from blue to grey. */
 html[data-theme='archive'] dl.record dd {
   margin: 0;
-  font: 400 15.5px/1.3 var(--typed);
+  font: 400 15px/20px var(--sans);
   color: var(--text);
   padding-bottom: 4px;
   border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
+}
+/* The typewriter face for figures only: the archive number and the year, as typed on the card. */
+html[data-theme='archive'] dl.record dd.record-num {
+  font-family: var(--typed);
 }
 
 /* ---------- village labels on the map: typed catalogue cards ---------- */

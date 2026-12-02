@@ -503,6 +503,7 @@ a:focus-visible,
   margin: -2px 0 2px;
   font-size: 12px;
   line-height: 1.35;
+  color: var(--muted);
 }
 /* Its colours come from DIALECT_COLORS (see regionsKey in lib/style.ts). */
 .key-regions {

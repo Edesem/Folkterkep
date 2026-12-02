@@ -152,6 +152,10 @@ describe('renderRecordCard', () => {
     expect(f['Collector']).toBe('Martin György');
     expect(f['Archive no.']).toBe('Ft.8.1a-c');
   });
+  it('marks the archive number and the year as figures, set apart from the names', () => {
+    const nums = [...card().querySelectorAll('dd.record-num')].map((dd) => dd.previousElementSibling!.textContent);
+    expect(nums).toEqual(['Year filmed', 'Archive no.']);
+  });
   it('links back to the film in the archive', () => {
     const a = card().querySelector<HTMLAnchorElement>('a.record-link')!;
     expect(a.href).toContain('neptanctudastar.abtk.hu');
