@@ -135,7 +135,9 @@ describe('the filter column order', () => {
     expect(at('class="sound-filter"')).toBeLessThan(at('class="layers"'));
   });
   it('folds the legend into a closed "Map layers" section', () => {
-    expect(html).toMatch(/<details class="layers">\s*<summary><h2 data-i18n="layersLabel">Map layers<\/h2><\/summary>/);
+    expect(html).toMatch(
+      /<details class="layers">\s*<summary><h2 data-i18n="layersLabel">Térképrétegek<\/h2><\/summary>/,
+    );
     expect(html.slice(at('class="layers"'))).toMatch(/^[^>]*>\s*<summary>[\s\S]*?<div class="legend"/);
   });
 });

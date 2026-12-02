@@ -194,11 +194,8 @@ export const setLang = (lang: Lang): void => {
 };
 export const isLang = (s: unknown): s is Lang => LANGS.includes(s as Lang);
 
-/** Preferred language: an explicit choice, else Hungarian for Hungarian-speaking browsers, else English. */
-export function detectLang(saved: string | null, browser: readonly string[]): Lang {
-  if (isLang(saved)) return saved;
-  return browser.some((l) => l.toLowerCase().split('-')[0] === 'hu') ? 'hu' : 'en';
-}
+/** The page language: an explicit choice (saved, or from the address) when there is one, else Hungarian. */
+export const detectLang = (chosen: string | null): Lang => (isLang(chosen) ? chosen : 'hu');
 
 const fill = (s: string, params: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
