@@ -191,6 +191,11 @@ describe('mergeSamePlace', () => {
     expect(mergeSamePlace([v('Elek', 'Elek', 3), v('Kincses', 'Elek', 1)])).toHaveLength(2);
   });
 
+  it('lists a film once when it names both spellings of the village', () => {
+    const merged = mergeSamePlace([v('A', 'A', 2), v('A', 'B', 1)].map((x) => ({ ...x, dances: [{ id: 'same' }] })));
+    expect(merged[0].dances).toEqual([{ id: 'same' }]);
+  });
+
   it('keeps every dialect of the merged records', () => {
     const merged = mergeSamePlace([
       v('A', 'A', 1),

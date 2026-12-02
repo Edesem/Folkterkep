@@ -163,7 +163,7 @@ const SAME_PLACE_KM = 2;
  * so a village is one dot. The kept record keeps its id; the others' films and dialects join it.
  */
 export function mergeSamePlace<
-  V extends { hu: string; lat: number; lon: number; dialects: string[]; dances: unknown[] },
+  V extends { hu: string; lat: number; lon: number; dialects: string[]; dances: { id: string }[] },
 >(villages: V[]): V[] {
   const groups: V[][] = [];
   for (const v of villages) {
@@ -178,7 +178,8 @@ export function mergeSamePlace<
     return {
       ...main,
       dialects: [...new Set(all.flatMap((v) => v.dialects))],
-      dances: all.flatMap((v) => v.dances),
+      // A film naming both spellings of the village is listed once.
+      dances: [...new Map(all.flatMap((v) => v.dances).map((d) => [d.id, d])).values()],
     };
   });
 }
