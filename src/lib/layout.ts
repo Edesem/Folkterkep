@@ -62,7 +62,10 @@ export const flyToPadding = (compact: boolean, screenHeight: number): Padding =>
   compact
     ? {
         top: CARD_COVER,
-        bottom: Math.min(screenHeight * LAYOUT.sheetHeight, screenHeight - CARD_COVER - LAYOUT.minVillageBand),
+        bottom: Math.max(
+          0,
+          Math.min(screenHeight * LAYOUT.sheetHeight, screenHeight - CARD_COVER - LAYOUT.minVillageBand),
+        ),
         left: 0,
         right: 0,
       }

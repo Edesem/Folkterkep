@@ -74,4 +74,7 @@ describe('map padding', () => {
     expect(height - p.top - p.bottom).toBeGreaterThanOrEqual(LAYOUT.minVillageBand);
     expect(p.bottom).toBe(height - (LAYOUT.compactCardHeight + 4) - LAYOUT.minVillageBand);
   });
+  it('never asks for negative padding, even on a very short screen', () => {
+    expect(flyToPadding(true, 200).bottom).toBe(0);
+  });
 });
