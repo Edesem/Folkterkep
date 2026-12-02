@@ -335,7 +335,8 @@ let openId: string | null = null;
 /** The shown village with this id, if the filter has not hidden it. */
 const shownVillage = (id: unknown): Village | undefined => shown.find((v) => v.id === id);
 
-function openVillage(id: string) {
+/** Open a village's panel; `focus` moves keyboard focus to its name (after a search pick or a click on its dot). */
+function openVillage(id: string, focus = false) {
   const v = shownVillage(id);
   if (!v) return;
   openId = id;
@@ -345,6 +346,7 @@ function openVillage(id: string) {
   $('panel-body').scrollTop = 0;
   tooltip.remove();
   selectedTip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(map);
+  if (focus) $('panel-body').querySelector('h2')?.focus();
   syncUrl();
 }
 
@@ -436,17 +438,16 @@ function goToVillage(id: string) {
   }
   const v = shownVillage(id);
   if (!v) return;
-  openVillage(id);
+  openVillage(id, true);
   map.flyTo({
     center: [v.lon, v.lat],
     zoom: Math.max(map.getZoom(), 9),
     // Keep the village clear of the sidebar and the panel it just opened.
-    padding: flyToPadding(isCompact(), innerHeight),
+    padding: flyToPadding(isCompact(), innerHeight, innerWidth),
     duration: motionMs(1200),
   });
   searchInput.value = '';
   closeResults();
-  searchInput.blur();
 }
 
 searchInput.addEventListener('input', renderResults);
@@ -518,7 +519,7 @@ map.on('mouseleave', 'villages', () => {
 });
 map.on('click', 'villages', (e) => {
   const v = villageOf(e.features?.[0]);
-  if (v) openVillage(v.id);
+  if (v) openVillage(v.id, true);
 });
 map.on('mousemove', 'dialect-fill', (e) => setOpenGroup(e.features?.[0]));
 map.on('mouseleave', 'dialect-fill', () => setOpenGroup(undefined));

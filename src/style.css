@@ -203,6 +203,9 @@ a:focus-visible,
   display: grid;
   place-items: center;
 }
+.toggle-label {
+  display: none;
+}
 #sidebar-toggle::before {
   content: '';
   width: 7px;
@@ -595,6 +598,10 @@ a:focus-visible,
   margin: 0;
   color: var(--muted);
 }
+/* Focus lands on the village name when the panel opens (for screen readers and keyboard users); it is not a control, so no ring. */
+.panel-head h2:focus {
+  outline: none;
+}
 .panel-head .count {
   margin: 6px 0 0;
   font-size: 12px;
@@ -956,6 +963,17 @@ body.villages-far .village-label {
   .brand h1 {
     font-size: 17px;
   }
+  /* The only way to the filters on a phone: name it, rather than a bare chevron. */
+  #sidebar-toggle {
+    width: auto;
+    grid-auto-flow: column;
+    gap: 7px;
+    padding: 0 10px;
+  }
+  .toggle-label {
+    display: inline;
+    font: 500 13px var(--sans);
+  }
   #panel {
     top: auto;
     left: 0;
@@ -973,6 +991,28 @@ body.villages-far .village-label {
   .maplibregl-ctrl-bottom-left {
     left: 0;
     right: calc(var(--edge) * 2 + 31px);
+  }
+}
+
+/* ---------- a phone on its side: the panel becomes a side sheet (SIDE_SHEET_QUERY in layout.ts) ---------- */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --side-card-width: 320px;
+  }
+  #sidebar {
+    right: auto;
+    width: var(--side-card-width);
+    max-height: calc(100vh - 2 * var(--edge));
+  }
+  #panel {
+    top: var(--edge);
+    left: auto;
+    right: var(--edge);
+    /* Above the zoom buttons, as on wide screens. */
+    bottom: calc(2 * var(--edge) + var(--zoom-height));
+    width: min(var(--panel-width), 100vw - 3 * var(--edge) - var(--side-card-width));
+    max-height: none;
+    border-radius: var(--radius);
   }
 }
 
@@ -1012,6 +1052,16 @@ body.villages-far .village-label {
     width: 36px;
   }
   .source {
-    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* MapLibre's zoom buttons are 29px; the side sheet's bottom edge clears the taller pair. */
+  :root {
+    --zoom-height: 90px;
+  }
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
   }
 }

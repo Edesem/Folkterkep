@@ -26,8 +26,6 @@
     </script>
   </head>
   <body>
-    <div id="map" role="application" aria-label="Map of village folk dances" data-i18n-aria-label="mapLabel"></div>
-
     <aside id="sidebar" class="card" aria-label="About and filters" data-i18n-aria-label="sidebarLabel">
       <header class="brand">
         <h1 data-i18n="title">Hungarian Folk Dance Map</h1>
@@ -74,7 +72,9 @@
           data-i18n-title="toggleFilters"
           aria-label="Show or hide filters"
           data-i18n-aria-label="toggleFilters"
-        ></button>
+        >
+          <span class="toggle-label" data-i18n="filtersButton">Filters</span>
+        </button>
       </div>
       <div id="filters">
         <div class="legend" aria-label="Map layers" data-i18n-aria-label="layersLabel">
@@ -159,6 +159,9 @@
         <div id="player-caption" class="record-card"></div>
       </div>
     </div>
+
+    <!-- After the cards, so keyboard users reach the search box before the map. -->
+    <div id="map" role="application" aria-label="Map of village folk dances" data-i18n-aria-label="mapLabel"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
