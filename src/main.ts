@@ -12,6 +12,7 @@ import { filtersToShow, knownTypes, searchDanceTypes, withDanceType, type FilmFi
 import { createTypeFilter } from './type-filter';
 import { inOpenView as inView } from './open-view';
 import { wireGroupToggles } from './dialect-groups';
+import { wireSidebarToggle } from './sidebar-toggle';
 import { createRegionView } from './region-view';
 import { createSearchBox } from './search-box';
 import { buildStyle, HISTORIC_LAYERS, REGION_LAYERS, regionsKey } from './lib/style';
@@ -285,13 +286,8 @@ $('regions-toggle').addEventListener('change', () => {
   if (ready) syncRegions();
 });
 
-const sidebarToggle = $('sidebar-toggle');
-sidebarToggle.addEventListener('click', () => {
-  const open = sidebarToggle.getAttribute('aria-expanded') !== 'true';
-  sidebarToggle.setAttribute('aria-expanded', String(open));
-  $('sidebar').classList.toggle('collapsed', !open);
-});
-if (isCompact()) sidebarToggle.click();
+// The Filters button (src/sidebar-toggle.ts): labels the folded or unfolded filters covered are placed again.
+wireSidebarToggle($('sidebar-toggle'), $('sidebar'), isCompact(), () => labels.declutter());
 
 /* ---------- village panel (src/village-panel.ts) ---------- */
 const panelParts = { root: $('panel'), body: $('panel-body'), closeButton: $('panel-close') };
