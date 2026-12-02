@@ -37,6 +37,15 @@ describe('initTheme', () => {
     expect(location.href).toBe(before);
   });
 
+  it('gives the legend the village dot colours of the current palette', () => {
+    setup();
+    const css = () => document.documentElement.style;
+    expect(css().getPropertyValue('--village-dot')).toBe(getPalette().village);
+    document.querySelector<HTMLButtonElement>('[data-look="kekfesto"]')!.click();
+    expect(css().getPropertyValue('--village-dot')).toBe(getPalette().village);
+    expect(css().getPropertyValue('--village-stroke')).toBe(getPalette().villageStroke);
+  });
+
   it('does nothing when the current look is chosen again', () => {
     const switched = setup();
     document.querySelector<HTMLButtonElement>('[data-look="archive"]')!.click();

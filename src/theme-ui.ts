@@ -19,6 +19,10 @@ export function initTheme(onSwitch: () => void): void {
   const mark = () => {
     const current = getPalette().id;
     document.documentElement.dataset.theme = current;
+    // The legend's village dot, in the colours the map draws villages with.
+    const root = document.documentElement.style;
+    root.setProperty('--village-dot', getPalette().village);
+    root.setProperty('--village-stroke', getPalette().villageStroke);
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === current)));
   };
   mark();

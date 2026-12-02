@@ -90,9 +90,25 @@ describe('renderDialectFilters', () => {
     const names = [
       ...ul.querySelectorAll(':scope > li > .group-row .dialect-name, :scope > li > .isolates .dialect-name'),
     ];
-    expect(names.map((el) => el.textContent)).toEqual(['Danubian dialect', 'Transylvanian dialect', 'Isolates']);
+    expect(names.map((el) => el.textContent)).toEqual([
+      'Danubian dialect',
+      'Transylvanian dialect',
+      'Unclassified villages',
+    ]);
     const counts = [...ul.querySelectorAll('.group-label .dialect-count')].map((el) => el.textContent);
     expect(counts).toEqual(['1', '2']);
+  });
+
+  it('says what the counts count, for screen readers and on hover', () => {
+    const count = render().querySelector('.group-label .dialect-count')!;
+    expect(count.getAttribute('aria-hidden')).toBe('true');
+    expect(count.getAttribute('title')).toBe('1 village');
+    expect(count.nextElementSibling!.classList.contains('sr-only')).toBe(true);
+    expect(count.nextElementSibling!.textContent).toBe('1 village');
+  });
+
+  it('explains the unclassified villages on hover', () => {
+    expect(render().querySelector('.isolates')!.getAttribute('title')).toMatch(/no dance dialect/);
   });
 
   it('lists only sub-regions with villages, plus a ticked one left at 0 so it can be unticked', () => {
