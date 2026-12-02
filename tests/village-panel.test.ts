@@ -37,6 +37,7 @@ describe('village panel', () => {
   };
   let hoverTip: { remove: ReturnType<typeof vi.fn> };
   let onChange: ReturnType<typeof vi.fn<() => void>>;
+  let declutter: ReturnType<typeof vi.fn<() => void>>;
   const $ = (id: string) => document.getElementById(id)!;
 
   beforeEach(() => {
@@ -50,6 +51,7 @@ describe('village panel', () => {
     tip.setHTML.mockReturnValue(tip);
     hoverTip = { remove: vi.fn() };
     onChange = vi.fn<() => void>();
+    declutter = vi.fn<() => void>();
     o = {
       root: $('panel'),
       body: $('panel-body'),
@@ -59,6 +61,7 @@ describe('village panel', () => {
       hoverTip: hoverTip as unknown as VillagePanelOptions['hoverTip'],
       villages: () => shown,
       onChange,
+      labels: { declutter },
     };
   });
   afterEach(() => vi.restoreAllMocks());
@@ -75,6 +78,15 @@ describe('village panel', () => {
     expect(tip.addTo).toHaveBeenCalled();
     expect(hoverTip.remove).toHaveBeenCalled();
     expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("makes the other map labels give way to the open village's tag, and come back when it closes", () => {
+    const panel = createVillagePanel(o);
+    panel.open('Szék');
+    expect(declutter).toHaveBeenCalledTimes(1);
+    expect(declutter.mock.invocationCallOrder[0]).toBeGreaterThan(tip.addTo.mock.invocationCallOrder[0]);
+    panel.close();
+    expect(declutter).toHaveBeenCalledTimes(2);
   });
 
   it('ignores a village the filter hides', () => {

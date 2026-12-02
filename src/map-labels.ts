@@ -17,7 +17,8 @@ export interface MapLabels {
   declutter(): void;
 }
 
-export function createMapLabels(place: PlaceLabel): MapLabels {
+/** `obstacles`: elements no label may overlap, whatever its priority (the open village's tag). */
+export function createMapLabels(place: PlaceLabel, obstacles: () => HTMLElement[] = () => []): MapLabels {
   const labels: { el: HTMLElement; priority: number }[] = [];
   return {
     add(el, priority, at, anchor, offset = [0, 0]) {
@@ -32,8 +33,12 @@ export function createMapLabels(place: PlaceLabel): MapLabels {
         const r = el.getBoundingClientRect();
         boxes.push({ id: String(i), x: r.left, y: r.top, w: r.width, h: r.height, priority });
       });
+      obstacles().forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        boxes.push({ id: `obstacle-${i}`, x: r.left, y: r.top, w: r.width, h: r.height, priority: Infinity });
+      });
       const keep = declutter(boxes, 4);
-      for (const b of boxes) if (!keep.has(b.id)) labels[Number(b.id)].el.classList.add('crowded');
+      for (const b of boxes) if (!keep.has(b.id)) labels[Number(b.id)]?.el.classList.add('crowded');
     },
   };
 }

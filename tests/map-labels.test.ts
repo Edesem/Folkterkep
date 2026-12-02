@@ -90,6 +90,29 @@ describe('createMapLabels', () => {
   });
 });
 
+describe('createMapLabels with obstacles', () => {
+  it("hides every label under an obstacle, such as the open village's tag, however important", () => {
+    const tag = document.createElement('div');
+    let open = true;
+    const labels = createMapLabels(
+      (el) => document.body.append(el),
+      () => (open ? [tag] : []),
+    );
+    const [under, apart] = [document.createElement('div'), document.createElement('div')];
+    labels.add(under, 1000, [0, 0], 'center');
+    labels.add(apart, 1, [0, 0], 'center');
+    at(tag, 0, 0, 120, 40);
+    at(under, 20, 10);
+    at(apart, 500, 500);
+    labels.declutter();
+    expect([under, apart].map((el) => el.classList.contains('crowded'))).toEqual([true, false]);
+    expect(tag.classList.contains('crowded')).toBe(false);
+    open = false;
+    labels.declutter();
+    expect(under.classList.contains('crowded')).toBe(false);
+  });
+});
+
 describe('addCityLabels', () => {
   it('names each city, marks the big ones and shows a different present-day name below', () => {
     const { labels, placed } = setup();
