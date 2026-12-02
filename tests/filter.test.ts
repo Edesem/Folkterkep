@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   boundsOf,
+  countFilms,
   countMatching,
   dialectCounts,
   filterVillages,
@@ -137,5 +138,14 @@ describe('withAudioOnly', () => {
     a.dances[0] = { ...a.dances[0], id: 'a.0+', dialect: 'Mezőség' };
     a.dances[1] = { ...a.dances[1], id: 'a.1+', dialect: null };
     expect(withAudioOnly([a])[0].dialects).toEqual(['Mezőség']);
+  });
+});
+
+describe('countFilms', () => {
+  it('counts a film recorded in several villages once', () => {
+    const a = v('a', [], 2);
+    const b = { ...v('b', [], 1), dances: [...v('b', [], 1).dances, a.dances[0]] };
+    expect(countFilms([a, b])).toBe(3);
+    expect(countFilms([])).toBe(0);
   });
 });

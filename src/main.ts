@@ -4,7 +4,7 @@ import './style.css';
 import { MAP_BOUNDS } from './config';
 import { firstStillListed, idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { DIALECT_GROUPS, toSubregions } from './lib/dialects';
-import { boundsOf, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
+import { boundsOf, countFilms, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
 import { displayGroup, t, tn } from './lib/i18n';
 import { displayDialect, findDanceByFilm, renderRecordCard, renderVillagePanel, renderVillageTip } from './lib/panel';
 import { searchDialects, searchVillages } from './lib/search';
@@ -176,8 +176,7 @@ function renderFilters() {
 }
 
 function renderStats() {
-  const dances = shown.reduce((n, v) => n + v.dances.length, 0);
-  $('stats').textContent = `${tn('villages', shown.length)} · ${tn('danceFilms', dances)}`;
+  $('stats').textContent = `${tn('villages', shown.length)} · ${tn('danceFilms', countFilms(shown))}`;
 }
 
 function applyFilter() {
