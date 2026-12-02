@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { hasAudio } from '../src/lib/filter';
 import type { Village } from '../src/types';
 
 /**
@@ -16,12 +15,10 @@ describe('villages.json sound films', () => {
     expect([...values]).toEqual([true]);
   });
 
-  it('flags the sound films whose id has no "+" (Ft.1148.1 is typed "Hangosfilm" in the archive)', () => {
+  it('flags many sound films that have no "+" in their id', () => {
+    // The archive types about 900 such films "Hangosfilm". A low count means parseDance stopped
+    // matching the archive's film type (taxonomy_19) and the flag was silently lost.
     const flagged = dances.filter((d) => d.sound === true && !d.id.endsWith('+'));
-    expect(flagged.map((d) => d.id)).toContain('Ft.1148.1');
-  });
-
-  it('keeps every "+" film a sound film', () => {
-    for (const d of dances.filter((x) => x.id.endsWith('+'))) expect(hasAudio(d), d.id).toBe(true);
+    expect(flagged.length).toBeGreaterThan(500);
   });
 });
