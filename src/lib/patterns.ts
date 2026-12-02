@@ -8,14 +8,17 @@ import type { Palette } from './themes';
 
 export const PATTERN_KINDS = [
   'none',
+  // Survey-sheet hatching (Fieldwork archive).
   'hatch',
   'hatch-wide',
   'crosshatch',
   'stipple',
-  'dots',
-  'lattice',
-  'stripes',
-  'rosette',
+  // Motifs of the indigo resist print (Kékfestő): a star of dots, a cross of four small ovals,
+  // a dotted leaf and a six-petal flower.
+  'dotstar',
+  'quatrefoil',
+  'leaf',
+  'flower',
 ] as const;
 export type PatternKind = (typeof PATTERN_KINDS)[number];
 
@@ -36,8 +39,79 @@ interface Kind {
   half: number;
 }
 
-const dotAt = (cx: number, cy: number, size: number) => (x: number, y: number) =>
-  Math.hypot(wrap(x - cx + size / 2, size) - size / 2, wrap(y - cy + size / 2, size) - size / 2);
+/** A mark inside a tile: an oval of half axes rx, ry, turned by `turn` radians, centred at x, y. */
+interface Mark {
+  x: number;
+  y: number;
+  rx: number;
+  ry?: number;
+  turn?: number;
+}
+
+/** Distance (px) from a point to the edge of the nearest mark, negative inside; the tile repeats. */
+function markDist(marks: readonly Mark[], size: number) {
+  return (px: number, py: number): number => {
+    let best = Infinity;
+    for (const m of marks) {
+      const dx = wrap(px - m.x + size / 2, size) - size / 2;
+      const dy = wrap(py - m.y + size / 2, size) - size / 2;
+      const c = Math.cos(m.turn ?? 0);
+      const s = Math.sin(m.turn ?? 0);
+      const u = dx * c + dy * s;
+      const v = -dx * s + dy * c;
+      const ry = m.ry ?? m.rx;
+      // Distance to an ellipse, good enough for marks this small.
+      const d = (Math.hypot(u / m.rx, v / ry) - 1) * Math.min(m.rx, ry);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+}
+const dots = (pts: [number, number][], r: number): Mark[] => pts.map(([x, y]) => ({ x, y, rx: r }));
+
+/** Four small ovals round a point: the cross of the diamond-lattice print. */
+const cross = (cx: number, cy: number): Mark[] => [
+  { x: cx, y: cy - 2.7, rx: 0.9, ry: 1.5 },
+  { x: cx, y: cy + 2.7, rx: 0.9, ry: 1.5 },
+  { x: cx - 2.7, y: cy, rx: 1.5, ry: 0.9 },
+  { x: cx + 2.7, y: cy, rx: 1.5, ry: 0.9 },
+];
+/** A star of dots: arms along the axes and the diagonals, one dot at its heart. */
+const star = (cx: number, cy: number): [number, number][] => [
+  [cx, cy],
+  ...[1.9, 3.7].flatMap((d): [number, number][] => [
+    [cx + d, cy],
+    [cx - d, cy],
+    [cx, cy + d],
+    [cx, cy - d],
+  ]),
+  [cx + 1.9, cy + 1.9],
+  [cx - 1.9, cy + 1.9],
+  [cx + 1.9, cy - 1.9],
+  [cx - 1.9, cy - 1.9],
+];
+/** A leaf drawn as rows of dots inside a lens, turned to `turn`. */
+function leaf(cx: number, cy: number, turn: number): Mark[] {
+  const out: Mark[] = [];
+  for (let u = -5; u <= 5; u += 2.2)
+    for (let v = -2.5; v <= 2.5; v += 2.1) {
+      if ((u / 6) ** 2 + (v / 3) ** 2 > 1) continue;
+      out.push({
+        x: cx + u * Math.cos(turn) - v * Math.sin(turn),
+        y: cy + u * Math.sin(turn) + v * Math.cos(turn),
+        rx: 0.7,
+      });
+    }
+  return out;
+}
+/** Six teardrop petals round a dot. */
+const flower = (cx: number, cy: number): Mark[] => [
+  { x: cx, y: cy, rx: 0.9 },
+  ...[0, 1, 2, 3, 4, 5].map((k): Mark => {
+    const a = (k * Math.PI) / 3 + 0.3;
+    return { x: cx + Math.cos(a) * 4, y: cy + Math.sin(a) * 4, rx: 2.4, ry: 1.2, turn: a };
+  }),
+];
 
 const KINDS: Record<Exclude<PatternKind, 'none'>, Kind> = {
   hatch: { size: 6, half: 0.45, dist: (x, y) => toLine(wrap(x + y, 6), 6) / SQRT2 },
@@ -47,26 +121,11 @@ const KINDS: Record<Exclude<PatternKind, 'none'>, Kind> = {
     half: 0.4,
     dist: (x, y) => Math.min(toLine(wrap(x + y, 8), 8), toLine(wrap(x - y, 8), 8)) / SQRT2,
   },
-  stipple: { size: 6, half: 0.7, dist: dotAt(3, 3, 6) },
-  dots: { size: 10, half: 1.3, dist: dotAt(5, 5, 10) },
-  lattice: {
-    size: 12,
-    half: 0.5,
-    dist: (x, y) => Math.abs(Math.abs(wrap(x, 12) - 6) + Math.abs(wrap(y, 12) - 6) - 6) / SQRT2,
-  },
-  stripes: { size: 5, half: 0.5, dist: (x) => Math.abs(wrap(x, 5) - 2.5) },
-  rosette: {
-    size: 14,
-    half: 0.95,
-    dist: (x, y) =>
-      Math.min(
-        dotAt(7 - 2.2, 7, 14)(x, y),
-        dotAt(7 + 2.2, 7, 14)(x, y),
-        dotAt(7, 7 - 2.2, 14)(x, y),
-        dotAt(7, 7 + 2.2, 14)(x, y),
-        dotAt(7, 7, 14)(x, y) + 0.9,
-      ),
-  },
+  stipple: { size: 6, half: 0.7, dist: markDist(dots([[3, 3]], 1), 6) },
+  dotstar: { size: 18, half: 0, dist: markDist([...dots(star(9, 9), 0.6), { x: 0, y: 0, rx: 1 }], 18) },
+  quatrefoil: { size: 14, half: 0, dist: markDist([...cross(7, 7), ...cross(0, 0)], 14) },
+  leaf: { size: 24, half: 0, dist: markDist([...leaf(6, 6, Math.PI / 4), ...leaf(18, 18, (-3 * Math.PI) / 4)], 24) },
+  flower: { size: 26, half: 0, dist: markDist([...flower(13, 13), { x: 0, y: 0, rx: 1 }], 26) },
 };
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

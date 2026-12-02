@@ -20,7 +20,7 @@ describe('renderPattern', () => {
     expect(total).toBeLessThan(0.5);
   });
   it('uses the ink colour, premultiplied by its coverage', () => {
-    const img = renderPattern('dots', '#ff8000', 1);
+    const img = renderPattern('flower', '#ff8000', 1);
     const i = img.data.findIndex((_, k) => k % 4 === 3 && img.data[k] === 255);
     expect(i).toBeGreaterThan(0);
     expect([img.data[i - 3], img.data[i - 2], img.data[i - 1]]).toEqual([255, 128, 0]);
@@ -56,10 +56,19 @@ describe('patternImage', () => {
   it('is transparent for a palette that draws no patterns', () => {
     expect(alphaSum(patternImage('rg-5', PALETTES.classic)!.data)).toBe(0);
   });
+  it('draws the printed Kékfestő motifs: dot-star, four-petal cross, dotted leaf and six-petal flower', () => {
+    expect(PALETTES.kekfesto.patternKinds).toEqual(['dotstar', 'quatrefoil', 'leaf', 'flower']);
+    for (const k of PALETTES.kekfesto.patternKinds) expect(PATTERN_KINDS).toContain(k);
+  });
+  it('lists no motif that no palette uses', () => {
+    const used = new Set(THEME_IDS.flatMap((id) => PALETTES[id].patternKinds));
+    for (const k of PATTERN_KINDS.filter((x) => x !== 'none')) expect(used, k).toContain(k);
+  });
   it('gives different shades of one main dialect different motifs', () => {
-    const p = PALETTES.archive;
-    const sums = [0, 1, 2, 3].map((s) => patternImage(`rg-${s}`, p)!.data.join(','));
-    expect(new Set(sums).size).toBe(4);
+    for (const p of [PALETTES.archive, PALETTES.kekfesto]) {
+      const sums = [0, 1, 2, 3].map((s) => patternImage(`rg-${s}`, p)!.data.join(','));
+      expect(new Set(sums).size).toBe(4);
+    }
     expect(THEME_IDS).toContain('archive');
   });
 });

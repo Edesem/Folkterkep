@@ -109,8 +109,8 @@ const archive: Palette = {
 
 /**
  * Kékfestő. Deep indigo ground, with the pale-blue and undyed-linen of the resist print. The three
- * main dialects are ice blue, straw and madder rose; sub-shades carry printed motifs (lattice, dots,
- * stripes, rosettes). Saffron villages, a cream 1914 selvedge.
+ * main dialects are ice blue, straw and madder rose; sub-shades carry printed motifs (dot-star,
+ * four-petal cross, dotted leaf, six-petal flower). Saffron villages, a cream 1914 selvedge.
  */
 const kekfesto: Palette = {
   id: 'kekfesto',
@@ -135,8 +135,8 @@ const kekfesto: Palette = {
   ],
   fillOpacity: [0.46, 0.32],
   patternInks: ['#dbe7ff', '#fff4d2', '#ffe3ea'],
-  patternKinds: ['lattice', 'dots', 'stripes', 'rosette'],
-  patternOpacity: 0.7,
+  patternKinds: ['dotstar', 'quatrefoil', 'leaf', 'flower'],
+  patternOpacity: 0.8,
 };
 
 export const PALETTES: Record<ThemeId, Palette> = { archive, kekfesto, classic };
