@@ -45,6 +45,8 @@ export interface Palette {
   fillOpacity: readonly [number, number];
   /** Colour of each main dialect's region outline and of its pattern ink. */
   patternInks: readonly string[];
+  /** How much wider than the base weight (1px at zoom 5, 2px at zoom 10) region outlines are drawn. */
+  outlineScale: number;
   /** Pattern drawn on each shade, so sub-regions differ by more than lightness. */
   patternKinds: readonly PatternKind[];
   patternOpacity: number;
@@ -86,6 +88,7 @@ const archive: Palette = {
   ],
   fillOpacity: [0.4, 0.28],
   patternInks: ['#1e4f48', '#6e5008', '#4b2446'],
+  outlineScale: 1,
   patternKinds: ['crosshatch', 'hatch', 'hatch-wide', 'stipple'],
   patternOpacity: 0.5,
   motifScale: 1,
@@ -118,13 +121,15 @@ const kekfesto: Palette = {
   villageActive: '#ffffff',
   villageActiveStroke: '#0a1230',
   shades: [
-    ['#3f78d0', '#5f95e6', '#8fb4f0', '#c3d8fa'],
+    // Violet, not blue: a blue region melted into the indigo ground.
+    ['#8f6fd8', '#a88ce6', '#c4b0f2', '#ded2fa'],
     // Green, not saffron: the village dots are saffron, and a saffron region read as a village.
     ['#2f9e86', '#43b89c', '#7fd2bb', '#bfe9dc'],
     ['#b04e6e', '#cb6a87', '#de93a9', '#efbfcc'],
   ],
   fillOpacity: [0.36, 0.26],
-  patternInks: ['#dbe7ff', '#dcfff4', '#ffe3ea'],
+  patternInks: ['#ece4ff', '#dcfff4', '#ffe3ea'],
+  outlineScale: 1.6,
   patternKinds: ['dotstar', 'quatrefoil', 'leaf', 'flower'],
   patternOpacity: 0.7,
   motifScale: 1.2,

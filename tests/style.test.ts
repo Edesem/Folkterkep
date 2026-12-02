@@ -162,3 +162,15 @@ describe('youtubeEmbedUrl', () => {
     expect(youtubeEmbedUrl('PHWyq2qqiYg')).toBe('https://www.youtube-nocookie.com/embed/PHWyq2qqiYg?autoplay=1&rel=0');
   });
 });
+
+describe('region outlines', () => {
+  const width = (id: 'archive' | 'kekfesto') => {
+    const layer = buildStyle('data/', PALETTES[id]).layers.find((l) => l.id === 'dialect-outline')!;
+    return (layer as { paint: { 'line-width': unknown[] } }).paint['line-width'];
+  };
+  it("scale with the palette's outline weight", () => {
+    expect(width('archive')).toEqual(['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2]);
+    const k = PALETTES.kekfesto.outlineScale;
+    expect(width('kekfesto')).toEqual(['interpolate', ['linear'], ['zoom'], 5, k, 10, 2 * k]);
+  });
+});

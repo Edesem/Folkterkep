@@ -122,7 +122,7 @@ export function buildStyle(dataPath: string, p: Palette = getPalette()): StyleSp
         layout: { 'line-join': 'round' },
         paint: {
           'line-color': bySlot(inks, '#777777'),
-          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, p.outlineScale, 10, 2 * p.outlineScale],
           'line-opacity': 0.85,
         },
       },
