@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fitBoundsToViewport } from '../src/lib/viewport';
+import { fitBoundsToViewport, startBounds } from '../src/lib/viewport';
 import type { Bounds } from '../src/config';
 
 const B: Bounds = [
@@ -58,5 +58,58 @@ describe('fitBoundsToViewport with a panel covering part of the screen', () => {
     const py = (lat: number) => ((my(out[1][1]) - my(lat)) / (my(out[1][1]) - my(out[0][1]))) * 390;
     expect(py(B[1][1])).toBeGreaterThanOrEqual(160 - 1e-6);
     expect(py(B[0][1])).toBeLessThanOrEqual(390 + 1e-6);
+  });
+});
+
+describe('startBounds', () => {
+  const limits: Bounds = [
+    [10, 40],
+    [30, 50],
+  ];
+  const centre = (b: Bounds) => [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+
+  it('keeps the whole map on a landscape or square screen', () => {
+    expect(startBounds(limits, 1280, 800)).toEqual(limits);
+    expect(startBounds(limits, 800, 800)).toEqual(limits);
+  });
+
+  it('zooms in on a portrait screen, so the region is not a thin band', () => {
+    const b = startBounds(limits, 600, 900); // 1.5× taller than wide
+    expect(b[1][0] - b[0][0]).toBeCloseTo(20 / 1.5, 6);
+    expect(centre(b)[0]).toBeCloseTo(20, 6);
+    expect(b[0][1]).toBeGreaterThan(40);
+    expect(b[1][1]).toBeLessThan(50);
+  });
+
+  it('zooms in at most twice on a tall phone', () => {
+    const b = startBounds(limits, 390, 844);
+    expect(b[1][0] - b[0][0]).toBeCloseTo(10, 6);
+  });
+});
+
+describe('startBounds below a panel', () => {
+  it('keeps the centre of the free area below the panel in place', () => {
+    const limits: Bounds = [
+      [10, 40],
+      [30, 50],
+    ];
+    // A 300 px card on a 400×1000 screen: the free area's centre is 650 px down, 65% of the way.
+    const toY = (l: number) => Math.log(Math.tan(Math.PI / 4 + (l * Math.PI) / 360));
+    const yAt = (b: Bounds) => toY(b[1][1]) - 0.65 * (toY(b[1][1]) - toY(b[0][1]));
+    const b = startBounds(limits, 400, 1000, { top: 300 });
+    expect(yAt(b)).toBeCloseTo(yAt(limits), 9);
+  });
+});
+
+describe('startBounds beside a sidebar', () => {
+  it('keeps the centre of the free area right of the sidebar in place', () => {
+    const limits: Bounds = [
+      [10, 40],
+      [30, 50],
+    ];
+    // A 424 px sidebar on a 1024×1366 tablet: the free area's centre is 724 px across, ~70.7%.
+    const f = 724 / 1024;
+    const xAt = (b: Bounds) => b[0][0] + f * (b[1][0] - b[0][0]);
+    expect(xAt(startBounds(limits, 1024, 1366, { left: 424 }))).toBeCloseTo(xAt(limits), 9);
   });
 });
