@@ -7,10 +7,10 @@ import { renderSearchResults, type DialectMatch } from './lib/search';
 import type { Village } from './types';
 
 export interface SearchBoxOptions {
-  find(query: string): { villages: Village[]; dialects: DialectMatch[] };
-  pickVillage(id: string): void;
+  find: (query: string) => { villages: Village[]; dialects: DialectMatch[] };
+  pickVillage: (id: string) => void;
   /** Sub-region ids to filter the map to. */
-  pickDialect(dialects: string[]): void;
+  pickDialect: (dialects: string[]) => void;
 }
 
 export interface SearchBox {
