@@ -131,9 +131,11 @@ export function renderRecordCard(v: Village, d: DanceRecord): string {
     [t('recArchiveNo'), d.id],
     [t('recSound'), hasAudio(d) ? t('recYes') : null],
   ];
+  const NUMERIC = new Set([t('recYear'), t('recArchiveNo')]);
   const fields = rows
     .filter((r): r is [string, string] => Boolean(r[1]))
-    .map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`)
+    // Figures (the year, the archive number) are marked, so a theme can set them apart from names.
+    .map(([k, val]) => `<dt>${esc(k)}</dt><dd${NUMERIC.has(k) ? ' class="record-num"' : ''}>${esc(val)}</dd>`)
     .join('');
   const youtube = d.youtube
     ? `<a class="record-link youtube-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(d.youtube)}" target="_blank" rel="noopener">${esc(t('openOnYoutube'))}</a>`

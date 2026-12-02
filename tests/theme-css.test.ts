@@ -256,3 +256,34 @@ describe('on a phone', () => {
     expect(declarations('#player-details')).toContain('display: none;');
   });
 });
+
+describe('the record card and notes', () => {
+  const archive = readFileSync('src/themes/archive.css', 'utf8');
+  const kekfesto = readFileSync('src/themes/kekfesto.css', 'utf8');
+  it('sets the record values in the text face, the typewriter face only for figures', () => {
+    expect(declarations("html[data-theme='archive'] dl.record dd", archive)).not.toContain('var(--typed)');
+    expect(declarations("html[data-theme='archive'] dl.record dd.record-num", archive)).toContain('var(--typed)');
+  });
+  it('draws the ruled lines on whole pixels, so every rule shows in the same colour', () => {
+    const dd = declarations("html[data-theme='archive'] dl.record dd", archive);
+    expect(dd).toMatch(/font: 400 15px\/20px /);
+    expect(dd).not.toMatch(/\d\.\dpx/);
+  });
+  it('keeps the explanatory notes at 4.5:1 or more against the cards', () => {
+    const token = (src: string, name: string) => new RegExp(`${name}: (#[0-9a-f]{6})`).exec(src)![1];
+    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const lum = (c: number[]) =>
+      c
+        .map((v) => v / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(hex(a)), lum(hex(b))].sort((m, n) => n - m);
+      return (x + 0.05) / (y + 0.05);
+    };
+    expect(ratio(token(css, '--muted'), token(css, '--card-solid'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token(kekfesto, '--muted'), token(kekfesto, '--card-solid'))).toBeGreaterThanOrEqual(4.5);
+    for (const sel of ['.legend-note', '.dialect-note', '.dialect-hint'])
+      expect(declarations(sel), sel).toContain('color: var(--muted);');
+  });
+});
