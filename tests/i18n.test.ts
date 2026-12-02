@@ -37,7 +37,7 @@ describe('Hungarian', () => {
     expect(tn('danceFilms', 12345).replace(/\s/g, ' ')).toBe('12 345 táncfilm');
     setLang('en');
     expect(tn('danceFilms', 3485)).toBe('3,485 dance films');
-    expect(tn('dances', 1)).toBe('1 dance');
+    expect(tn('films', 1)).toBe('1 film');
   });
 
   it('renders the village panel in Hungarian, linking to the Hungarian archive', () => {
@@ -66,7 +66,7 @@ describe('Hungarian', () => {
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel(v);
     expect(el.querySelector('.place')!.textContent).toBe('Viştea, Románia · Kolozs vármegye');
-    expect(el.querySelector('.count')!.textContent).toBe('1 tánc · Kalotaszeg');
+    expect(el.querySelector('.count')!.textContent).toBe('1 film · Kalotaszeg');
     expect(el.querySelector('.meta')!.textContent).toBe('körtánc · Felső-Tisza-vidék · felvétel: 1951');
     expect(el.querySelector('.collectors')!.textContent).toBe('Gyűjtötte: A, B, C és további 2 gyűjtő');
     expect(el.textContent).toContain('Nincs videó');

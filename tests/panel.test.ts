@@ -196,7 +196,7 @@ describe('renderVillageTip', () => {
     el.innerHTML = renderVillageTip({ ...village, hu: 'A<b>', local: 'B' });
     expect(el.querySelector('strong')!.textContent).toBe('A<b>');
     expect(el.querySelector('span')!.textContent).toBe('B');
-    expect(el.querySelector('em')!.textContent).toBe('2 dances');
+    expect(el.querySelector('em')!.textContent).toBe('2 films');
     expect(el.querySelector('b')).toBeNull();
   });
   it('omits the second name when it is the same', () => {
@@ -248,6 +248,15 @@ describe('renderVillagePanel grouping a long list by dance', () => {
     expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
     expect([...el.querySelectorAll('details.dance-group')].every((g) => g.hasAttribute('open'))).toBe(true);
     expect(el.querySelectorAll('li.dance')).toHaveLength(7);
+  });
+
+  it('puts names that differ only in spacing in one group', () => {
+    const el = grouped({ ...many, dances: [...many.dances, film('8', ' ritka  tempó ')] });
+    expect(el.querySelectorAll('details.dance-group')).toHaveLength(4);
+  });
+
+  it('counts films in the panel head, the same unit as the groups', () => {
+    expect(grouped(many).querySelector('.panel-head .count')!.textContent).toMatch(/^7 films/);
   });
 
   it('escapes the group name', () => {

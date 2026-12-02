@@ -253,6 +253,9 @@ html[data-theme='archive'] .panel-head .count {
 html[data-theme='archive'] .dances {
   padding: 0 14px 12px;
 }
+html[data-theme='archive'] .dance-group > .dances {
+  padding: 4px 14px 8px;
+}
 html[data-theme='archive'] .dance {
   border-radius: 0;
   border-bottom: 1px solid var(--rule);

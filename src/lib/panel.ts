@@ -54,10 +54,13 @@ export function renderVillagePanel(v: Village): string {
   return `<header class="panel-head">
     <h2>${esc(v.hu)}</h2>
     <p class="place">${alt}${esc(countryName(v.country))}${v.county ? ` · ${esc(t('county', { name: v.county }))}` : ''}</p>
-    <p class="count">${tn('dances', v.dances.length)}${v.dialects.length ? ` · ${v.dialects.map((x) => esc(displayDialect(x))).join(', ')}` : ''}</p>
+    <p class="count">${tn('films', v.dances.length)}${v.dialects.length ? ` · ${v.dialects.map((x) => esc(displayDialect(x))).join(', ')}` : ''}</p>
   </header>
   ${renderDanceList(v.dances)}`;
 }
+
+/** A dance name without stray or repeated spaces, so spacing variants group together. */
+const tidy = (name: string): string => name.trim().replace(/\s+/g, ' ');
 
 /** A village with at least this many films lists them grouped by dance; a shorter list stays flat. */
 const GROUP_FROM = 7;
@@ -71,11 +74,11 @@ function renderDanceList(dances: DanceRecord[]): string {
   if (dances.length < GROUP_FROM) return `<ul class="dances">${dances.map(renderDance).join('')}</ul>`;
   const groups = new Map<string, DanceRecord[]>();
   for (const d of dances) {
-    const key = d.name.toLocaleLowerCase('hu');
+    const key = tidy(d.name).toLocaleLowerCase('hu');
     groups.set(key, [...(groups.get(key) ?? []), d]);
   }
   return [...groups.values()]
-    .map((films) => ({ name: capitalise(films[0].name), films }))
+    .map((films) => ({ name: capitalise(tidy(films[0].name)), films }))
     .sort((a, b) => a.name.localeCompare(b.name, 'hu'))
     .map(
       ({ name, films }) => `<details class="dance-group" open>
@@ -120,7 +123,7 @@ export function renderRecordCard(v: Village, d: DanceRecord): string {
 
 /** Label for a village on the map: its Hungarian name, its present-day name and its film count. */
 export const renderVillageTip = (v: Village): string =>
-  `<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('dances', v.dances.length))}</em>`;
+  `<strong>${esc(v.hu)}</strong>${v.local !== v.hu ? `<span>${esc(v.local)}</span>` : ''}<em>${esc(tn('films', v.dances.length))}</em>`;
 
 /** Privacy-enhanced YouTube player URL for playing a dance film in-page. */
 export const youtubeEmbedUrl = (id: string): string =>
