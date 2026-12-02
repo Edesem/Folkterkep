@@ -11,7 +11,7 @@ import { MAP_BOUNDS } from '../src/config';
 import { GEONAMES_COUNTRIES } from '../src/lib/countries';
 import type { Village } from '../src/types';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
-import { groupByVillage, parseDance, type RawDance } from './lib/normalize';
+import { groupByVillage, parseDance, repairPlaces, type RawDance } from './lib/normalize';
 
 const GN_DIR = 'data/raw/geonames';
 
@@ -35,7 +35,7 @@ async function gazetteer(): Promise<GazEntry[]> {
 }
 
 const raw = JSON.parse(readFileSync('data/raw/dances.json', 'utf8')) as RawDance[];
-const dances = raw.map(parseDance).filter((d) => d.places.length > 0);
+const dances = repairPlaces(raw.map(parseDance)).filter((d) => d.places.length > 0);
 const groups = groupByVillage(dances);
 const { coords, unresolved } = geocodePlaces(groups, buildIndex(await gazetteer()));
 

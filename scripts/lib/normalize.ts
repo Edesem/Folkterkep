@@ -100,3 +100,40 @@ export function groupByVillage(dances: Dance[]): VillageGroup[] {
   }
   return [...map.values()];
 }
+
+/** Archive place names that are regions, not villages: they would draw a village dot in the wrong place. */
+const NOT_VILLAGES = new Set(['Orava', 'Spiš']);
+
+/**
+ * The archive sorts each location field of a multi-village film on its own, so pairing them by
+ * position can give a village another village's present-day name (Farkaslaka with Corund, Korond
+ * with Lupeni). Re-pair such films using the place each Hungarian name has in single-village films
+ * (the most common one), when the film lists that present-day name too. Regions that are not
+ * villages are dropped.
+ */
+export function repairPlaces(dances: Dance[]): Dance[] {
+  const seen = new Map<string, Map<string, { place: Place; n: number }>>();
+  for (const d of dances) {
+    if (d.places.length !== 1) continue;
+    const p = d.places[0];
+    const variants = seen.get(p.hu) ?? new Map<string, { place: Place; n: number }>();
+    const key = `${p.local}|${p.county}|${p.country}`;
+    variants.set(key, { place: p, n: (variants.get(key)?.n ?? 0) + 1 });
+    seen.set(p.hu, variants);
+  }
+  const known = new Map(
+    [...seen].map(([hu, variants]) => [hu, [...variants.values()].sort((a, b) => b.n - a.n)[0].place]),
+  );
+  return dances.map((d) => {
+    const places = d.places.filter((p) => !NOT_VILLAGES.has(p.hu));
+    if (places.length < 2) return places.length === d.places.length ? d : { ...d, places };
+    const locals = new Set(places.map((p) => p.local));
+    return {
+      ...d,
+      places: places.map((p) => {
+        const k = known.get(p.hu);
+        return k && locals.has(k.local) ? { ...k } : p;
+      }),
+    };
+  });
+}

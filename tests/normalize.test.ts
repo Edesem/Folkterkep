@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDance, groupByVillage } from '../scripts/lib/normalize';
+import { parseDance, groupByVillage, repairPlaces } from '../scripts/lib/normalize';
 
 const lvl = (...names: string[]) => ({ level_1: names.map((name, i) => ({ id: i, name })) });
 
@@ -92,5 +92,47 @@ describe('groupByVillage', () => {
         .map((v) => v.hu)
         .sort(),
     ).toEqual(['Darnózseli', 'Lipót']);
+  });
+});
+
+describe('repairPlaces', () => {
+  // The archive sorts each location field of a multi-village film on its own, so the n-th
+  // Hungarian name need not belong with the n-th present-day name.
+  const one = (id: string, hu: string, local: string, county: string) =>
+    parseDance(raw({ item_id: id, location_1: lvl(hu), location_2: lvl(local), location_3: lvl(county) }));
+  const both = parseDance(
+    raw({
+      item_id: 'Ft.3',
+      location_1: lvl('Farkaslaka', 'Korond'),
+      location_2: lvl('Corund', 'Lupeni'),
+      location_3: lvl('Udvarhely'),
+    }),
+  );
+
+  it('pairs each Hungarian name with the present-day name its single-village films give it', () => {
+    const fixed = repairPlaces([
+      one('Ft.1', 'Farkaslaka', 'Lupeni', 'Udvarhely'),
+      one('Ft.2', 'Korond', 'Corund', 'Udvarhely'),
+      both,
+    ]);
+    expect(fixed[2].places.map((p) => `${p.hu}|${p.local}`)).toEqual(['Farkaslaka|Lupeni', 'Korond|Corund']);
+  });
+
+  it('takes the county and country with the present-day name', () => {
+    const fixed = repairPlaces([one('Ft.1', 'Farkaslaka', 'Lupeni', 'Udvarhely'), both]);
+    expect(fixed[1].places[0]).toEqual({ hu: 'Farkaslaka', local: 'Lupeni', county: 'Udvarhely', country: 'ROU' });
+  });
+
+  it('keeps the archive order when no single-village film settles the pair, or the film does not list that name', () => {
+    expect(repairPlaces([both])[0].places.map((p) => p.local)).toEqual(['Corund', 'Lupeni']);
+    const elsewhere = one('Ft.1', 'Farkaslaka', 'Elsewhere', 'Udvarhely');
+    expect(repairPlaces([elsewhere, both])[1].places.map((p) => p.local)).toEqual(['Corund', 'Lupeni']);
+  });
+
+  it('drops names that are regions, not villages', () => {
+    const region = parseDance(
+      raw({ item_id: 'Ft.9', location_1: lvl('Orava', 'Szék'), location_2: lvl('Orava', 'Sic') }),
+    );
+    expect(repairPlaces([region])[0].places.map((p) => p.hu)).toEqual(['Szék']);
   });
 });
