@@ -111,8 +111,9 @@ html[data-theme='archive'] .theme-choice h2,
 html[data-theme='archive'] .layers h2,
 html[data-theme='archive'] .sound-filter h2,
 html[data-theme='archive'] .filter-head h2 {
-  font: 700 12.5px/1 var(--sans);
-  letter-spacing: 0.1em;
+  font: 700 17px/1.1 var(--serif);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 html[data-theme='archive'] #search {
@@ -143,10 +144,10 @@ html[data-theme='archive'] .search-results [aria-selected='true'] {
   box-shadow: inset 3px 0 0 #2a1f16;
 }
 html[data-theme='archive'] .result-name {
-  font: 700 15px var(--typed);
+  font: 700 15.5px var(--sans);
 }
 html[data-theme='archive'] .result-place {
-  font: 13px var(--typed);
+  font: 14px var(--sans);
 }
 html[data-theme='archive'] .result-meta {
   font: 12px var(--typed);
@@ -479,7 +480,7 @@ html[data-theme='archive'] body.zoomed-out .region-label {
 }
 /* City and river names are outlined in paper (stroke under fill), so they hold up on the hatching. */
 html[data-theme='archive'] .village-label {
-  font: 700 12.5px/1 var(--typed);
+  font: 700 13.5px/1 var(--sans);
   -webkit-text-stroke: 3.5px var(--halo);
   paint-order: stroke fill;
 }

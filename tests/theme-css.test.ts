@@ -188,3 +188,31 @@ describe('the sticky village header in the panel', () => {
     expect(declarations('#panel-body')).toContain('isolation: isolate');
   });
 });
+
+describe('typography', () => {
+  const archive = readFileSync('src/themes/archive.css', 'utf8');
+  const kekfesto = readFileSync('src/themes/kekfesto.css', 'utf8');
+  const all = [css, archive, kekfesto].join('\n');
+  it('sets small text at 12px or more: the legend note and the present-day city names', () => {
+    for (const sel of ['.legend-note', '.city-local']) {
+      const d = declarations(sel);
+      const size = px(d, 'font-size') || Number(/font:[^;]*?([\d.]+)px/.exec(d)?.[1] ?? 0);
+      expect(size, sel).toBeGreaterThanOrEqual(12);
+    }
+  });
+  it('sets Kékfestő record values in the sans with lining, tabular figures, so 1 and 0 are not read as I and O', () => {
+    const dd = declarations("html[data-theme='kekfesto'] dl.record dd", kekfesto);
+    expect(dd).toContain('var(--sans)');
+    expect(dd).toContain('font-variant-numeric: lining-nums tabular-nums');
+  });
+  it('keeps the typewriter face for catalogue data, not for village names', () => {
+    for (const sel of ['.result-name', '.result-place', '.village-label'])
+      expect(declarations(`html[data-theme='archive'] ${sel}`, archive), sel).not.toContain('var(--typed)');
+  });
+  it('gives section headings small caps rather than tracked capitals', () => {
+    for (const sel of ['.sound-filter h2', '.filter-head h2', '.layers h2', '.theme-choice h2']) {
+      expect(all).not.toMatch(new RegExp(`${sel.replace('.', '\\.')}[^{]*\\{[^}]*text-transform: uppercase`));
+    }
+    expect(declarations('.layers h2')).toContain('font-variant-caps: all-small-caps');
+  });
+});
