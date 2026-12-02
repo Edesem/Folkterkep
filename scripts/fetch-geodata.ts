@@ -12,7 +12,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MAP_BOUNDS } from '../src/config';
-import { featuresInBounds, osmRiversToGeoJSON, pickCities, pickLakes, simplifyLine, type FC } from './lib/geo';
+import { checkOverpass, featuresInBounds, osmRiversToGeoJSON, pickCities, pickLakes, simplifyLine, type FC } from './lib/geo';
 import { historicLayers } from './lib/historic';
 import { pickRivers, riverNames } from './lib/rivers';
 
@@ -23,7 +23,9 @@ const [[w, s], [e, n]] = MAP_BOUNDS;
 
 async function getJson(url: string, init?: RequestInit, timeoutMs = 300_000) {
   // A stalled server must fail (and reach any fallback) rather than hang the build.
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const res = await fetch(url, { ...init, signal });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
@@ -44,14 +46,11 @@ async function rivers() {
     const names = riverNames().join('|');
     const q = `[out:json][timeout:300][bbox:${s},${w},${n},${e}];way[waterway=river][~"^name(:hu)?$"~"^(${names})$"];out tags geom qt;`;
     const osm = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: q }) }, 330_000);
-    // A remark (e.g. a runtime timeout) means a partial answer; an empty one means the name filter
-    // failed. Either way the rivers would be incomplete: fall back.
-    if (osm.remark) throw new Error(`Overpass answered with a remark: ${osm.remark}`);
-    if (!osm.elements?.length) throw new Error('Overpass returned no river ways');
+    checkOverpass(osm);
     console.log(`rivers: ${osm.elements.length} OSM ways`);
     return { fc: osmRiversToGeoJSON(osm, 0.002), source: 'OpenStreetMap' };
   } catch (err) {
-    console.warn(`rivers: Overpass unavailable (${(err as Error).message}); using Natural Earth`);
+    console.warn(`rivers: OpenStreetMap not used (${(err as Error).message}); using Natural Earth`);
     const feats = [];
     for (const f of ['ne_10m_rivers_lake_centerlines', 'ne_10m_rivers_europe']) {
       const fc = featuresInBounds(await getJson(`${NE}${f}.geojson`), MAP_BOUNDS);

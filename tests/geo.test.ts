@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities, pickLakes } from '../scripts/lib/geo';
+import { checkOverpass, simplifyLine, osmRiversToGeoJSON, featuresInBounds, pickCities, pickLakes } from '../scripts/lib/geo';
 import type { Bounds } from '../src/config';
 
 const BOUNDS: Bounds = [[16, 45], [23, 49]];
@@ -10,6 +10,19 @@ describe('simplifyLine', () => {
   });
   it('keeps a corner that sticks out beyond the tolerance', () => {
     expect(simplifyLine([[0, 0], [1, 1], [2, 0]], 0.01)).toEqual([[0, 0], [1, 1], [2, 0]]);
+  });
+});
+
+describe('checkOverpass', () => {
+  it('accepts a complete answer with ways', () => {
+    expect(() => checkOverpass({ elements: [{}] })).not.toThrow();
+  });
+  it('rejects a partial answer that carries a remark', () => {
+    expect(() => checkOverpass({ remark: 'runtime error: timeout', elements: [{}] })).toThrow(/remark/);
+  });
+  it('rejects an empty answer', () => {
+    expect(() => checkOverpass({ elements: [] })).toThrow(/no river ways/);
+    expect(() => checkOverpass({})).toThrow(/no river ways/);
   });
 });
 
