@@ -102,3 +102,6 @@ export function flyToPadding(compact: boolean, screenHeight: number, screenWidth
       }
     : { top: 0, bottom: 0, left: SIDEBAR_COVER, right: LAYOUT.panelWidth + LAYOUT.margin };
 }
+
+/** Zoom a village found by search opens at (at least): close enough to read its neighbours, wide enough to keep the region. */
+export const VILLAGE_ZOOM = 8;
