@@ -186,6 +186,22 @@ async function addCities() {
   syncCityVisibility();
 }
 
+/* ---------- rivers (HTML labels, like the cities) ---------- */
+async function addRiverLabels() {
+  const fc = await (await fetch(`${DATA}river-labels.geojson`)).json();
+  for (const f of fc.features) {
+    const { name, local, major } = f.properties;
+    const el = document.createElement('div');
+    el.className = `river-label ${major ? 'river-major' : ''}`;
+    el.textContent = name;
+    // The local name is in the aria-label only: labels let clicks through to the villages below.
+    if (local && local !== name) el.setAttribute('aria-label', `${name} (${local})`);
+    // Below the dialect names and the big cities; the Danube and the Tisza above smaller towns.
+    labels.push({ el, priority: major ? 800 : 120 });
+    new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(f.geometry.coordinates).addTo(map);
+  }
+}
+
 /* ---------- filters ---------- */
 /** Main dialects whose sub-regions are listed (all collapsed at first). */
 const expanded = new Set<string>();
@@ -594,6 +610,7 @@ map.on('load', async () => {
   dataReady = true;
   searchInput.disabled = false;
   await addCities();
+  await addRiverLabels();
   declutterLabels();
   map.on('moveend', declutterLabels);
 });

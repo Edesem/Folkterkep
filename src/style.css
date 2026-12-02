@@ -194,6 +194,13 @@ body.zoomed-out .region-label { font-size: 9.5px; }
 .city-major .city-name { font-size: 13px; font-weight: 500; color: #fff; }
 .city-major .city-dot { width: 7px; height: 7px; background: #fff; }
 body.zoomed-out .city:not(.city-major) { display: none; }
+.river-label {
+  pointer-events: none; white-space: nowrap;
+  font: italic 500 11px/1 var(--sans); letter-spacing: 0.08em; color: #8fc0ea;
+  text-shadow: 0 0 3px #1b1c1e, 0 0 3px #1b1c1e, 0 0 6px #1b1c1e;
+}
+.river-major { font-size: 13px; letter-spacing: 0.14em; color: #a9d0f2; }
+body.zoomed-out .river-label:not(.river-major) { display: none; }
 .crowded { visibility: hidden; }
 
 .village-tip .maplibregl-popup-content {

@@ -5,7 +5,8 @@ An interactive dark-mode map of village folk dances across the former Kingdom of
 [Néptánc Tudástár](https://neptanctudastar.abtk.hu/en/dances) archive of the HUN-REN BTK
 Institute for Musicology. Click a dot to see every dance recorded there and play its film.
 
-- **Map:** charcoal base, rivers, lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
+- **Map:** charcoal base, the rivers that matter for dance geography (labelled in Hungarian; the Duna and Tisza
+  widest and always labelled, the others labelled once you zoom in), lakes (Balaton, Fertő, Tisza-tó, …), present-day country borders and major cities (Hungarian names).
   You can zoom in and out, but you can only pan within the historic kingdom's extent.
 - **1914 borders:** the Kingdom of Hungary before 1918 (the Lands of the Crown of Saint Stephen)
   is outlined in red, with autonomous Croatia-Slavonia dashed and the land outside dimmed. A
@@ -53,7 +54,8 @@ The generated data is committed in `public/data/`, so you only need these steps 
 | Step | Command | Output |
 | --- | --- | --- |
 | Scrape the dance catalogue (headless Chromium, ~97 listing pages) | `npm run data:scrape` | `data/raw/dances.json` |
-| Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,lakes,borders,countries,cities,historic}.geojson` |
+| Base map: rivers, lakes, borders, countries, cities, 1914 kingdom | `npm run data:geo` | `public/data/{rivers,river-labels,lakes,borders,countries,cities,historic}.geojson` |
+| Rebuild only the rivers (after changing `scripts/lib/rivers.ts`) | `npm run data:geo -- rivers` | `public/data/{rivers,river-labels}.geojson` |
 | Official Hungarian dialect and dance-type names, paired with the English ones by archive id | `npm run data:names` | `src/data/archive-names.json` |
 | Geocode villages, build dialect regions and the app data | `npm run data:build` | `public/data/{villages.json,dialects.geojson}`, `data/unresolved.json` |
 | Rebuild only the dialect regions (after changing `src/lib/dialects.ts`) | `npm run data:regions` | `public/data/dialects.geojson` |
@@ -64,7 +66,13 @@ The generated data is committed in `public/data/`, so you only need these steps 
   Regions, farmsteads and archive typos are fixed by hand in `data/geocode-overrides.json`.
 - **Rivers** come from OpenStreetMap (every `waterway=river`) through the Overpass API. If
   Overpass can't be reached, the script falls back to Natural Earth's river layers.
-  `public/data/sources.json` records which source was used.
+  `public/data/sources.json` records which source was used. Only the rivers listed in
+  `scripts/lib/rivers.ts` are kept: those that name or divide the dance dialects and their
+  sub-regions (Duna, Tisza, Maros, Küküllő, Szamos, Olt, Körös, Rába, Dráva, …). Each one is
+  renamed to its Hungarian name and given label points. Natural Earth leaves some lines unnamed
+  or gives them the wrong name, so a few are matched by an endpoint or split by longitude; the
+  comments in that file say which. Natural Earth has no line for the Bodrog, Fekete-Körös or
+  Aranyos, so they appear only when the OpenStreetMap source works.
 - **Lakes** come from Natural Earth's global and European lake layers, labelled with their
   Hungarian names where Natural Earth has one.
 
