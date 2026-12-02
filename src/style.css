@@ -927,6 +927,38 @@ a:focus-visible,
   border: 0;
   display: block;
 }
+/* Under the film: YouTube, for when the embedded player is blocked (school and office networks). */
+.player-help {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.player-help a {
+  color: var(--gold);
+}
+/* The village keys, named while the map has keyboard focus. */
+.key-hint {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--edge) + 40px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-solid);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--text);
+  z-index: 3;
+  pointer-events: none;
+}
+body:has(.maplibregl-canvas:focus-visible) .key-hint {
+  display: block;
+}
 /* Previous and next film of the open village, under the film. */
 .player-nav {
   display: flex;
