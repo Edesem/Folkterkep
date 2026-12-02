@@ -43,6 +43,8 @@ async function rivers() {
     const names = riverNames().join('|');
     const q = `[out:json][timeout:900][bbox:${s},${w},${n},${e}];way[waterway=river][~"^name(:hu)?$"~"^(${names})$"];out tags geom qt;`;
     const osm = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: q }) });
+    // An empty answer means the name filter failed, not that there are no rivers: fall back.
+    if (!osm.elements?.length) throw new Error('Overpass returned no river ways');
     console.log(`rivers: ${osm.elements.length} OSM ways`);
     return { fc: osmRiversToGeoJSON(osm, 0.002), source: 'OpenStreetMap' };
   } catch (err) {
@@ -68,7 +70,9 @@ const r = await rivers();
 const picked = pickRivers(r.fc, { endpoints: r.source === 'Natural Earth' });
 write('rivers.geojson', picked.lines);
 write('river-labels.geojson', picked.labels);
-console.log(`rivers: kept ${picked.lines.features.map((f) => f.properties.name).join(', ')}`);if (process.argv.includes('rivers')) process.exit(0);
+console.log(`rivers: kept ${picked.lines.features.map((f) => f.properties.name).join(', ')}`);
+writeFileSync(`${OUT}/sources.json`, JSON.stringify({ rivers: r.source }));
+if (process.argv.includes('rivers')) process.exit(0);
 
 const lakeLayers = await Promise.all(['ne_10m_lakes', 'ne_10m_lakes_europe'].map((f) => getJson(`${NE}${f}.geojson`)));
 write('lakes.geojson', pickLakes(lakeLayers, MAP_BOUNDS, 0.001));

@@ -23,7 +23,7 @@ export interface RiverMatch {
 export interface River {
   /** Hungarian name, shown on the map. */
   name: string;
-  /** Name in the country it mostly flows through now, shown on hover. */
+  /** Name in the country it mostly flows through now (reference data: the map does not show it). */
   local?: string;
   /** Major rivers (the Danube and the Tisza) are drawn wider and keep their labels when zoomed out. */
   major?: boolean;
@@ -39,16 +39,20 @@ export const IMPORTANT_RIVERS: River[] = [
   // Transylvania: Maros–Küküllő, Mezőség, Szamos-mente, Kalotaszeg, Székelyföld.
   { name: 'Maros', local: 'Mureș', match: [{ names: ['Maros', 'Mures', 'Mureș'] }], labelAt: [[24.3, 46.6]] },
   { name: 'Küküllő', local: 'Târnava', match: [{ names: ['Küküllő', 'Nagy-Küküllő', 'Kis-Küküllő', 'Târnava'] }, { end: [25.33, 46.59] }], labelAt: [[24.5, 46.25]] },
-  // Natural Earth's "Someşul Cald" line is really the Kis-Szamos and the Szamos down to the Tisza.
   { name: 'Aranyos', local: 'Arieș', match: [{ names: ['Aranyos', 'Arieș'] }], labelAt: [[23.4, 46.5]] },
-  { name: 'Szamos', local: 'Someș', match: [{ names: ['Szamos', 'Kis-Szamos', 'Nagy-Szamos', 'Meleg-Szamos', 'Someș', 'Someșul Mare', 'Someşul Cald'] }], labelAt: [[23.2, 47.25]] },
+  // Natural Earth's "Someşul Cald" (Meleg-Szamos) line is really the Kis-Szamos and the Szamos down
+  // to the Tisza, so it is matched by that exact spelling only; the real headwaters keep their names.
+  { name: 'Szamos', local: 'Someș', match: [{ names: ['Szamos', 'Someș', 'Someşul Cald'] }], labelAt: [[23.2, 47.25]] },
+  { name: 'Nagy-Szamos', local: 'Someșul Mare', match: [{ names: ['Nagy-Szamos', 'Someșul Mare'] }], labelAt: [[24.4, 47.15]] },
   { name: 'Olt', local: 'Olt', match: [{ names: ['Olt'] }], labelAt: [[25.8, 46.0]] },
   // Moldavian Csángós live along the Szeret and the Tatros.
   { name: 'Szeret', local: 'Siret', match: [{ names: ['Szeret', 'Siret'] }], labelAt: [[26.9, 46.5]] },
   { name: 'Tatros', local: 'Trotuș', match: [{ names: ['Tatros', 'Trotuș'] }], labelAt: [[26.6, 46.3]] },
   // Where the Tisza and Transylvanian dialects meet: Bihar, the Körös region, Bánát.
-  // Natural Earth's "Crisul Alb" line is the Fehér-Körös and then the Körös to the Tisza.
-  { name: 'Körös', local: 'Criș', match: [{ names: ['Körös', 'Körösök', 'Hármas-Körös', 'Fehér-Körös', 'Crisul Alb'] }], labelAt: [[20.8, 46.85]] },
+  // Natural Earth's "Crisul Alb" line is the Fehér-Körös and then the Körös to the Tisza, so it is
+  // matched by that spelling only; OpenStreetMap's Fehér-Körös keeps its own name.
+  { name: 'Körös', local: 'Criș', match: [{ names: ['Körös', 'Hármas-Körös', 'Crisul Alb'] }], labelAt: [[20.8, 46.85]] },
+  { name: 'Fehér-Körös', local: 'Crișul Alb', match: [{ names: ['Fehér-Körös', 'Crișul Alb'] }], labelAt: [[22.0, 46.35]] },
   { name: 'Fekete-Körös', local: 'Crișul Negru', match: [{ names: ['Fekete-Körös', 'Crișul Negru'] }], labelAt: [[22.0, 46.6]] },
   { name: 'Sebes-Körös', local: 'Crișul Repede', match: [{ names: ['Sebes-Körös', 'Sebes Koros', 'Crișul Repede'] }], labelAt: [[22.3, 46.95]] },
   { name: 'Berettyó', local: 'Barcău', match: [{ names: ['Berettyó', 'Barcău'] }, { end: [22.79, 47.04] }], labelAt: [[21.8, 47.25]] },
