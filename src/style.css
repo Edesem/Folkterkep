@@ -916,7 +916,7 @@ body.zoomed-out .river-label:not(.river-major) {
     bottom: 0;
     width: auto;
     /* Short screens (a phone in landscape) keep a band of map below the title card for the village. */
-    max-height: min(62vh, 100vh - 338px);
+    max-height: min(62vh, 100vh - 344px);
     border-radius: 16px 16px 0 0;
   }
   .dance {

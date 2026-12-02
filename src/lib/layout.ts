@@ -25,10 +25,10 @@ export const LAYOUT = {
   minVillageBand: 150,
   /**
    * Compact screens: bottom edge of the collapsed title card with the search box (rendered, not set
-   * in CSS): 178–183px in both themes on a 390px phone with the title on one line. A 360px phone in
-   * Kékfestő wraps the English title and reaches 198px.
+   * in CSS): 175–183px in both themes on 360px and 390px phones, in both languages. The constant leaves
+   * a few pixels of slack for font fallbacks.
    */
-  compactCardHeight: 184,
+  compactCardHeight: 190,
 } as const;
 
 export const COMPACT_QUERY = `(max-width: ${LAYOUT.compactMaxWidth}px)`;
