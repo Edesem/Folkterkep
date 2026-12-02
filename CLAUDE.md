@@ -129,8 +129,8 @@ in good shape: small pure functions with tests and clear comments. Most of the r
 1. **Keep `src/main.ts` thin.** Put any new decision logic (what to show, what to select, what to
    frame) in `src/lib/` as a pure function with a test, and call it from `main.ts`. Do not add more
    module-level `let` state to `main.ts`. It already has about ten loosely related flags
-   (`ready`, `dataReady`, `audioOnly`, `openIndex`, `openGroup`, …), and that is where the
-   multi-round review bugs have come from.
+   (`ready`, `dataReady`, `audioOnly`, `openIndex`, `openGroup`, …) whose interactions no test
+   covers, so a bug there is found only by manual review.
 2. **Refer to villages by id, never by array index.** An index into `shown` goes stale whenever a
    filter changes. Comments in `main.ts` already work around this twice (`applyFilter`, `shownIndex`).
 3. **One source of truth per constant.** Export layer ids, palette values and layout sizes from one
@@ -151,7 +151,8 @@ in good shape: small pure functions with tests and clear comments. Most of the r
    `tsconfig.json` and one ESLint config cover both today, so the type checker will not catch this.
    You must check it yourself.
 8. **Every user-visible string goes in both languages** in `src/lib/i18n.ts` (`STRINGS.en` and
-   `STRINGS.hu`). The `satisfies` type there checks that the shapes match.
+   `STRINGS.hu`). A key missing from `hu` fails the typecheck only because `t()` and `tn()` index
+   `STRINGS[current]`, and an extra `hu` key is not caught at all, so compare both blocks yourself.
 9. **Remove dead code** instead of leaving it for later (for example, an unused export).
 10. **There is no CI.** Nothing runs the checks automatically. "All checks pass" means you ran
     `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` yourself on the final commit.
@@ -184,10 +185,10 @@ Fix these when you work in the area, or as their own task. Remove an entry when 
 - **`dialects.geojson` has no contract test.** Nothing checks that its `dialect`, `group` and
   `color` values still match `DIALECT_GROUPS` and the palette. If you rename a sub-region id
   without running `npm run data:regions`, its region silently disappears from the map.
-- **`dialects.geojson` is downloaded twice**: once as a map source in `buildStyle` and again by
+- **`dialects.geojson` is requested and parsed twice**: once as a map source in `buildStyle` and again by
   `addDialectRegions` for the labels.
 - **A single `tsconfig.json`** gives `src/` Node types and gives scripts DOM types (rule 7). Split
   it into an app config (DOM, no `node` types) and a scripts/tests config.
 - **Dead code:** `ARCHIVE_URL` in `src/config.ts` is unused (`archiveBase()` in `i18n.ts` replaced it).
 - **Bundle size:** `vite.config.ts` raises `chunkSizeWarningLimit` to 1200 kB to hide the
-  ~820 kB MapLibre chunk. Do not raise it again. If a feature pushes past the limit, split the code.
+  single ~820 kB app chunk, which is mostly MapLibre. Do not raise it again. If a feature pushes past the limit, split the code.
