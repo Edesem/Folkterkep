@@ -43,6 +43,15 @@ const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
 interface OsmWay { type: string; tags?: Record<string, string | undefined>; geometry?: { lat: number; lon: number }[] }
 
+/**
+ * Throws unless an Overpass answer is complete and non-empty. A remark (e.g. a runtime timeout)
+ * means a partial answer; no elements means the query matched nothing. Either way, fall back.
+ */
+export function checkOverpass(osm: { remark?: string; elements?: unknown[] }): void {
+  if (osm.remark) throw new Error(`Overpass answered with a remark: ${osm.remark}`);
+  if (!osm.elements?.length) throw new Error('Overpass returned no river ways');
+}
+
 /** Converts an Overpass `out geom` response of waterway ways into LineStrings named in Hungarian when known. */
 export function osmRiversToGeoJSON(osm: { elements: OsmWay[] }, tolerance: number): FC<{ name: string | null; local: string | null }, LineString> {
   const features: Feature<{ name: string | null; local: string | null }, LineString>[] = [];
