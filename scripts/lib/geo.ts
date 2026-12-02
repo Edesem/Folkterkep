@@ -2,11 +2,27 @@
 import type { Bounds } from '../../src/config';
 
 type Pos = number[];
-export interface Geometry { type: string; coordinates: unknown }
-export interface Feature<P = Record<string, unknown>, G extends Geometry = Geometry> { type: 'Feature'; properties: P; geometry: G }
-export interface FC<P = Record<string, unknown>, G extends Geometry = Geometry> { type: 'FeatureCollection'; features: Feature<P, G>[] }
-interface LineString { type: 'LineString'; coordinates: Pos[] }
-export interface Point { type: 'Point'; coordinates: Pos }
+export interface Geometry {
+  type: string;
+  coordinates: unknown;
+}
+export interface Feature<P = Record<string, unknown>, G extends Geometry = Geometry> {
+  type: 'Feature';
+  properties: P;
+  geometry: G;
+}
+export interface FC<P = Record<string, unknown>, G extends Geometry = Geometry> {
+  type: 'FeatureCollection';
+  features: Feature<P, G>[];
+}
+interface LineString {
+  type: 'LineString';
+  coordinates: Pos[];
+}
+export interface Point {
+  type: 'Point';
+  coordinates: Pos;
+}
 
 /** Perpendicular distance from p to segment a–b (planar degrees; fine for simplification). */
 function segDist(p: Pos, a: Pos, b: Pos): number {
@@ -29,7 +45,10 @@ export function simplifyLine(coords: Pos[], tolerance: number): Pos[] {
     let idx = -1;
     for (let i = s + 1; i < e; i++) {
       const d = segDist(coords[i], coords[s], coords[e]);
-      if (d > max) { max = d; idx = i; }
+      if (d > max) {
+        max = d;
+        idx = i;
+      }
     }
     if (idx > 0 && max > tolerance) {
       keep[idx] = 1;
@@ -42,9 +61,16 @@ export function simplifyLine(coords: Pos[], tolerance: number): Pos[] {
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
 /** An Overpass API answer (`out geom`); `remark` is set when the answer is partial. */
-export interface OverpassResponse { remark?: string; elements: OsmWay[] }
+export interface OverpassResponse {
+  remark?: string;
+  elements: OsmWay[];
+}
 
-export interface OsmWay { type: string; tags?: Record<string, string | undefined>; geometry?: { lat: number; lon: number }[] }
+export interface OsmWay {
+  type: string;
+  tags?: Record<string, string | undefined>;
+  geometry?: { lat: number; lon: number }[];
+}
 
 /**
  * Throws unless an Overpass answer is complete and non-empty. A remark (e.g. a runtime timeout)
@@ -56,11 +82,17 @@ export function checkOverpass(osm: { remark?: string; elements?: unknown[] }): v
 }
 
 /** Converts an Overpass `out geom` response of waterway ways into LineStrings named in Hungarian when known. */
-export function osmRiversToGeoJSON(osm: { elements: OsmWay[] }, tolerance: number): FC<{ name: string | null; local: string | null }, LineString> {
+export function osmRiversToGeoJSON(
+  osm: { elements: OsmWay[] },
+  tolerance: number,
+): FC<{ name: string | null; local: string | null }, LineString> {
   const features: Feature<{ name: string | null; local: string | null }, LineString>[] = [];
   for (const el of osm.elements) {
     if (el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
-    const coords = simplifyLine(el.geometry.map((g) => [round(g.lon), round(g.lat)]), tolerance);
+    const coords = simplifyLine(
+      el.geometry.map((g) => [round(g.lon), round(g.lat)]),
+      tolerance,
+    );
     if (coords.length < 2) continue;
     const t = el.tags ?? {};
     features.push({
@@ -74,7 +106,10 @@ export function osmRiversToGeoJSON(osm: { elements: OsmWay[] }, tolerance: numbe
 
 function* positions(c: unknown): Generator<Pos> {
   if (!Array.isArray(c) || c.length === 0) return;
-  if (typeof c[0] === 'number') { yield c as Pos; return; }
+  if (typeof c[0] === 'number') {
+    yield c as Pos;
+    return;
+  }
   for (const x of c) yield* positions(x);
 }
 
@@ -94,14 +129,22 @@ export function featuresInBounds<P, G extends Geometry>(fc: FC<P, G>, bounds: Bo
 export type NEPlace = Feature<{ NAME: string; NAME_HU?: string | null; POP_MAX: number }, Point>;
 
 /** Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in Hungarian. */
-export function pickCities(fc: FC<NEPlace['properties'], Point>, bounds: Bounds, minPop: number): FC<{ name: string; local: string; pop: number }, Point> {
+export function pickCities(
+  fc: FC<NEPlace['properties'], Point>,
+  bounds: Bounds,
+  minPop: number,
+): FC<{ name: string; local: string; pop: number }, Point> {
   return {
     type: 'FeatureCollection',
     features: fc.features
       .filter((f) => f.properties.POP_MAX >= minPop && inside(f.geometry.coordinates, bounds))
       .map((f) => ({
         type: 'Feature' as const,
-        properties: { name: f.properties.NAME_HU || f.properties.NAME, local: f.properties.NAME, pop: f.properties.POP_MAX },
+        properties: {
+          name: f.properties.NAME_HU || f.properties.NAME,
+          local: f.properties.NAME,
+          pop: f.properties.POP_MAX,
+        },
         geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates.map(round) },
       })),
   };
@@ -114,9 +157,16 @@ export type NELake = Feature<{ name?: string | null; name_hu?: string | null }, 
  * Pass several layers (e.g. the global and the European lake files); a lake present in more
  * than one is kept once, by name.
  */
-export function pickLakes(layers: FC<NELake['properties'], Geometry>[], bounds: Bounds, tolerance: number): FC<{ name: string | null; local: string | null }, { type: 'MultiPolygon'; coordinates: Pos[][][] }> {
+export function pickLakes(
+  layers: FC<NELake['properties'], Geometry>[],
+  bounds: Bounds,
+  tolerance: number,
+): FC<{ name: string | null; local: string | null }, { type: 'MultiPolygon'; coordinates: Pos[][][] }> {
   const seen = new Set<string>();
-  const features: Feature<{ name: string | null; local: string | null }, { type: 'MultiPolygon'; coordinates: Pos[][][] }>[] = [];
+  const features: Feature<
+    { name: string | null; local: string | null },
+    { type: 'MultiPolygon'; coordinates: Pos[][][] }
+  >[] = [];
   for (const layer of layers) {
     for (const f of featuresInBounds(layer, bounds).features) {
       const g = f.geometry as { type: string; coordinates: Pos[][] | Pos[][][] };
@@ -128,7 +178,16 @@ export function pickLakes(layers: FC<NELake['properties'], Geometry>[], bounds: 
       }
       const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as Pos[][][];
       const coordinates = polys
-        .map((poly) => poly.map((ring) => simplifyLine(ring.map((p) => p.map(round)), tolerance)).filter((ring) => ring.length >= 4))
+        .map((poly) =>
+          poly
+            .map((ring) =>
+              simplifyLine(
+                ring.map((p) => p.map(round)),
+                tolerance,
+              ),
+            )
+            .filter((ring) => ring.length >= 4),
+        )
         .filter((poly) => poly.length > 0);
       if (!coordinates.length) continue;
       features.push({

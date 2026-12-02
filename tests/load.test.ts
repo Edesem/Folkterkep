@@ -18,7 +18,10 @@ describe('loadJson', () => {
   });
 
   it('rejects, naming the file, when the body is not JSON', async () => {
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('<!doctype html>'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('<!doctype html>'))),
+    );
     await expect(loadJson('data/villages.json')).rejects.toThrow('data/villages.json');
   });
 });

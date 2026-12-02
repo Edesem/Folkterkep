@@ -23,7 +23,9 @@ page.on('response', async (res) => {
       total = r.hits.total.value;
       for (const h of r.hits.hits) records.set(h._id, h._source);
     }
-  } catch { /* ignore aborted responses */ }
+  } catch {
+    /* ignore aborted responses */
+  }
 });
 
 async function load(n: number) {

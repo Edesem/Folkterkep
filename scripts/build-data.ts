@@ -50,19 +50,30 @@ const outside: string[] = [];
 for (const g of groups) {
   const c = coords.get(g.key);
   if (!c) continue;
-  if (c.lon < w || c.lon > e || c.lat < s || c.lat > n) { outside.push(g.key); continue; }
+  if (c.lon < w || c.lon > e || c.lat < s || c.lat > n) {
+    outside.push(g.key);
+    continue;
+  }
   villages.push({
-    id: g.key, hu: g.hu, local: g.local, county: g.county, country: g.country, lat: c.lat, lon: c.lon,
+    id: g.key,
+    hu: g.hu,
+    local: g.local,
+    county: g.county,
+    country: g.country,
+    lat: c.lat,
+    lon: c.lon,
     dialects: g.dialects,
     dances: g.dances.map(({ places: _places, ...d }) => d),
   });
 }
 villages.sort((a, b) => a.hu.localeCompare(b.hu, 'hu'));
 
-const missing = unresolved.map((p) => `${p.hu  }|${  p.local  }|${  p.country}`).filter((k) => !overrides[k]);
+const missing = unresolved.map((p) => `${p.hu}|${p.local}|${p.country}`).filter((k) => !overrides[k]);
 writeFileSync('public/data/villages.json', JSON.stringify(villages));
 
-writeFileSync('data/unresolved.json', `${JSON.stringify({ unresolved: missing, outsideBounds: outside }, null, 2)  }\n`);
+writeFileSync('data/unresolved.json', `${JSON.stringify({ unresolved: missing, outsideBounds: outside }, null, 2)}\n`);
 const placed = villages.reduce((t, v) => t + v.dances.length, 0);
-console.log(`${dances.length} dances → ${groups.length} villages; mapped ${villages.length} villages (${placed} dance entries)`);
+console.log(
+  `${dances.length} dances → ${groups.length} villages; mapped ${villages.length} villages (${placed} dance entries)`,
+);
 console.log(`unresolved: ${missing.length}, outside bounds: ${outside.length} (see data/unresolved.json)`);

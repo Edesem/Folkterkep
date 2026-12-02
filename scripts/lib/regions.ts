@@ -10,14 +10,21 @@ import { Delaunay } from 'd3-delaunay';
 import polygonClipping, { type MultiPolygon, type Polygon } from 'polygon-clipping';
 import type { DanceRecord } from '../../src/types';
 
-export interface DialectPoint { dialect: string | null; lon: number; lat: number }
+export interface DialectPoint {
+  dialect: string | null;
+  lon: number;
+  lat: number;
+}
 export interface RegionFeature {
   type: 'Feature';
   /** `group`: for a sub-region, its main dialect's id (main dialect regions have none). */
   properties: { dialect: string; villages: number; label: [number, number]; color?: number; group?: string };
   geometry: { type: 'MultiPolygon'; coordinates: MultiPolygon };
 }
-export interface RegionCollection { type: 'FeatureCollection'; features: RegionFeature[] }
+export interface RegionCollection {
+  type: 'FeatureCollection';
+  features: RegionFeature[];
+}
 
 /** The dialect most of a village's dances belong to (first one wins a tie). */
 export function primaryDialect(dances: Pick<DanceRecord, 'dialect'>[]): string | null {
@@ -33,8 +40,10 @@ const LAT0 = 47;
 const KX = 111.32 * Math.cos((LAT0 * Math.PI) / 180);
 const KY = 110.57;
 const project = (lon: number, lat: number): [number, number] => [lon * KX, lat * KY];
-const unproject = ([x, y]: [number, number]): [number, number] =>
-  [Math.round((x / KX) * 1e5) / 1e5, Math.round((y / KY) * 1e5) / 1e5];
+const unproject = ([x, y]: [number, number]): [number, number] => [
+  Math.round((x / KX) * 1e5) / 1e5,
+  Math.round((y / KY) * 1e5) / 1e5,
+];
 
 function circle([cx, cy]: [number, number], r: number, segments = 40): Polygon {
   const ring: [number, number][] = [];
@@ -52,7 +61,12 @@ export function buildDialectRegions(points: DialectPoint[], radiusKm: number): R
   const xs = xy.map((p) => p[0]);
   const ys = xy.map((p) => p[1]);
   const pad = radiusKm * 2;
-  const voronoi = Delaunay.from(xy).voronoi([Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]);
+  const voronoi = Delaunay.from(xy).voronoi([
+    Math.min(...xs) - pad,
+    Math.min(...ys) - pad,
+    Math.max(...xs) + pad,
+    Math.max(...ys) + pad,
+  ]);
 
   const pieces = new Map<string, Polygon[]>();
   const counts = new Map<string, number>();
@@ -74,7 +88,9 @@ export function buildDialectRegions(points: DialectPoint[], radiusKm: number): R
     const ms = members.get(dialect)!;
     const mx = ms.reduce((t, p) => t + p.lon, 0) / ms.length;
     const my = ms.reduce((t, p) => t + p.lat, 0) / ms.length;
-    const mid = ms.reduce((a, b) => ((b.lon - mx) ** 2 + (b.lat - my) ** 2 < (a.lon - mx) ** 2 + (a.lat - my) ** 2 ? b : a));
+    const mid = ms.reduce((a, b) =>
+      (b.lon - mx) ** 2 + (b.lat - my) ** 2 < (a.lon - mx) ** 2 + (a.lat - my) ** 2 ? b : a,
+    );
     features.push({
       type: 'Feature',
       properties: { dialect, villages: counts.get(dialect) ?? 0, label: [mid.lon, mid.lat] },
@@ -95,7 +111,13 @@ function lexLess(a: number[], b: number[]): boolean {
 function touching(a: MultiPolygon, b: MultiPolygon): boolean {
   const bboxOf = (mp: MultiPolygon) => {
     let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const poly of mp) for (const [x, y] of poly[0]) { w = Math.min(w, x); s = Math.min(s, y); e = Math.max(e, x); n = Math.max(n, y); }
+    for (const poly of mp)
+      for (const [x, y] of poly[0]) {
+        w = Math.min(w, x);
+        s = Math.min(s, y);
+        e = Math.max(e, x);
+        n = Math.max(n, y);
+      }
     return [w, s, e, n];
   };
   const [aw, as, ae, an] = bboxOf(a);
@@ -103,7 +125,12 @@ function touching(a: MultiPolygon, b: MultiPolygon): boolean {
   const eps = 0.01;
   if (aw > be + eps || bw > ae + eps || as > bn + eps || bs > an + eps) return false;
   // Shared edges intersect in a zero-area line, so test against a version of b shifted by eps in each direction.
-  for (const [dx, dy] of [[eps, 0], [-eps, 0], [0, eps], [0, -eps]]) {
+  for (const [dx, dy] of [
+    [eps, 0],
+    [-eps, 0],
+    [0, eps],
+    [0, -eps],
+  ]) {
     const moved = b.map((poly) => poly.map((ring) => ring.map(([x, y]) => [x + dx, y + dy] as [number, number])));
     if (polygonClipping.intersection(a, moved).length) return true;
   }
@@ -116,7 +143,11 @@ function touching(a: MultiPolygon, b: MultiPolygon): boolean {
  * Greedy graph colouring, most-connected regions first, preferring the least-used colour; if no
  * clean colour is left, the one with the fewest clashes is used.
  */
-export function assignColors(fc: RegionCollection, paletteSize: number, confusable: [number, number][] = []): Map<string, number> {
+export function assignColors(
+  fc: RegionCollection,
+  paletteSize: number,
+  confusable: [number, number][] = [],
+): Map<string, number> {
   const feats = fc.features;
   const neighbours = feats.map(() => new Set<number>());
   for (let i = 0; i < feats.length; i++) {
@@ -163,7 +194,10 @@ export function assignColors(fc: RegionCollection, paletteSize: number, confusab
       if (costOf(i, color[i]) === 0) continue;
       used[color[i]]--;
       const c = pick(i);
-      if (costOf(i, c) < costOf(i, color[i])) { color[i] = c; changed = true; }
+      if (costOf(i, c) < costOf(i, color[i])) {
+        color[i] = c;
+        changed = true;
+      }
       used[color[i]]++;
     }
     if (!changed) break;

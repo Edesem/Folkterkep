@@ -1,6 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { DIALECT_GROUPS } from '../src/lib/dialects';
-import { buildStyle, CHARCOAL, COLORS, DIALECT_COLORS, DIALECT_SHADES, groupColor, SHADE_CONFUSABLE, SHADES_PER_GROUP, HISTORIC_COLOR, OUTSIDE_DIM, REGION_LAYERS, regionsKey } from '../src/lib/style';
+import {
+  buildStyle,
+  CHARCOAL,
+  COLORS,
+  DIALECT_COLORS,
+  DIALECT_SHADES,
+  groupColor,
+  SHADE_CONFUSABLE,
+  SHADES_PER_GROUP,
+  HISTORIC_COLOR,
+  OUTSIDE_DIM,
+  REGION_LAYERS,
+  regionsKey,
+} from '../src/lib/style';
 import { youtubeEmbedUrl } from '../src/lib/panel';
 
 describe('buildStyle', () => {
@@ -9,11 +22,17 @@ describe('buildStyle', () => {
 
   it('uses a charcoal dark background', () => {
     expect(CHARCOAL).toMatch(/^#2[0-9a-f]{5}$/i);
-    expect(style.layers[0]).toMatchObject({ id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } });
+    expect(style.layers[0]).toMatchObject({
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': CHARCOAL },
+    });
   });
 
   it('draws countries, dialect regions, lakes, rivers, borders and then villages on top', () => {
-    const order = ['countries', 'dialect-fill', 'lakes', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) => ids.indexOf(id));
+    const order = ['countries', 'dialect-fill', 'lakes', 'rivers', 'dialect-outline', 'borders', 'villages'].map((id) =>
+      ids.indexOf(id),
+    );
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -32,8 +51,20 @@ describe('buildStyle', () => {
   });
 
   it('loads every layer from the static data folder', () => {
-    expect(Object.values(style.sources).map((s) => (s as { data: string }).data).sort()).toEqual(
-      ['data/borders.geojson', 'data/countries.geojson', 'data/dialects.geojson', 'data/historic.geojson', 'data/lakes.geojson', 'data/rivers.geojson', { type: 'FeatureCollection', features: [] }].sort() as never,
+    expect(
+      Object.values(style.sources)
+        .map((s) => (s as { data: string }).data)
+        .sort(),
+    ).toEqual(
+      [
+        'data/borders.geojson',
+        'data/countries.geojson',
+        'data/dialects.geojson',
+        'data/historic.geojson',
+        'data/lakes.geojson',
+        'data/rivers.geojson',
+        { type: 'FeatureCollection', features: [] },
+      ].sort() as never,
     );
   });
 });
@@ -70,7 +101,8 @@ describe('dialect colours', () => {
 describe('historic Kingdom of Hungary', () => {
   const style = buildStyle('data/');
   const ids = style.layers.map((l) => l.id);
-  const layer = (id: string) => style.layers.find((l) => l.id === id) as { filter?: unknown; paint: Record<string, unknown> };
+  const layer = (id: string) =>
+    style.layers.find((l) => l.id === id) as { filter?: unknown; paint: Record<string, unknown> };
 
   it('has its own colour, unlike present-day borders and dialect regions', () => {
     expect(HISTORIC_COLOR).not.toBe(COLORS.border);
@@ -98,7 +130,10 @@ describe('youtubeEmbedUrl', () => {
 describe('village dots', () => {
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const luminance = (c: number[]) => {
-    const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    const [r, g, b] = c.map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const contrast = (a: number[], b: number[]) => {

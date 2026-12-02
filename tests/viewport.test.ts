@@ -2,14 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { fitBoundsToViewport } from '../src/lib/viewport';
 import type { Bounds } from '../src/config';
 
-const B: Bounds = [[13.9, 43.9], [27.4, 49.9]];
+const B: Bounds = [
+  [13.9, 43.9],
+  [27.4, 49.9],
+];
 // Web Mercator, so the aspect test matches what the map draws.
 const mx = (lon: number) => (lon * Math.PI) / 180;
 const my = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 const aspect = ([[w, s], [e, n]]: Bounds) => (mx(e) - mx(w)) / (my(n) - my(s));
 const EPS = 1e-9; // degrees → Mercator → degrees round-off
 const contains = (outer: Bounds, inner: Bounds) =>
-  outer[0][0] <= inner[0][0] + EPS && outer[0][1] <= inner[0][1] + EPS && outer[1][0] >= inner[1][0] - EPS && outer[1][1] >= inner[1][1] - EPS;
+  outer[0][0] <= inner[0][0] + EPS &&
+  outer[0][1] <= inner[0][1] + EPS &&
+  outer[1][0] >= inner[1][0] - EPS &&
+  outer[1][1] >= inner[1][1] - EPS;
 
 describe('fitBoundsToViewport', () => {
   it('on a tall phone screen, grows the bounds north and south so the full width fits', () => {

@@ -2,8 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { normalizeName, buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from '../scripts/lib/geocode';
 import type { Place } from '../scripts/lib/normalize';
 
-const gaz = (name: string, lat: number, lon: number, country = 'HU', alt: string[] = [], pop = 0): GazEntry =>
-  ({ name, alt, lat, lon, country, pop });
+const gaz = (name: string, lat: number, lon: number, country = 'HU', alt: string[] = [], pop = 0): GazEntry => ({
+  name,
+  alt,
+  lat,
+  lon,
+  country,
+  pop,
+});
 const place = (hu: string, local: string, county: string, country = 'HUN'): Place => ({ hu, local, county, country });
 
 describe('normalizeName', () => {
@@ -17,9 +23,31 @@ describe('normalizeName', () => {
 
 describe('parseGeonamesLine', () => {
   it('reads populated places and skips other features', () => {
-    const row = ['123', 'Viştea', 'Vistea', 'Magyarvista,Vistea de Jos', '46.8', '23.4', 'P', 'PPL', 'RO', '', '', '', '', '', '512'];
-    expect(parseGeonamesLine(row.join('\t'))).toEqual(
-      { name: 'Viştea', alt: ['Magyarvista', 'Vistea de Jos'], lat: 46.8, lon: 23.4, country: 'RO', pop: 512 });
+    const row = [
+      '123',
+      'Viştea',
+      'Vistea',
+      'Magyarvista,Vistea de Jos',
+      '46.8',
+      '23.4',
+      'P',
+      'PPL',
+      'RO',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '512',
+    ];
+    expect(parseGeonamesLine(row.join('\t'))).toEqual({
+      name: 'Viştea',
+      alt: ['Magyarvista', 'Vistea de Jos'],
+      lat: 46.8,
+      lon: 23.4,
+      country: 'RO',
+      pop: 512,
+    });
     row[6] = 'H';
     expect(parseGeonamesLine(row.join('\t'))).toBeNull();
   });
@@ -45,10 +73,10 @@ describe('geocodePlaces', () => {
       gaz('Szentistván', 46.0, 18.0), // far away namesake
       gaz('Mezőkövesd', 47.81, 20.57),
     ]);
-    const { coords } = geocodePlaces([
-      place('Szentistván', 'Szentistván', 'Borsod'),
-      place('Mezőkövesd', 'Mezőkövesd', 'Borsod'),
-    ], idx);
+    const { coords } = geocodePlaces(
+      [place('Szentistván', 'Szentistván', 'Borsod'), place('Mezőkövesd', 'Mezőkövesd', 'Borsod')],
+      idx,
+    );
     expect(coords.get('Szentistván|Szentistván|HUN')).toEqual({ lat: 47.77, lon: 20.66 });
   });
 

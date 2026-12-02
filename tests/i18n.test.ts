@@ -43,8 +43,25 @@ describe('Hungarian', () => {
   it('renders the village panel in Hungarian, linking to the Hungarian archive', () => {
     setLang('hu');
     const v: Village = {
-      id: 'x', hu: 'Magyarvista', local: 'Viştea', county: 'Kolozs', country: 'ROU', lat: 0, lon: 0, dialects: ['kalotaszeg'],
-      dances: [{ id: 'Ft.8.1a-c', name: 'legényes', year: 1951, dialect: 'upper-tisza', type: 'circle dance', youtube: null, collectors: ['A', 'B', 'C', 'D', 'E'] }],
+      id: 'x',
+      hu: 'Magyarvista',
+      local: 'Viştea',
+      county: 'Kolozs',
+      country: 'ROU',
+      lat: 0,
+      lon: 0,
+      dialects: ['kalotaszeg'],
+      dances: [
+        {
+          id: 'Ft.8.1a-c',
+          name: 'legényes',
+          year: 1951,
+          dialect: 'upper-tisza',
+          type: 'circle dance',
+          youtube: null,
+          collectors: ['A', 'B', 'C', 'D', 'E'],
+        },
+      ],
     };
     const el = document.createElement('div');
     el.innerHTML = renderVillagePanel(v);

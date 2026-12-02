@@ -7,7 +7,10 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
 import type { Bounds } from '../../src/config';
 
-interface Geom { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown }
+interface Geom {
+  type: 'Polygon' | 'MultiPolygon';
+  coordinates: unknown;
+}
 export type HistoricKind = 'kingdom' | 'croatia-slavonia' | 'outside';
 
 const asMulti = (g: Geom): MultiPolygon => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as MultiPolygon;
@@ -22,16 +25,27 @@ function areaKm2(ring: [number, number][]): number {
   let a = 0;
   for (let i = 0; i < ring.length - 1; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
   const lat = ring[0][1] * (Math.PI / 180);
-  return (Math.abs(a / 2) * 111.32 * 111.32 * Math.cos(lat));
+  return Math.abs(a / 2) * 111.32 * 111.32 * Math.cos(lat);
 }
 
 /** The two HistoGIS layers come from different source maps, so their shared edges leave slivers. */
 const MIN_PART_KM2 = 50;
-const dropSlivers = (mp: MultiPolygon): MultiPolygon => mp.filter((poly) => areaKm2(poly[0] as [number, number][]) >= MIN_PART_KM2);
+const dropSlivers = (mp: MultiPolygon): MultiPolygon =>
+  mp.filter((poly) => areaKm2(poly[0] as [number, number][]) >= MIN_PART_KM2);
 
 export function historicLayers(kingdom: Geom, hungaryProper: Geom, [[w, s], [e, n]]: Bounds) {
   const k = asMulti(kingdom);
-  const frame: MultiPolygon = [[[[w, s], [e, s], [e, n], [w, n], [w, s]]]];
+  const frame: MultiPolygon = [
+    [
+      [
+        [w, s],
+        [e, s],
+        [e, n],
+        [w, n],
+        [w, s],
+      ],
+    ],
+  ];
   return {
     type: 'FeatureCollection' as const,
     features: [

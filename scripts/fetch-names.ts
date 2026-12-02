@@ -26,7 +26,10 @@ const needed: Record<Kind, Set<string>> = {
 };
 
 /** taxonomy id → name, per language and kind. */
-const names = { en: { dialects: new Map<number, string>(), types: new Map<number, string>() }, hu: { dialects: new Map<number, string>(), types: new Map<number, string>() } };
+const names = {
+  en: { dialects: new Map<number, string>(), types: new Map<number, string>() },
+  hu: { dialects: new Map<number, string>(), types: new Map<number, string>() },
+};
 let total = 0;
 
 function listen(page: Page, lang: 'en' | 'hu') {
@@ -42,7 +45,9 @@ function listen(page: Page, lang: 'en' | 'hu') {
           }
         }
       }
-    } catch { /* ignore aborted responses */ }
+    } catch {
+      /* ignore aborted responses */
+    }
   });
 }
 
@@ -68,7 +73,10 @@ listen(pages.hu, 'hu');
 async function load(page: Page, lang: string, n: number) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      await page.goto(`https://neptanctudastar.abtk.hu/${lang}/dances?SearchResult=${n}`, { waitUntil: 'networkidle', timeout: 60_000 });
+      await page.goto(`https://neptanctudastar.abtk.hu/${lang}/dances?SearchResult=${n}`, {
+        waitUntil: 'networkidle',
+        timeout: 60_000,
+      });
       return;
     } catch (e) {
       console.error(`${lang} page ${n} attempt ${attempt} failed: ${(e as Error).message}`);
@@ -85,11 +93,17 @@ for (let n = 1; n <= MAX_PAGES; n++) {
 await browser.close();
 
 const { out, missing } = pair();
-const sorted = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'hu')));
+const sorted = (o: Record<string, string>) =>
+  Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'hu')));
 mkdirSync('src/data', { recursive: true });
-writeFileSync('src/data/archive-names.json', `${JSON.stringify({ dialects: sorted(out.dialects), types: sorted(out.types) }, null, 2)}\n`);
+writeFileSync(
+  'src/data/archive-names.json',
+  `${JSON.stringify({ dialects: sorted(out.dialects), types: sorted(out.types) }, null, 2)}\n`,
+);
 console.log(`saved ${Object.keys(out.dialects).length} dialect and ${Object.keys(out.types).length} type names`);
 if (missing) {
-  for (const kind of ['dialects', 'types'] as const) for (const n of needed[kind]) if (!(n in out[kind])) console.error(`no Hungarian name for ${kind.slice(0, -1)} "${n}"`);
+  for (const kind of ['dialects', 'types'] as const)
+    for (const n of needed[kind])
+      if (!(n in out[kind])) console.error(`no Hungarian name for ${kind.slice(0, -1)} "${n}"`);
   process.exitCode = 1;
 }

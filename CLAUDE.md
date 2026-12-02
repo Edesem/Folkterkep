@@ -7,12 +7,12 @@ Instructions for Claude when working in this repository.
 Interactive map of Hungarian village folk dances (Vite + TypeScript + MapLibre GL).
 See `README.md` for features and data pipeline.
 
-| Command | Purpose |
-|---|---|
-| `npm test` | Unit tests (Vitest, files in `tests/`) |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
-| `npm run build` | Typecheck + production build |
+| Command             | Purpose                                |
+| ------------------- | -------------------------------------- |
+| `npm test`          | Unit tests (Vitest, files in `tests/`) |
+| `npm run lint`      | ESLint                                 |
+| `npm run typecheck` | TypeScript check                       |
+| `npm run build`     | Typecheck + production build           |
 
 ## Required workflow for every task
 
@@ -112,12 +112,12 @@ related findings fixed, and links to the issues filed.
 
 ## Architecture
 
-| Layer | Where | Rules |
-|---|---|---|
-| Pure logic | `src/lib/*.ts`, `scripts/lib/*.ts` | No DOM or map access (except returning HTML strings). Fully unit tested. |
-| App shell | `src/main.ts` | Wires state, DOM events and the MapLibre map together. Not unit tested, so keep it thin. |
-| Data pipeline | `scripts/*.ts` | Run by hand (`npm run data:*`). Writes the committed files in `public/data/` and `src/data/`. |
-| Shared contracts | `src/types.ts`, `src/lib/dialects.ts`, `src/lib/style.ts`, `src/config.ts` | Used by **both** the app and the pipeline. A change here can make the committed data stale. |
+| Layer            | Where                                                                      | Rules                                                                                         |
+| ---------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Pure logic       | `src/lib/*.ts`, `scripts/lib/*.ts`                                         | No DOM or map access (except returning HTML strings). Fully unit tested.                      |
+| App shell        | `src/main.ts`                                                              | Wires state, DOM events and the MapLibre map together. Not unit tested, so keep it thin.      |
+| Data pipeline    | `scripts/*.ts`                                                             | Run by hand (`npm run data:*`). Writes the committed files in `public/data/` and `src/data/`. |
+| Shared contracts | `src/types.ts`, `src/lib/dialects.ts`, `src/lib/style.ts`, `src/config.ts` | Used by **both** the app and the pipeline. A change here can make the committed data stale.   |
 
 ## Engineering rules for future builders
 

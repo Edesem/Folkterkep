@@ -28,7 +28,9 @@ export interface VillageGroup extends Place {
   dances: Dance[];
 }
 
-interface Level { level_1?: { name: string; level_2?: { name: string }[] }[] }
+interface Level {
+  level_1?: { name: string; level_2?: { name: string }[] }[];
+}
 export interface RawDance {
   item_id: string;
   name?: string | null;
@@ -65,7 +67,12 @@ export function parseDance(raw: RawDance): Dance {
     dialect: names(raw.taxonomy_1)[0] ?? null,
     type: names(raw.taxonomy_2)[0] ?? null,
     collectors: raw._filter_collectors ?? [],
-    places: hu.map((name, i) => ({ hu: name, local: at(local, i) || name, county: at(county, i), country: at(country, i) })),
+    places: hu.map((name, i) => ({
+      hu: name,
+      local: at(local, i) || name,
+      county: at(county, i),
+      country: at(country, i),
+    })),
   };
 }
 

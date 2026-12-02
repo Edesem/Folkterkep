@@ -10,7 +10,7 @@ const raw = (over: Record<string, unknown> = {}) => ({
   _research_year: 1951,
   media_video_youtube_code: 'PHWyq2qqiYg',
   taxonomy_1: lvl('Kalotaszeg'),
-  taxonomy_2: { level_1: [{ id: 1, name: 'man\'s dance', level_2: [{ id: 2, name: 'legényes' }] }] },
+  taxonomy_2: { level_1: [{ id: 1, name: "man's dance", level_2: [{ id: 2, name: 'legényes' }] }] },
   _filter_collectors: ['Martin György'],
   location_1: lvl('Magyarvista'),
   location_2: lvl('Viştea'),
@@ -40,12 +40,14 @@ describe('parseDance', () => {
   });
 
   it('pairs multiple places by index', () => {
-    const d = parseDance(raw({
-      location_1: lvl('Darnózseli', 'Lipót'),
-      location_2: lvl('Darnózseli', 'Lipót'),
-      location_3: lvl('Moson'),
-      location_4: lvl('HUN'),
-    }));
+    const d = parseDance(
+      raw({
+        location_1: lvl('Darnózseli', 'Lipót'),
+        location_2: lvl('Darnózseli', 'Lipót'),
+        location_3: lvl('Moson'),
+        location_4: lvl('HUN'),
+      }),
+    );
     expect(d.places.map((p) => p.hu)).toEqual(['Darnózseli', 'Lipót']);
     expect(d.places[1]).toMatchObject({ county: 'Moson', country: 'HUN' });
   });
@@ -71,6 +73,10 @@ describe('groupByVillage', () => {
 
   it('lists a multi-village dance under each village', () => {
     const d = parseDance(raw({ location_1: lvl('Darnózseli', 'Lipót'), location_2: lvl('Darnózseli', 'Lipót') }));
-    expect(groupByVillage([d]).map((v) => v.hu).sort()).toEqual(['Darnózseli', 'Lipót']);
+    expect(
+      groupByVillage([d])
+        .map((v) => v.hu)
+        .sort(),
+    ).toEqual(['Darnózseli', 'Lipót']);
   });
 });

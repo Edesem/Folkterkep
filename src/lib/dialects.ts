@@ -6,14 +6,26 @@
  */
 import type { DanceRecord, Village } from '../types';
 
-export interface Subregion { id: string; en: string; hu: string; tags: string[] }
-export interface DialectGroup { id: string; en: string; hu: string; subs: Subregion[] }
+export interface Subregion {
+  id: string;
+  en: string;
+  hu: string;
+  tags: string[];
+}
+export interface DialectGroup {
+  id: string;
+  en: string;
+  hu: string;
+  subs: Subregion[];
+}
 
 const sub = (id: string, en: string, hu: string, tags: string[] = [en]): Subregion => ({ id, en, hu, tags });
 
 export const DIALECT_GROUPS: DialectGroup[] = [
   {
-    id: 'west', en: 'Danubian dialect', hu: 'Dunai táncdialektus',
+    id: 'west',
+    en: 'Danubian dialect',
+    hu: 'Dunai táncdialektus',
     subs: [
       sub('north-west', 'North-west (West Palóc)', 'Északnyugati (nyugati palóc)', ['West Palóc', 'north west']),
       sub('csallokoz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz'),
@@ -22,21 +34,30 @@ export const DIALECT_GROUPS: DialectGroup[] = [
       sub('south-dunantul', 'South Dunántúl', 'Dél-Dunántúl', ['South Dunántúl', 'Somogy']),
       sub('east-dunantul', 'East Dunántúl', 'Kelet-Dunántúl', ['East Dunántúl', 'Slavonian']),
       sub('kalocsa', 'Kalocsa region', 'Kalocsa-vidék'),
-      sub('kiskunsag', 'Kiskunság, Solt and Tápió region', 'Kiskunság, Solt és Tápió-vidék', ['Kiskunság, Solt–Tápió region']),
+      sub('kiskunsag', 'Kiskunság, Solt and Tápió region', 'Kiskunság, Solt és Tápió-vidék', [
+        'Kiskunság, Solt–Tápió region',
+      ]),
     ],
   },
   {
-    id: 'central', en: 'Tisza dialect', hu: 'Tiszai táncdialektus',
+    id: 'central',
+    en: 'Tisza dialect',
+    hu: 'Tiszai táncdialektus',
     subs: [
       sub('upper-tisza', 'Upper Tisza', 'Felső-Tisza-vidék'),
-      sub('north-east', 'North-east Upper Hungary', 'Északkeleti Felvidék', ['north east former Upper Hungary', 'north east']),
+      sub('north-east', 'North-east Upper Hungary', 'Északkeleti Felvidék', [
+        'north east former Upper Hungary',
+        'north east',
+      ]),
       sub('east-paloc', 'East Palóc and Matyó', 'Keleti palócok és matyók', ['East Palóc']),
       sub('nagykunsag', 'Nagykunság, Jászság', 'Nagykunság, Jászság'),
       sub('lower-tisza', 'South Alföld, Lower Tisza', 'Dél-Alföld, Alsó-Tisza-vidék', ['Lower Tisza']),
     ],
   },
   {
-    id: 'east', en: 'Transylvanian dialect', hu: 'Erdélyi táncdialektus',
+    id: 'east',
+    en: 'Transylvanian dialect',
+    hu: 'Erdélyi táncdialektus',
     subs: [
       sub('kalotaszeg', 'Kalotaszeg', 'Kalotaszeg'),
       sub('mezoseg', 'Mezőség', 'Mezőség'),

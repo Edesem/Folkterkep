@@ -37,7 +37,8 @@ const STRINGS = {
     soundOnly: 'With sound only',
     soundFilm: 'Sound',
     soundFilmTitle: 'Film with its original sound',
-    credit: 'Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.',
+    credit:
+      'Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.',
     panelLabel: 'Village dances',
     close: 'Close',
     playerLabel: 'Dance film',
@@ -77,7 +78,8 @@ const STRINGS = {
     soundOnly: 'Csak hangos',
     soundFilm: 'Hangos',
     soundFilmTitle: 'Hangos, szinkron film',
-    credit: 'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
+    credit:
+      'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
     panelLabel: 'A falu táncai',
     close: 'Bezárás',
     playerLabel: 'Táncfilm',
@@ -100,12 +102,28 @@ type PluralKey = { [K in keyof Strings]: Strings[K] extends Plural ? K : never }
 
 const COUNTRIES: Record<Lang, Record<string, string>> = {
   en: {
-    HUN: 'Hungary', ROU: 'Romania', SVK: 'Slovakia', UKR: 'Ukraine', SRB: 'Serbia',
-    HRV: 'Croatia', AUT: 'Austria', SVN: 'Slovenia', POL: 'Poland', MDA: 'Moldova',
+    HUN: 'Hungary',
+    ROU: 'Romania',
+    SVK: 'Slovakia',
+    UKR: 'Ukraine',
+    SRB: 'Serbia',
+    HRV: 'Croatia',
+    AUT: 'Austria',
+    SVN: 'Slovenia',
+    POL: 'Poland',
+    MDA: 'Moldova',
   },
   hu: {
-    HUN: 'Magyarország', ROU: 'Románia', SVK: 'Szlovákia', UKR: 'Ukrajna', SRB: 'Szerbia',
-    HRV: 'Horvátország', AUT: 'Ausztria', SVN: 'Szlovénia', POL: 'Lengyelország', MDA: 'Moldova',
+    HUN: 'Magyarország',
+    ROU: 'Románia',
+    SVK: 'Szlovákia',
+    UKR: 'Ukrajna',
+    SRB: 'Szerbia',
+    HRV: 'Horvátország',
+    AUT: 'Ausztria',
+    SVN: 'Szlovénia',
+    POL: 'Lengyelország',
+    MDA: 'Moldova',
   },
 };
 
@@ -118,7 +136,9 @@ const ARCHIVE_HU: { types: Record<string, string> } = archiveNames;
 let current: Lang = 'en';
 
 export const getLang = (): Lang => current;
-export const setLang = (lang: Lang): void => { current = lang; };
+export const setLang = (lang: Lang): void => {
+  current = lang;
+};
 export const isLang = (s: unknown): s is Lang => LANGS.includes(s as Lang);
 
 /** Preferred language: an explicit choice, else Hungarian for Hungarian-speaking browsers, else English. */
@@ -154,6 +174,6 @@ export function displayDialect(id: string): string {
 /** Name of one of the three main dance dialects in the current language. */
 export const displayGroup = (g: DialectGroup): string => g[current];
 
-export const displayType = (type: string): string => (current === 'hu' ? ARCHIVE_HU.types[type] ?? type : type);
+export const displayType = (type: string): string => (current === 'hu' ? (ARCHIVE_HU.types[type] ?? type) : type);
 
 export const archiveBase = (): string => `https://neptanctudastar.abtk.hu/${current}/dances`;

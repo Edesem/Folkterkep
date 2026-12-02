@@ -6,13 +6,26 @@ import tseslint from 'typescript-eslint';
 
 /** Browser globals that the pure modules in src/lib must not touch (see CLAUDE.md, Architecture). */
 const BROWSER_ONLY = [
-  'document', 'window', 'navigator', 'location', 'history', 'localStorage', 'sessionStorage',
-  'matchMedia', 'getComputedStyle', 'innerWidth', 'innerHeight', 'requestAnimationFrame', 'fetch',
+  'document',
+  'window',
+  'navigator',
+  'location',
+  'history',
+  'localStorage',
+  'sessionStorage',
+  'matchMedia',
+  'getComputedStyle',
+  'innerWidth',
+  'innerHeight',
+  'requestAnimationFrame',
+  'fetch',
 ].map((name) => ({ name, message: 'src/lib holds pure logic: pass this in from src/main.ts instead.' }));
 
 /** Globals that Node has but the browser does not. */
-const NODE_ONLY = ['process', 'Buffer', '__dirname', '__filename', 'require', 'module', 'global']
-  .map((name) => ({ name, message: 'Browser code cannot use Node globals.' }));
+const NODE_ONLY = ['process', 'Buffer', '__dirname', '__filename', 'require', 'module', 'global'].map((name) => ({
+  name,
+  message: 'Browser code cannot use Node globals.',
+}));
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'node_modules', 'data/raw'] },
@@ -64,7 +77,13 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [{ name: 'maplibre-gl', allowTypeImports: true, message: 'src/lib must not drive the map: import types only.' }],
+          paths: [
+            {
+              name: 'maplibre-gl',
+              allowTypeImports: true,
+              message: 'src/lib must not drive the map: import types only.',
+            },
+          ],
           patterns: [{ group: ['node:*'], message: 'Browser code cannot import Node modules.' }],
         },
       ],

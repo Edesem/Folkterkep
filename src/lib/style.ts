@@ -47,7 +47,11 @@ export const groupColor = (groupIndex: number): string => DIALECT_SHADES[groupIn
  * Shade pairs too alike side by side; touching sub-regions of one main dialect avoid these
  * wherever the map allows (see scripts/lib/regions.ts).
  */
-export const SHADE_CONFUSABLE: [number, number][] = [[0, 1], [1, 2], [2, 3]];
+export const SHADE_CONFUSABLE: [number, number][] = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+];
 
 /** Map layers that draw the dance dialect regions (hidden together by the regions toggle). */
 export const REGION_LAYERS = ['dialect-fill', 'dialect-outline'] as const;
@@ -60,7 +64,8 @@ export function regionsKey(): string {
 }
 
 const dialectColor: ExpressionSpecification = [
-  'match', ['get', 'color'],
+  'match',
+  ['get', 'color'],
   ...DIALECT_COLORS.flatMap((c, i) => [i, c]),
   '#777777',
 ] as unknown as ExpressionSpecification;
@@ -82,51 +87,83 @@ export function buildStyle(dataPath: string): StyleSpecification {
       { id: 'background', type: 'background', paint: { 'background-color': CHARCOAL } },
       { id: 'countries', type: 'fill', source: 'countries', paint: { 'fill-color': COLORS.land } },
       {
-        id: 'dialect-fill', type: 'fill', source: 'dialects',
+        id: 'dialect-fill',
+        type: 'fill',
+        source: 'dialects',
         paint: { 'fill-color': dialectColor, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.34, 10, 0.2] },
       },
       {
-        id: 'historic-outside', type: 'fill', source: 'historic',
+        id: 'historic-outside',
+        type: 'fill',
+        source: 'historic',
         filter: ['==', ['get', 'kind'], 'outside'],
         paint: { 'fill-color': OUTSIDE_DIM.color, 'fill-opacity': OUTSIDE_DIM.opacity },
       },
       // Lakes sit above the dialect fills and the dimmed outside, so the Balaton stays clearly water.
       {
-        id: 'lakes', type: 'fill', source: 'lakes',
+        id: 'lakes',
+        type: 'fill',
+        source: 'lakes',
         paint: { 'fill-color': COLORS.lake, 'fill-outline-color': COLORS.river },
       },
       {
-        id: 'rivers', type: 'line', source: 'rivers',
+        id: 'rivers',
+        type: 'line',
+        source: 'rivers',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': COLORS.river,
           // Only the rivers that matter for dance geography are drawn; the Danube and the Tisza widest.
           'line-width': [
-            'interpolate', ['exponential', 1.6], ['zoom'],
-            5, ['case', ['==', ['get', 'major'], true], 1.6, 0.8],
-            8, ['case', ['==', ['get', 'major'], true], 2.6, 1.4],
-            11, ['case', ['==', ['get', 'major'], true], 4.5, 2.6],
+            'interpolate',
+            ['exponential', 1.6],
+            ['zoom'],
+            5,
+            ['case', ['==', ['get', 'major'], true], 1.6, 0.8],
+            8,
+            ['case', ['==', ['get', 'major'], true], 2.6, 1.4],
+            11,
+            ['case', ['==', ['get', 'major'], true], 4.5, 2.6],
           ],
           'line-opacity': 0.85,
         },
       },
       {
-        id: 'dialect-outline', type: 'line', source: 'dialects',
+        id: 'dialect-outline',
+        type: 'line',
+        source: 'dialects',
         layout: { 'line-join': 'round' },
-        paint: { 'line-color': dialectColor, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2], 'line-opacity': 0.85 },
+        paint: {
+          'line-color': dialectColor,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2],
+          'line-opacity': 0.85,
+        },
       },
       {
-        id: 'borders-casing', type: 'line', source: 'borders',
+        id: 'borders-casing',
+        type: 'line',
+        source: 'borders',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': COLORS.borderCasing, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 8, 6.5, 11, 8.5], 'line-opacity': 0.75 },
+        paint: {
+          'line-color': COLORS.borderCasing,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 8, 6.5, 11, 8.5],
+          'line-opacity': 0.75,
+        },
       },
       {
-        id: 'borders', type: 'line', source: 'borders',
+        id: 'borders',
+        type: 'line',
+        source: 'borders',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': COLORS.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 8, 3.5, 11, 5] },
+        paint: {
+          'line-color': COLORS.border,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 8, 3.5, 11, 5],
+        },
       },
       {
-        id: 'historic-croatia', type: 'line', source: 'historic',
+        id: 'historic-croatia',
+        type: 'line',
+        source: 'historic',
         filter: ['==', ['get', 'kind'], 'croatia-slavonia'],
         layout: { 'line-join': 'round' },
         paint: {
@@ -137,27 +174,51 @@ export function buildStyle(dataPath: string): StyleSpecification {
         },
       },
       {
-        id: 'historic-casing', type: 'line', source: 'historic',
+        id: 'historic-casing',
+        type: 'line',
+        source: 'historic',
         filter: ['==', ['get', 'kind'], 'kingdom'],
         layout: { 'line-join': 'round' },
-        paint: { 'line-color': COLORS.borderCasing, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5.5, 10, 8], 'line-opacity': 0.6 },
+        paint: {
+          'line-color': COLORS.borderCasing,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5.5, 10, 8],
+          'line-opacity': 0.6,
+        },
       },
       {
-        id: 'historic-border', type: 'line', source: 'historic',
+        id: 'historic-border',
+        type: 'line',
+        source: 'historic',
         filter: ['==', ['get', 'kind'], 'kingdom'],
         layout: { 'line-join': 'round' },
         paint: { 'line-color': HISTORIC_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.8, 10, 4.5] },
       },
       {
-        id: 'villages', type: 'circle', source: 'villages',
+        id: 'villages',
+        type: 'circle',
+        source: 'villages',
         paint: {
-          'circle-color': ['case', ['boolean', ['feature-state', 'active'], false], COLORS.villageActive, COLORS.village],
-          'circle-radius': [
-            'interpolate', ['linear'], ['zoom'],
-            5, ['interpolate', ['linear'], ['get', 'dances'], 1, 2.5, 40, 5, 150, 7],
-            10, ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
+          'circle-color': [
+            'case',
+            ['boolean', ['feature-state', 'active'], false],
+            COLORS.villageActive,
+            COLORS.village,
           ],
-          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'active'], false], COLORS.villageActiveStroke, COLORS.villageStroke],
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            5,
+            ['interpolate', ['linear'], ['get', 'dances'], 1, 2.5, 40, 5, 150, 7],
+            10,
+            ['interpolate', ['linear'], ['get', 'dances'], 1, 6, 40, 10, 150, 14],
+          ],
+          'circle-stroke-color': [
+            'case',
+            ['boolean', ['feature-state', 'active'], false],
+            COLORS.villageActiveStroke,
+            COLORS.villageStroke,
+          ],
           'circle-stroke-width': 1.2,
         },
       },
