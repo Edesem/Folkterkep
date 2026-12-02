@@ -73,6 +73,7 @@ export function parseDance(raw: RawDance): Dance {
     youtube: raw.media_video_youtube_code || null,
     dialect: names(raw.taxonomy_1)[0] ?? null,
     type: names(raw.taxonomy_2)[0] ?? null,
+    // `taxonomy_19` holds one film type per record; `includes` also covers a record listing several.
     ...(names(raw.taxonomy_19).includes(SOUND_FILM) && { sound: true as const }),
     collectors: raw._filter_collectors ?? [],
     places: hu.map((name, i) => ({
