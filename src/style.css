@@ -124,7 +124,7 @@ a:focus-visible,
   flex-direction: column;
   overflow: hidden;
 }
-/* Title with the language switch beside it, then the lede across the card. */
+/* Title with the language switch beside it, then the tagline and the lede across the card. */
 .brand {
   display: grid;
   grid-template-columns: 1fr auto;

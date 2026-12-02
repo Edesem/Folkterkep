@@ -7,6 +7,7 @@ const PAGE = `<div class="lang-switch">
   <button type="button" data-lang="en"></button><button type="button" data-lang="hu"></button>
 </div>
 <h1 data-i18n="title"></h1>
+<p data-i18n="tagline"></p>
 <h2 data-i18n="lookHeading"></h2>
 <p data-i18n-html="credit"></p>
 <input data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="lookHeading" />`;
@@ -39,6 +40,7 @@ describe('the document title', () => {
     translatePage();
     expect(document.title).toBe('Folktérkép – Magyar falusi néptáncok térképen és filmen');
     expect(document.querySelector('h1')!.textContent).toBe('Folktérkép');
+    expect(document.querySelector('p')!.textContent).toBe('Magyar falusi néptáncok térképen és filmen');
   });
 });
 
