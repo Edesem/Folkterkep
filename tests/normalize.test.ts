@@ -56,6 +56,10 @@ describe('parseDance', () => {
     expect(parseDance(raw({ taxonomy_19: lvl('Hangosfilm') })).sound).toBe(true);
   });
 
+  it('flags a record that lists several film types when one is "Hangosfilm"', () => {
+    expect(parseDance(raw({ taxonomy_19: lvl('Némafilm', 'Hangosfilm') })).sound).toBe(true);
+  });
+
   it('leaves `sound` out for a silent film ("Némafilm") or a record without a film type', () => {
     expect('sound' in parseDance(raw({ taxonomy_19: lvl('Némafilm') }))).toBe(false);
     expect('sound' in parseDance(raw())).toBe(false);

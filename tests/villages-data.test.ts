@@ -21,4 +21,10 @@ describe('villages.json sound films', () => {
     const flagged = dances.filter((d) => d.sound === true && !d.id.endsWith('+'));
     expect(flagged.length).toBeGreaterThan(500);
   });
+
+  it('flags a minority of the films, as most of the archive is silent', () => {
+    // Every record has a film type, so flagging by "has any type" would mark all of them.
+    const flagged = dances.filter((d) => d.sound === true);
+    expect(flagged.length).toBeLessThan(dances.length * 0.6);
+  });
 });
