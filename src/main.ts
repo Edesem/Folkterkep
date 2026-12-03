@@ -1,7 +1,7 @@
 import maplibregl, { type GeoJSONSource, type MapGeoJSONFeature } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { MAP_BOUNDS } from './config';
+import { MAP_ATTRIBUTION, MAP_BOUNDS } from './config';
 import { idsToToggle, renderDialectFilters, visibleRegions } from './lib/dialect-filter';
 import { toSubregions } from './lib/dialects';
 import { boundsOf, countFilms, filterVillages, toGeoJSON, withAudioOnly } from './lib/filter';
@@ -28,6 +28,7 @@ import { initLang, wireLangSwitch } from './lang-ui';
 import { createPlayer } from './player';
 import { wirePageKeys } from './page-keys';
 import { createVillagePanel } from './village-panel';
+import { createTour } from './tour';
 import { createDialectRegions, type RegionData } from './dialect-regions';
 import { hideBrokenImages, hideNotice, showLoaded, showLoadError, showNotice } from './page-status';
 import { parseUrlState, writeUrlState } from './lib/url-state';
@@ -39,6 +40,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 /* ---------- language and look ---------- */
 initLang();
 initTheme(() => restyleMap(map, buildStyle(DATA), restyled));
+// The first-visit tour (src/tour.ts): opens once, with Skip; "How it works" brings it back.
+createTour();
 
 /** Extra room around the region when fully zoomed out (fraction of its size per side). */
 const ZOOM_OUT_MARGIN = 0.08;
@@ -73,13 +76,7 @@ map.on('resize', () => map.setMaxBounds(panLimits()));
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 // Above the zoom buttons: back to the whole kingdom after a search or a zoom.
 map.addControl(new HomeControl(() => frameVillages(false)), 'bottom-right');
-map.addControl(
-  new maplibregl.AttributionControl({
-    compact: true,
-    customAttribution: 'Néptánc Tudástár · HistoGIS (CC BY 4.0) · Natural Earth · GeoNames',
-  }),
-  'bottom-left',
-);
+map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: MAP_ATTRIBUTION }), 'bottom-left');
 
 let villages: Village[] = [];
 /** Set once the data and dialect regions are in and the first filter has been applied. */

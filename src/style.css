@@ -1104,6 +1104,61 @@ body:has(.maplibregl-canvas:focus-visible) .key-hint {
 .step:disabled {
   visibility: hidden;
 }
+/* ---------- first-visit tour (src/tour.ts) ---------- */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: var(--scrim);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.tour-card {
+  position: static;
+  width: min(400px, 100%);
+  padding: 18px 20px 16px;
+}
+.tour-count {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tour-card h2 {
+  margin: 0 0 8px;
+  font: 600 19px/1.25 var(--serif);
+}
+#tour-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tour-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.tour-nav .link-btn {
+  font-size: 13px;
+  margin-right: auto;
+}
+.tour-nav .tour-next {
+  background: var(--accent-soft);
+  border-color: var(--gold);
+}
+.step:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.tour-open {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.tour-open-compact {
+  display: none;
+}
 /* The record's Details toggle: only a phone folds the fields (compact rules below). */
 #player-details {
   display: none;
@@ -1367,8 +1422,13 @@ body.villages-far .village-label {
     grid-template-columns: 112px 1fr;
   }
   /* The map keeps its room: the tagline says what the intro paragraph says, and both step aside for a village. */
-  .lede {
+  .lede,
+  .brand .tour-open {
     display: none;
+  }
+  .tour-open-compact {
+    display: block;
+    margin: 0 0 8px;
   }
   body:has(#panel:not([hidden])) .tagline {
     display: none;

@@ -37,6 +37,9 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   go to the Hungarian catalogue in Hungarian and to the English one otherwise. The page opens in the
   browser's language when it is one of the four, else in Hungarian; the choice is remembered, and
   `?lang=hu`, `en`, `ro` or `es` in the URL picks one directly.
+- **First-visit tour:** a four-step guide (what the dots are, opening a village, search, filters) opens on the
+  first visit, in the page language. Skip, Escape or finishing it closes it for good; _How it works_ under the
+  title (in the filters on a phone) opens it again. A link straight to a village skips it.
 - **Village search:** type in the box under the title to find a village by its Hungarian or
   present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and
   opens its dances, clearing any filter that would hide it.
