@@ -169,12 +169,14 @@ html[data-theme='archive'] .key-border {
   border-top: 2px dashed var(--border-now);
 }
 html[data-theme='archive'] .credit {
+  border-top: 1px solid var(--rule);
+}
+html[data-theme='archive'] :is(.credit, .support) {
   font-size: 13px;
   line-height: 1.35;
-  border-top: 1px solid var(--rule);
   color: var(--muted);
 }
-html[data-theme='archive'] .credit a {
+html[data-theme='archive'] :is(.credit, .support) a {
   text-underline-offset: 2px;
 }
 /* A swatch is a hatched chip, as on the map: colour wash, ink hatch. */

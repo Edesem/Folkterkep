@@ -61,6 +61,8 @@ export const STRINGS = {
     soundFilmTitle: 'Film with sound',
     credit:
       'Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.',
+    support:
+      'Developed by <a href="https://leventezoltan.com" target="_blank" rel="noopener">Levente Zoltán</a>. Enjoying the map? Support its development on <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>: donations help maintain the site and development costs.',
     panelLabel: 'Village dances',
     close: 'Close',
     wholeKingdom: 'Show the whole kingdom',
@@ -147,6 +149,8 @@ export const STRINGS = {
     soundFilmTitle: 'Hangos film',
     credit:
       'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
+    support:
+      'Fejlesztő: <a href="https://leventezoltan.com" target="_blank" rel="noopener">Levente Zoltán</a>. Tetszik a térkép? Támogasd a fejlesztését a <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>-n: az adományok az oldal fenntartását és a fejlesztés költségeit fedezik.',
     panelLabel: 'A falu táncai',
     close: 'Bezárás',
     wholeKingdom: 'Az egész királyság',
@@ -234,6 +238,8 @@ export const STRINGS = {
     soundFilmTitle: 'Film cu sunet',
     credit:
       'Date și filme: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Institutul de Muzicologie HUN-REN BTK. Granițele din 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Date cartografice: Natural Earth, GeoNames.',
+    support:
+      'Dezvoltat de <a href="https://leventezoltan.com" target="_blank" rel="noopener">Levente Zoltán</a>. Vă place harta? Susțineți dezvoltarea ei pe <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>: donațiile ajută la întreținerea site-ului și la costurile de dezvoltare.',
     panelLabel: 'Dansurile satului',
     close: 'Închide',
     wholeKingdom: 'Arată întregul regat',
@@ -321,6 +327,8 @@ export const STRINGS = {
     soundFilmTitle: 'Película con sonido',
     credit:
       'Datos y películas: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Instituto de Musicología HUN-REN BTK. Fronteras de 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Datos del mapa: Natural Earth, GeoNames.',
+    support:
+      'Desarrollado por <a href="https://leventezoltan.com" target="_blank" rel="noopener">Levente Zoltán</a>. ¿Te gusta el mapa? Apoya su desarrollo en <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>: las donaciones ayudan a mantener el sitio y a cubrir los costes de desarrollo.',
     panelLabel: 'Danzas del pueblo',
     close: 'Cerrar',
     wholeKingdom: 'Mostrar todo el reino',

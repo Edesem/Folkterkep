@@ -310,3 +310,22 @@ describe('the keyboard help', () => {
     expect(css).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?\.keys-help \{\s*display: none;/);
   });
 });
+
+describe('the support note', () => {
+  it('credits the developer and links Ko-fi in every language, saying what donations pay for', () => {
+    for (const lang of LANGS) {
+      const s = STRINGS[lang].support;
+      expect(s).toContain('href="https://leventezoltan.com"');
+      expect(s).toContain('href="https://ko-fi.com/leventezoltan"');
+      expect(s.match(/target="_blank" rel="noopener"/g)).toHaveLength(2);
+    }
+    setLang('en');
+    expect(t('support')).toMatch(/maintain the site and development costs/);
+    setLang('hu');
+    expect(t('support')).toMatch(/fenntartás/);
+    setLang('en');
+    const html = readFileSync('index.html', 'utf8');
+    expect(html).toContain('data-i18n-html="support"');
+    expect(html.indexOf('data-i18n-html="support"')).toBeGreaterThan(html.indexOf('data-i18n-html="credit"'));
+  });
+});
