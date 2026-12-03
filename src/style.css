@@ -607,6 +607,15 @@ a:focus-visible,
   font-size: 12.5px;
   color: var(--text);
 }
+.notice:not([hidden]) {
+  animation: notice-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 .reload {
   flex: none;
   padding: 5px 12px;
@@ -768,6 +777,28 @@ a:focus-visible,
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* Arrives from the edge it docks to, so the list reads as the selected village's, not a page swap.
+   Only a hidden-to-shown change replays it: moving to another village keeps the panel still. */
+#panel:not([hidden]) {
+  animation: panel-arrive 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes panel-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 #panel .close {
   position: absolute;
@@ -1318,6 +1349,9 @@ body.villages-far .village-label {
     max-height: min(62vh, 100vh - 344px);
     border-radius: 16px 16px 0 0;
   }
+  #panel:not([hidden]) {
+    animation-name: panel-rise;
+  }
   .dance {
     grid-template-columns: 112px 1fr;
   }
@@ -1369,6 +1403,9 @@ body.villages-far .village-label {
     max-height: none;
     border-radius: var(--radius);
   }
+  #panel:not([hidden]) {
+    animation-name: panel-arrive;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1376,6 +1413,11 @@ body.villages-far .village-label {
   *::before,
   *::after {
     transition: none !important;
+  }
+  /* Still a sign that something arrived, without the movement. */
+  #panel:not([hidden]),
+  .notice:not([hidden]) {
+    animation-name: fade-in;
   }
 }
 
