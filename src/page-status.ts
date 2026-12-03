@@ -45,7 +45,18 @@ let undoLast: (() => void) | null = null;
 /** Say that something the user did not ask for changed (a filter cleared), with an Undo button. */
 export function showNotice(text: string, undo: () => void): void {
   $('notice-text').textContent = text;
-  $('notice').hidden = false;
+  const notice = $('notice');
+  notice.hidden = false;
+  // Replay the arrival for each notice: a new text means a new Undo. The reflow restarts it.
+  notice.classList.remove('arriving');
+  void notice.offsetWidth;
+  notice.classList.add('arriving');
+  if (!notice.dataset.wired) {
+    notice.dataset.wired = '1';
+    notice.addEventListener('animationend', (e) => {
+      if (e.target === notice) notice.classList.remove('arriving');
+    });
+  }
   undoLast = undo;
   // One listener for every notice: it undoes only the latest change.
   if (!$('undo').dataset.wired) {
@@ -61,5 +72,6 @@ export function showNotice(text: string, undo: () => void): void {
 /** The change the notice told about no longer stands (or the user moved on): drop the notice. */
 export function hideNotice(): void {
   $('notice').hidden = true;
+  $('notice').classList.remove('arriving');
   undoLast = null;
 }
