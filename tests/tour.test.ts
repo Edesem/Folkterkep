@@ -64,11 +64,21 @@ describe('createTour', () => {
     for (const id of ['map', 'sidebar', 'panel']) expect($(id).hasAttribute('inert')).toBe(false);
   });
 
-  it('Escape skips it too', () => {
+  it('Escape skips it too, without also closing what is open behind it', () => {
     setup();
+    let reachedPage = false;
+    document.addEventListener('keydown', () => (reachedPage = true), { once: true });
     press('Escape');
     expect($('tour').hidden).toBe(true);
     expect(saved).toBe('done');
+    expect(reachedPage).toBe(false);
+  });
+
+  it('after opening by itself, leaves focus on the search box', () => {
+    document.body.insertAdjacentHTML('beforeend', '<input id="search" />');
+    setup();
+    $('tour-skip').click();
+    expect(document.activeElement).toBe($('search'));
   });
 
   it('can be seen again from its button, from the start, with focus back on the button after', () => {

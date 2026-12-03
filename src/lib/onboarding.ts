@@ -19,5 +19,5 @@ export const TOUR_DONE = 'done';
  * the reader came for that village, and the tour can still be opened from its button.
  */
 export function shouldShowTour(saved: string | null, search: string): boolean {
-  return saved !== TOUR_DONE && !new URLSearchParams(search).has('v');
+  return saved !== TOUR_DONE && !new URLSearchParams(search).get('v');
 }

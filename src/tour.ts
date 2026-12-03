@@ -1,9 +1,10 @@
 /** The first-visit tour (src/lib/onboarding.ts): a short modal dialog with Skip, Back and Next. */
 import { t } from './lib/i18n';
 import { shouldShowTour, TOUR_DONE, TOUR_STEPS } from './lib/onboarding';
+import { setBehindInert } from './screen';
 import { storageOf } from './storage';
 
-export interface TourOptions {
+interface TourOptions {
   /** Where finishing or skipping the tour is remembered. */
   storage: { get(): string | null; set(v: string): void };
   /** The page address's query string: a link to a village skips the tour. */
@@ -34,7 +35,7 @@ export function createTour({ storage = storageOf('tour'), search = location.sear
   /** While the tour is open the page behind it is inert, so focus stays inside the dialog. */
   const setOpen = (open: boolean) => {
     dialog.hidden = !open;
-    for (const id of ['map', 'sidebar', 'panel']) document.getElementById(id)?.toggleAttribute('inert', open);
+    setBehindInert(open);
   };
   const open = (from: HTMLElement | null) => {
     lastFocus = from;
@@ -45,7 +46,8 @@ export function createTour({ storage = storageOf('tour'), search = location.sear
   const close = () => {
     storage.set(TOUR_DONE);
     setOpen(false);
-    lastFocus?.focus();
+    // Opened by itself on a first visit: start the reader at the search box.
+    (lastFocus ?? document.getElementById('search'))?.focus();
   };
 
   next.addEventListener('click', () => {
@@ -59,7 +61,10 @@ export function createTour({ storage = storageOf('tour'), search = location.sear
   });
   skip.addEventListener('click', close);
   dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
+    if (e.key !== 'Escape') return;
+    // The page's own Escape (src/page-keys.ts) would also close the village panel behind the tour.
+    e.stopPropagation();
+    close();
   });
   // The "How it works" buttons: one under the title, and one in the filters for phones.
   document.querySelectorAll<HTMLElement>('.tour-open').forEach((b) => b.addEventListener('click', () => open(b)));

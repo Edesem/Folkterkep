@@ -15,6 +15,8 @@ describe('shouldShowTour', () => {
   it('does not cover a shared link that opens a village: the reader came for that village', () => {
     expect(shouldShowTour(null, '?v=szek')).toBe(false);
     expect(shouldShowTour(null, '?lang=en&sound=1')).toBe(true);
+    // An empty village opens nothing, so the reader still gets the tour.
+    expect(shouldShowTour(null, '?v=')).toBe(true);
   });
 });
 

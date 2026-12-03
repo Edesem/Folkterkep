@@ -13,3 +13,10 @@ export const motionMs = (ms: number): number => (matchMedia('(prefers-reduced-mo
 /** The sidebar and the village panel while they are shown: map labels under them give way. */
 export const visibleCards = (): HTMLElement[] =>
   ['sidebar', 'panel'].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el && !el.hidden);
+
+/** The page regions behind a modal dialog (the film player, the tour). */
+export const BEHIND_DIALOG = ['map', 'sidebar', 'panel'] as const;
+/** Make the page behind a dialog inert while it is open, so focus stays inside the dialog. */
+export const setBehindInert = (on: boolean): void => {
+  for (const id of BEHIND_DIALOG) document.getElementById(id)?.toggleAttribute('inert', on);
+};
