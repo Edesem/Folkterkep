@@ -70,7 +70,7 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
   };
   o.root.addEventListener('animationend', settle);
   o.root.addEventListener('animationcancel', settle);
-  /** True from close() until its task ends: an open() then (a filter change) swaps in place. */
+  /** True from closing an open panel until the next microtask: an open() in the same synchronous run (a filter change) swaps in place. */
   let closing = false;
   const show = (id: string, focus: boolean, arrive: boolean) => {
     const v = find(id);
@@ -95,12 +95,14 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
     current: () => find(openId),
     open: (id, focus = false) => show(id, focus, true),
     close() {
+      if (!o.root.hidden) {
+        closing = true;
+        queueMicrotask(() => (closing = false));
+      }
       openId = null;
       o.tip.remove();
       o.root.hidden = true;
       o.root.classList.remove('arriving');
-      closing = true;
-      queueMicrotask(() => (closing = false));
       mark(null);
       o.labels.declutter();
       o.onChange();

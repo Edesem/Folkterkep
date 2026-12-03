@@ -142,6 +142,12 @@ describe('village panel', () => {
       panel.open('Bük');
       expect($('panel').classList.contains('arriving')).toBe(true);
     });
+    it('still slides in when a filter change closes an already closed panel, then opens it', () => {
+      const panel = createVillagePanel(o);
+      panel.close();
+      panel.open('Bük');
+      expect($('panel').classList.contains('arriving')).toBe(true);
+    });
     it('settles when a rotation cancels the slide-in, instead of starting it again', () => {
       const panel = createVillagePanel(o);
       panel.open('Szék');
