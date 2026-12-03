@@ -104,6 +104,23 @@ export const STRINGS = {
     themeHeading: 'Theme',
     themeArchive: 'Archive',
     themeKekfesto: 'Kékfestő',
+    tourLabel: 'How to use the map',
+    tourCount: '{n} of {of}',
+    tourSkip: 'Skip',
+    tourBack: 'Back',
+    tourNext: 'Next',
+    tourDone: 'Start exploring',
+    tourOpen: 'How it works',
+    tourWelcomeTitle: 'Welcome to Folktérkép',
+    tourWelcomeBody: 'Each dot on the map is a village where folk dances were filmed. Larger dots have more films.',
+    tourVillageTitle: 'Open a village',
+    tourVillageBody:
+      "Click or tap a dot to list the village's dances, then pick one to play its film. Drag and zoom to move around.",
+    tourSearchTitle: 'Search',
+    tourSearchBody: 'Type in the search box to find a village, a dance dialect or a dance type such as legényes.',
+    tourFilterTitle: 'Filter the map',
+    tourFilterBody:
+      'Under Filters you can pick dance dialects, keep only films with sound and change the theme. HU / EN / RO / ES switches the language.',
   },
   hu: {
     title: 'Folktérkép',
@@ -192,6 +209,24 @@ export const STRINGS = {
     themeHeading: 'Téma',
     themeArchive: 'Archívum',
     themeKekfesto: 'Kékfestő',
+    tourLabel: 'A térkép használata',
+    tourCount: '{n} / {of}',
+    tourSkip: 'Kihagyás',
+    tourBack: 'Vissza',
+    tourNext: 'Tovább',
+    tourDone: 'Irány a térkép',
+    tourOpen: 'Hogyan működik?',
+    tourWelcomeTitle: 'Üdvözöljük a Folktérképen',
+    tourWelcomeBody:
+      'A térkép minden pontja egy falu, ahol néptáncot filmeztek. A nagyobb pontokhoz több film tartozik.',
+    tourVillageTitle: 'Nyisson meg egy falut',
+    tourVillageBody:
+      'Kattintson vagy koppintson egy pontra: megjelennek a falu táncai, és bármelyik filmje lejátszható. A térkép húzható és nagyítható.',
+    tourSearchTitle: 'Keresés',
+    tourSearchBody: 'A keresőmezőben falut, táncdialektust vagy tánctípust (például legényest) kereshet.',
+    tourFilterTitle: 'Szűrés',
+    tourFilterBody:
+      'A Szűrők alatt táncdialektusokat választhat, csak a hangos filmeket mutathatja, és témát válthat. A HU / EN / RO / ES gombok a nyelvet váltják.',
   },
   ro: {
     title: 'Folktérkép',
@@ -281,6 +316,25 @@ export const STRINGS = {
     themeHeading: 'Temă',
     themeArchive: 'Arhivă',
     themeKekfesto: 'Kékfestő',
+    tourLabel: 'Cum se folosește harta',
+    tourCount: '{n} din {of}',
+    tourSkip: 'Sari peste',
+    tourBack: 'Înapoi',
+    tourNext: 'Înainte',
+    tourDone: 'Începeți explorarea',
+    tourOpen: 'Cum funcționează',
+    tourWelcomeTitle: 'Bun venit la Folktérkép',
+    tourWelcomeBody:
+      'Fiecare punct de pe hartă este un sat în care s-au filmat dansuri populare. Punctele mai mari au mai multe filme.',
+    tourVillageTitle: 'Deschideți un sat',
+    tourVillageBody:
+      'Faceți clic sau atingeți un punct pentru a vedea dansurile satului, apoi alegeți unul pentru a porni filmul. Trageți și măriți harta.',
+    tourSearchTitle: 'Căutare',
+    tourSearchBody:
+      'Scrieți în caseta de căutare pentru a găsi un sat, un dialect de dans sau un tip de dans, de exemplu legényes.',
+    tourFilterTitle: 'Filtrați harta',
+    tourFilterBody:
+      'La Filtre puteți alege dialecte de dans, păstra doar filmele cu sunet și schimba tema. HU / EN / RO / ES schimbă limba.',
   },
   es: {
     title: 'Folktérkép',
@@ -370,6 +424,25 @@ export const STRINGS = {
     themeHeading: 'Tema',
     themeArchive: 'Archivo',
     themeKekfesto: 'Kékfestő',
+    tourLabel: 'Cómo usar el mapa',
+    tourCount: '{n} de {of}',
+    tourSkip: 'Omitir',
+    tourBack: 'Atrás',
+    tourNext: 'Siguiente',
+    tourDone: 'Empezar a explorar',
+    tourOpen: 'Cómo funciona',
+    tourWelcomeTitle: 'Le damos la bienvenida a Folktérkép',
+    tourWelcomeBody:
+      'Cada punto del mapa es un pueblo donde se filmaron danzas folclóricas. Los puntos más grandes tienen más películas.',
+    tourVillageTitle: 'Abra un pueblo',
+    tourVillageBody:
+      'Haga clic o toque un punto para ver las danzas del pueblo y elija una para ver su película. Arrastre y haga zoom para moverse.',
+    tourSearchTitle: 'Buscar',
+    tourSearchBody:
+      'Escriba en el buscador para encontrar un pueblo, un dialecto de danza o un tipo de danza, como el legényes.',
+    tourFilterTitle: 'Filtrar el mapa',
+    tourFilterBody:
+      'En Filtros puede elegir dialectos de danza, dejar solo las películas con sonido y cambiar el tema. HU / EN / RO / ES cambia el idioma.',
   },
 } satisfies Record<Lang, Record<string, string | Plural>>;
 
