@@ -40,6 +40,7 @@
         <p class="lede" data-i18n="lede">
           Az egykori Magyar Királyság falusi táncai, az 1930-as évektől terepen filmezve.
         </p>
+        <button id="tour-open" type="button" class="link-btn tour-open" data-i18n="tourOpen">Hogyan működik?</button>
       </header>
       <div class="find">
         <div class="search" role="search">
@@ -177,6 +178,8 @@
           <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>-n: az adományok az oldal
           fenntartását és a fejlesztés költségeit fedezik.
         </p>
+        <!-- Phones hide the one under the title (its card has a fixed height): the tour opens from here instead. -->
+        <button type="button" class="link-btn tour-open tour-open-compact" data-i18n="tourOpen">Hogyan működik?</button>
         <p class="keys-help" data-i18n="keysHelp">
           Billentyűk: N / P következő vagy előző falu · ← → filmek · Esc bezárás
         </p>
@@ -233,6 +236,28 @@
         >
           Részletek
         </button>
+      </div>
+    </div>
+
+    <!-- The first-visit tour (src/tour.ts): a few short steps, with Skip for anyone who knows the map. -->
+    <div
+      id="tour"
+      class="tour"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tour-title"
+      aria-describedby="tour-body"
+      hidden
+    >
+      <div class="tour-card card">
+        <p id="tour-count" class="tour-count"></p>
+        <h2 id="tour-title"></h2>
+        <p id="tour-body"></p>
+        <div class="tour-nav">
+          <button id="tour-skip" type="button" class="link-btn" data-i18n="tourSkip">Kihagyás</button>
+          <button id="tour-back" type="button" class="step" data-i18n="tourBack">Vissza</button>
+          <button id="tour-next" type="button" class="step tour-next" data-i18n="tourNext">Tovább</button>
+        </div>
       </div>
     </div>
 

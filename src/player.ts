@@ -1,5 +1,6 @@
 /** The in-page film player: a modal dialog with the YouTube film and its record card. */
 import { youtubeEmbedUrl } from './lib/panel';
+import { setBehindInert } from './screen';
 
 export interface Player {
   /** Play this film, with `caption` (trusted HTML from renderRecordCard) beside it; `from` gets focus back on close. */
@@ -45,7 +46,7 @@ export function createPlayer(onChange: () => void, list: HTMLElement, play: (lin
   /** While the film is open the page behind it is inert, so focus stays inside the dialog. */
   const setOpen = (open: boolean) => {
     dialog.hidden = !open;
-    for (const id of ['map', 'sidebar', 'panel']) $(id).toggleAttribute('inert', open);
+    setBehindInert(open);
   };
 
   const player: Player = {

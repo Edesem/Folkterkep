@@ -144,3 +144,10 @@ describe('createPlayer', () => {
     expect(player.film).toBeNull();
   });
 });
+
+describe('BEHIND_DIALOG', () => {
+  it('names the page regions a dialog makes inert, shared by the player and the tour', async () => {
+    const { BEHIND_DIALOG } = await import('../src/screen');
+    expect(BEHIND_DIALOG).toEqual(['map', 'sidebar', 'panel']);
+  });
+});
