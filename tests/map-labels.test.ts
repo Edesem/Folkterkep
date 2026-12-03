@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   addCityLabels,
@@ -226,5 +227,13 @@ describe('syncZoom', () => {
 
   it('declutters as soon as village names appear or go, not on every zoom step', () => {
     expect(run([9, 9.5, 7, 7.5, 8.5, 8.8]).declutters).toBe(2);
+  });
+});
+
+describe('the city name shown for the page language', () => {
+  it('is Hungarian only on the Hungarian page, English on every other', () => {
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toContain("html[lang='hu'] .city-names[data-lang='en']");
+    expect(css).toContain("html:not([lang='hu']) .city-names[data-lang='hu']");
   });
 });

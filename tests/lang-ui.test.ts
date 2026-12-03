@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, it, expect } from 'vitest';
-import { translatePage, wireLangSwitch } from '../src/lang-ui';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { initLang, translatePage, wireLangSwitch } from '../src/lang-ui';
 import { getLang, setLang } from '../src/lib/i18n';
 
 const PAGE = `<div class="lang-switch">
-  <button type="button" data-lang="en"></button><button type="button" data-lang="hu"></button>
+  <button type="button" data-lang="hu"></button><button type="button" data-lang="en"></button>
 </div>
 <h1 data-i18n="title"></h1>
 <p data-i18n="tagline"></p>
@@ -25,7 +25,7 @@ describe('translatePage', () => {
     expect(document.querySelector('input')!.getAttribute('placeholder')).not.toBe('');
     expect(document.querySelector('input')!.getAttribute('aria-label')).toBe('Téma');
     const pressed = [...document.querySelectorAll('.lang-switch button')].map((b) => b.getAttribute('aria-pressed'));
-    expect(pressed).toEqual(['false', 'true']);
+    expect(pressed).toEqual(['true', 'false']);
   });
 });
 
@@ -81,5 +81,41 @@ describe('wireLangSwitch', () => {
     expect(rerendered).toBe(1);
     document.querySelector<HTMLButtonElement>('[data-lang="hu"]')!.click();
     expect(rerendered).toBe(1);
+  });
+});
+
+describe('initLang', () => {
+  afterEach(() => {
+    setLang('en');
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    history.replaceState(null, '', '/');
+  });
+  const browser = (languages: string[]) => vi.stubGlobal('navigator', { ...navigator, languages });
+
+  it('follows the browser language when nothing was chosen', () => {
+    document.body.innerHTML = PAGE;
+    browser(['es-ES', 'en']);
+    initLang();
+    expect(getLang()).toBe('es');
+    expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('falls back to Hungarian for an unsupported browser language', () => {
+    document.body.innerHTML = PAGE;
+    browser(['fr-FR']);
+    initLang();
+    expect(getLang()).toBe('hu');
+  });
+
+  it('prefers a saved choice, and an address choice above both', () => {
+    document.body.innerHTML = PAGE;
+    browser(['es-ES']);
+    localStorage.setItem('lang', 'ro');
+    initLang();
+    expect(getLang()).toBe('ro');
+    history.replaceState(null, '', '/?lang=en');
+    initLang();
+    expect(getLang()).toBe('en');
   });
 });

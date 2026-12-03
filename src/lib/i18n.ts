@@ -1,19 +1,22 @@
 /**
- * English and Hungarian interface text. The archive data itself is in English (its dance-type
+ * Hungarian, English, Romanian and Spanish interface text. The archive data itself is in English (its dance-type
  * names come from the English Néptánc Tudástár catalogue); the Hungarian interface shows the
- * Hungarian catalogue's names for them, or the English name when it has none.
+ * Hungarian catalogue's names for them, or the English name when it has none. The archive has no Romanian or Spanish catalogue, so those
+ * interfaces use the English names of dialects and dance types and link to the English archive.
  */
 import archiveNames from '../data/archive-names.json';
 import { countryOf } from './countries';
 import { ISOLATES, ISOLATES_NAME, subregion, type DialectGroup } from './dialects';
 import { capitalise } from './text';
 
-export type Lang = 'en' | 'hu';
-export const LANGS: readonly Lang[] = ['en', 'hu'];
+export type Lang = 'hu' | 'en' | 'ro' | 'es';
+/** The languages in the order the switch shows them. */
+export const LANGS: readonly Lang[] = ['hu', 'en', 'ro', 'es'];
 
-type Plural = { one: string; other: string };
+/** Plural forms by `Intl.PluralRules` category; `few` is for Romanian (2–19: "3 sate", 20+: "20 de sate"). */
+type Plural = { one: string; few?: string; other: string };
 
-const STRINGS = {
+export const STRINGS = {
   en: {
     title: 'Folktérkép',
     tagline: 'Hungarian village folk dances, on the map and on film',
@@ -186,6 +189,180 @@ const STRINGS = {
     themeArchive: 'Archívum',
     themeKekfesto: 'Kékfestő',
   },
+  ro: {
+    title: 'Folktérkép',
+    tagline: 'Dansuri populare sătești maghiare, pe hartă și pe film',
+    description:
+      'Dansurile populare sătești ale Regatului istoric al Ungariei, cu filme de arhivă din Néptánc Tudástár.',
+    lede: 'Dansurile sătești ale fostului Regat al Ungariei, filmate pe teren începând cu anii 1930.',
+    mapLabel: 'Harta dansurilor populare sătești',
+    sidebarLabel: 'Despre și filtre',
+    toggleFilters: 'Arată sau ascunde filtrele',
+    filtersButton: 'Filtre',
+    language: 'Limbă',
+    layersLabel: 'Straturile hărții',
+    layersToggles: 'Straturi',
+    mapKey: 'Legendă',
+    kingdom1914: 'Regatul Ungariei, 1914',
+    croatia: 'Croația-Slavonia (autonomă)',
+    presentBorders: 'Granițele actuale',
+    dialectRegions: 'Regiuni de dialect de dans (aproximative)',
+    regionsNote: 'Trasate în jurul satelor din arhivă; arhiva nu publică granițe.',
+    villageDots: 'Sat cu filme (mai mare: mai multe filme)',
+    isolatesHint: 'Sate ale căror filme nu au dialect de dans în arhivă',
+    archiveRecord: 'Înregistrarea de arhivă {id}',
+    dialectsHeading: 'Dialecte de dans',
+    dialectNote: 'Zonele sunt aproximative. Deschideți un dialect pentru a-i vedea subdialectele.',
+    showAll: 'Toate',
+    clearType: 'Toate tipurile de dans',
+    expandGroup: 'Arată subregiunile: {name}',
+    searchLabel: 'Caută un sat',
+    mapKeys: 'Hartă. Tasta N deschide următorul sat vizibil, P pe cel anterior.',
+    searchPlaceholder: 'Caută un sat…',
+    noVillageFound: 'Niciun sat găsit',
+    searchHint: 'Încercați numele maghiar sau actual, un dialect de dans sau un tip de dans.',
+    filtersCleared: 'Filtrele au fost șterse pentru a afișa {name}.',
+    undo: 'Anulează',
+    danceDialect: 'Dialect de dans',
+    loadError: 'Datele hărții nu au putut fi încărcate. Vă rugăm să reîncărcați pagina.',
+    loading: 'Se încarcă satele…',
+    reload: 'Reîncarcă',
+    soundHeading: 'Sunet',
+    allFilms: 'Toate filmele',
+    soundOnly: 'Doar cu sunet',
+    soundFilm: 'Sunet',
+    soundFilmTitle: 'Film cu sunet',
+    credit:
+      'Date și filme: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Institutul de Muzicologie HUN-REN BTK. Granițele din 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Date cartografice: Natural Earth, GeoNames.',
+    panelLabel: 'Dansurile satului',
+    close: 'Închide',
+    wholeKingdom: 'Arată întregul regat',
+    playerLabel: 'Film de dans',
+    closeVideo: 'Închide videoclipul',
+    villages: { one: '{n} sat', few: '{n} sate', other: '{n} de sate' },
+    danceFilms: { one: '{n} film de dans', few: '{n} filme de dans', other: '{n} de filme de dans' },
+    films: { one: '{n} film', few: '{n} filme', other: '{n} de filme' },
+    county: 'comitatul {name}',
+    recorded: 'înregistrat în {year}',
+    collectedBy: 'Culegere: {names}',
+    andOthers: '{names} și încă {n}',
+    noVideo: 'Fără video',
+    play: 'Redă {name} pe YouTube',
+    recVillage: 'Sat',
+    recToday: 'Astăzi',
+    recCounty: 'Comitat',
+    recDialect: 'Dialect de dans',
+    recType: 'Tip de dans',
+    recYear: 'Anul filmării',
+    recCollector: 'Culegător',
+    recCollectors: 'Culegători',
+    recArchiveNo: 'Nr. de arhivă',
+    recSound: 'Sunet',
+    recYes: 'Da',
+    viewInArchive: 'Deschide în arhiva Néptánc Tudástár',
+    openOnYoutube: 'Urmărește pe YouTube',
+    regionView: 'Regiuni pe hartă',
+    mainDialects: 'Dialecte principale',
+    allSubDialects: 'Toate subdialectele',
+    notPlaying: 'Filmul nu pornește?',
+    details: 'Detalii',
+    keyHint: 'N / P: satul vizibil următor sau anterior',
+    keysHelp: 'Taste: N / P satul următor sau anterior · ← → filme · Esc închide',
+    danceIndex: 'Dansurile acestui sat',
+    takeOf: 'filmul {n} din {of}',
+    prevFilm: 'Filmul anterior',
+    nextFilm: 'Filmul următor',
+    themeHeading: 'Temă',
+    themeArchive: 'Arhivă',
+    themeKekfesto: 'Kékfestő',
+  },
+  es: {
+    title: 'Folktérkép',
+    tagline: 'Danzas folclóricas de los pueblos húngaros, en el mapa y en película',
+    description:
+      'Danzas folclóricas de los pueblos del histórico Reino de Hungría, con películas de archivo de Néptánc Tudástár.',
+    lede: 'Danzas de los pueblos del antiguo Reino de Hungría, filmadas sobre el terreno desde los años treinta.',
+    mapLabel: 'Mapa de danzas folclóricas de los pueblos',
+    sidebarLabel: 'Información y filtros',
+    toggleFilters: 'Mostrar u ocultar los filtros',
+    filtersButton: 'Filtros',
+    language: 'Idioma',
+    layersLabel: 'Capas del mapa',
+    layersToggles: 'Capas',
+    mapKey: 'Leyenda',
+    kingdom1914: 'Reino de Hungría, 1914',
+    croatia: 'Croacia-Eslavonia (autónoma)',
+    presentBorders: 'Fronteras actuales',
+    dialectRegions: 'Regiones de dialectos de danza (aproximadas)',
+    regionsNote: 'Trazadas alrededor de los pueblos del archivo; el archivo no publica fronteras.',
+    villageDots: 'Pueblo con películas (más grande: más películas)',
+    isolatesHint: 'Pueblos a cuyas películas el archivo no asigna dialecto de danza',
+    archiveRecord: 'Registro de archivo {id}',
+    dialectsHeading: 'Dialectos de danza',
+    dialectNote: 'Las áreas son aproximadas. Abra un dialecto para ver sus subdialectos.',
+    showAll: 'Mostrar todo',
+    clearType: 'Todos los tipos de danza',
+    expandGroup: 'Mostrar las subregiones de {name}',
+    searchLabel: 'Buscar un pueblo',
+    mapKeys: 'Mapa. Pulse N para abrir el siguiente pueblo visible y P para el anterior.',
+    searchPlaceholder: 'Buscar un pueblo…',
+    noVillageFound: 'No se encontró ningún pueblo',
+    searchHint: 'Pruebe el nombre húngaro o el actual, un dialecto de danza o un tipo de danza.',
+    filtersCleared: 'Se han quitado los filtros para mostrar {name}.',
+    undo: 'Deshacer',
+    danceDialect: 'Dialecto de danza',
+    loadError: 'No se pudieron cargar los datos del mapa. Vuelva a cargar la página.',
+    loading: 'Cargando los pueblos…',
+    reload: 'Recargar',
+    soundHeading: 'Sonido',
+    allFilms: 'Todas las películas',
+    soundOnly: 'Solo con sonido',
+    soundFilm: 'Sonido',
+    soundFilmTitle: 'Película con sonido',
+    credit:
+      'Datos y películas: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Instituto de Musicología HUN-REN BTK. Fronteras de 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Datos del mapa: Natural Earth, GeoNames.',
+    panelLabel: 'Danzas del pueblo',
+    close: 'Cerrar',
+    wholeKingdom: 'Mostrar todo el reino',
+    playerLabel: 'Película de danza',
+    closeVideo: 'Cerrar el vídeo',
+    villages: { one: '{n} pueblo', other: '{n} pueblos' },
+    danceFilms: { one: '{n} película de danza', other: '{n} películas de danza' },
+    films: { one: '{n} película', other: '{n} películas' },
+    county: 'condado de {name}',
+    recorded: 'grabado en {year}',
+    collectedBy: 'Recopilado por {names}',
+    andOthers: '{names} y {n} más',
+    noVideo: 'Sin vídeo',
+    play: 'Reproducir {name} en YouTube',
+    recVillage: 'Pueblo',
+    recToday: 'Hoy',
+    recCounty: 'Condado',
+    recDialect: 'Dialecto de danza',
+    recType: 'Tipo de danza',
+    recYear: 'Año de grabación',
+    recCollector: 'Recopilador',
+    recCollectors: 'Recopiladores',
+    recArchiveNo: 'N.º de archivo',
+    recSound: 'Sonido',
+    recYes: 'Sí',
+    viewInArchive: 'Abrir en el archivo Néptánc Tudástár',
+    openOnYoutube: 'Ver en YouTube',
+    regionView: 'Regiones en el mapa',
+    mainDialects: 'Dialectos principales',
+    allSubDialects: 'Todos los subdialectos',
+    notPlaying: '¿No se reproduce la película?',
+    details: 'Detalles',
+    keyHint: 'N / P: pueblo visible siguiente o anterior',
+    keysHelp: 'Teclas: N / P pueblo siguiente o anterior · ← → películas · Esc cerrar',
+    danceIndex: 'Danzas de este pueblo',
+    takeOf: 'película {n} de {of}',
+    prevFilm: 'Película anterior',
+    nextFilm: 'Película siguiente',
+    themeHeading: 'Tema',
+    themeArchive: 'Archivo',
+    themeKekfesto: 'Kékfestő',
+  },
 } satisfies Record<Lang, Record<string, string | Plural>>;
 
 type Strings = typeof STRINGS.en;
@@ -206,8 +383,15 @@ export const setLang = (lang: Lang): void => {
 };
 export const isLang = (s: unknown): s is Lang => LANGS.includes(s as Lang);
 
-/** The page language: an explicit choice (saved, or from the address) when there is one, else Hungarian. */
-export const detectLang = (chosen: string | null): Lang => (isLang(chosen) ? chosen : 'hu');
+/**
+ * The page language: an explicit choice (saved, or from the address) when there is one, else the
+ * first supported language the browser asks for (`navigator.languages`), else Hungarian.
+ */
+export function detectLang(chosen: string | null, browser: readonly string[] = []): Lang {
+  if (isLang(chosen)) return chosen;
+  const base = browser.map((tag) => tag.split('-')[0].toLowerCase());
+  return base.find(isLang) ?? 'hu';
+}
 
 const fill = (s: string, params: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
@@ -218,24 +402,28 @@ export function t(key: TextKey, params: Record<string, string | number> = {}): s
 
 /** Count with its noun, e.g. "3 dances" / "3 tánc". Numbers use the language's digit grouping. */
 export function tn(key: PluralKey, n: number): string {
-  const p = STRINGS[current][key];
-  return fill(n === 1 ? p.one : p.other, { n: n.toLocaleString(current) });
+  const p: Plural = STRINGS[current][key];
+  const form = n === 1 ? p.one : new Intl.PluralRules(current).select(n) === 'few' ? (p.few ?? p.other) : p.other;
+  return fill(form, { n: n.toLocaleString(current) });
 }
 
 export const countryName = (iso3: string): string => countryOf(iso3)?.[current] ?? iso3;
+
+/** The language of the archive's names (dialects, dance types) and pages: Hungarian or English. */
+const archiveLang = (): 'hu' | 'en' => (current === 'hu' ? 'hu' : 'en');
 
 /** Name of a dialect sub-region (or of the isolates) in the current language; unknown ids as they are. */
 export function displayDialect(id: string): string {
   if (id === ISOLATES) return ISOLATES_NAME[current];
   const s = subregion(id);
-  return s ? s[current] : capitalise(id);
+  return s ? s[archiveLang()] : capitalise(id);
 }
 
-/** Name of one of the three main dance dialects in the current language. */
-export const displayGroup = (g: DialectGroup): string => g[current];
+/** Name of one of the three main dance dialects (in English for Romanian and Spanish). */
+export const displayGroup = (g: DialectGroup): string => g[archiveLang()];
 
 /** The archive's Hungarian name of a dance type (its English one when it has none). */
 export const huTypeName = (type: string): string => ARCHIVE_HU.types[type] ?? type;
 export const displayType = (type: string): string => (current === 'hu' ? huTypeName(type) : type);
 
-export const archiveBase = (): string => `https://neptanctudastar.abtk.hu/${current}/dances`;
+export const archiveBase = (): string => `https://neptanctudastar.abtk.hu/${archiveLang()}/dances`;

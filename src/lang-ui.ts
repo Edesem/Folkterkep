@@ -1,13 +1,13 @@
-/** The page language: picking it at start, translating the static page text, and the EN/HU switch. */
+/** The page language: picking it at start, translating the static page text, and the HU/EN/RO/ES switch. */
 import { detectLang, getLang, isLang, setLang, t } from './lib/i18n';
 import { storageOf } from './storage';
 
 const storage = storageOf('lang');
 
-/** Pick the language (URL `?lang=`, the saved choice, else Hungarian) and translate the page. */
+/** Pick the language (URL `?lang=`, the saved choice, the browser's language, else Hungarian) and translate the page. */
 export function initLang(): void {
   const urlLang = new URLSearchParams(location.search).get('lang');
-  setLang(detectLang(isLang(urlLang) ? urlLang : storage.get()));
+  setLang(detectLang(isLang(urlLang) ? urlLang : storage.get(), navigator.languages ?? []));
   translatePage();
 }
 
