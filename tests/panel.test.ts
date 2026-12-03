@@ -173,6 +173,10 @@ describe('renderRecordCard', () => {
     const css = readFileSync('src/style.css', 'utf8');
     expect(css).toMatch(/\.record-links \{[^}]*display: flex;[^}]*flex-direction: column;/);
   });
+  it('insets the dance index from the panel edge, like the dance list below it', () => {
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toMatch(/\.dance-index \{[^}]*padding: 10px 12px 12px;/);
+  });
   it('titles the card with the dance', () => {
     expect(card().querySelector('.record-title')!.textContent).toBe('Legényes');
   });
