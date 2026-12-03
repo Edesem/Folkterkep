@@ -182,8 +182,25 @@ describe('pickCities outside the kingdom', () => {
     };
     const out = pickCities(fc, BOUNDS, 50000, ([lon]) => lon > 17);
     expect(out.features.map((f) => f.properties)).toEqual([
-      { name: 'Bécs', local: 'Wien', en: 'Vienna', pop: 100000 },
+      { name: 'Bécs', local: 'Wien', en: 'Vienna', ro: 'Viena', es: 'Vienna', pop: 100000 },
       { name: 'Nagyvárad', local: 'Oradea', pop: 100000 },
+    ]);
+  });
+  it('names it in Spanish from Natural Earth and in Romanian from its exonyms, else the local name', () => {
+    const at = (NAME: string, NAME_EN: string, NAME_ES: string) => ({
+      type: 'Feature' as const,
+      properties: { NAME, NAME_EN, NAME_ES, NAME_HU: null, POP_MAX: 100000 },
+      geometry: { type: 'Point' as const, coordinates: [16.4, 47] },
+    });
+    const fc = {
+      type: 'FeatureCollection' as const,
+      features: [at('Belgrade', 'Belgrade', 'Belgrado'), at('Graz', 'Graz', ''), at('Lviv', 'Lviv', 'Leópolis')],
+    };
+    const out = pickCities(fc, BOUNDS, 50000, () => false).features.map((f) => f.properties);
+    expect(out.map((p) => [p.ro, p.es])).toEqual([
+      ['Belgrad', 'Belgrado'],
+      ['Graz', 'Graz'],
+      ['Liov', 'Leópolis'],
     ]);
   });
 });

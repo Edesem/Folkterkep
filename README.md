@@ -31,11 +31,12 @@ Institute for Musicology. Click a dot to see every dance recorded there and play
   The map shows the three main dialects; hovering one (tapping on a touch screen) shows its
   sub-regions instead, and a dialect filter shows the ticked sub-regions.
 - **Hungarian, English, Romanian and Spanish:** a HU / EN / RO / ES switch beside the title changes
-  the whole interface, including country names. In Hungarian it uses the official Hungarian names of
-  the dialects and dance types from the Hungarian Néptánc Tudástár catalogue and points archive links
-  there; the archive has no Romanian or Spanish catalogue, so those languages use the English names
-  and archive. The page opens in the browser's language when it is one of the four, else in
-  Hungarian; the choice is remembered, and `?lang=hu`, `en`, `ro` or `es` in the URL picks one directly.
+  the whole interface, including country, dialect and city names (cities outside the old kingdom
+  get each language's own spelling: Bécs, Vienna, Viena). Dance types keep the Néptánc Tudástár
+  English names in English and the original Hungarian names in every other language. Archive links
+  go to the Hungarian catalogue in Hungarian and to the English one otherwise. The page opens in the
+  browser's language when it is one of the four, else in Hungarian; the choice is remembered, and
+  `?lang=hu`, `en`, `ro` or `es` in the URL picks one directly.
 - **Village search:** type in the box under the title to find a village by its Hungarian or
   present-day name, ignoring accents (`szek` finds Szék). Picking a result flies to the village and
   opens its dances, clearing any filter that would hide it.

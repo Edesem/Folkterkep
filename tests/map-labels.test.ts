@@ -10,6 +10,7 @@ import {
   villageLabelPriority,
   type Anchor,
 } from '../src/map-labels';
+import { LANGS } from '../src/lib/i18n';
 import type { CityProps, FeatureCollection, PointGeometry, RiverLabelProps, Village } from '../src/types';
 
 /** Labels placed on a fake map: each element with where and how it was anchored. */
@@ -137,13 +138,15 @@ describe('addCityLabels', () => {
     addCityLabels(
       labels,
       points<CityProps>([
-        { name: 'Bécs', local: 'Wien', en: 'Vienna', pop: 2_000_000 },
+        { name: 'Bécs', local: 'Wien', en: 'Vienna', ro: 'Viena', es: 'Viena', pop: 2_000_000 },
         { name: 'Zágráb', local: 'Zagreb', en: 'Zagreb', pop: 700_000 },
       ]),
     );
     const block = (i: number, lang: string) => placed[i].el.querySelector(`.city-names[data-lang="${lang}"]`)!;
     expect(block(0, 'hu').textContent).toBe('BécsWien');
     expect(block(0, 'en').textContent).toBe('ViennaWien');
+    expect(block(0, 'ro').textContent).toBe('VienaWien');
+    expect(block(0, 'es').textContent).toBe('VienaWien');
     expect(block(1, 'hu').textContent).toBe('ZágrábZagreb');
     expect(block(1, 'en').querySelector('.city-local')).toBeNull();
   });
@@ -231,9 +234,14 @@ describe('syncZoom', () => {
 });
 
 describe('the city name shown for the page language', () => {
-  it('is Hungarian only on the Hungarian page, English on every other', () => {
+  it("is the page language's own, for each language", () => {
     const css = readFileSync('src/style.css', 'utf8');
-    expect(css).toContain("html[lang='hu'] .city-names[data-lang='en']");
-    expect(css).toContain("html:not([lang='hu']) .city-names[data-lang='hu']");
+    for (const lang of LANGS)
+      expect(css).toContain(`html[lang='${lang}'] .city-names[data-lang]:not([data-lang='${lang}'])`);
+  });
+  it('falls back to English for a city with no name in the page language', () => {
+    const { labels, placed } = setup();
+    addCityLabels(labels, points<CityProps>([{ name: 'Bécs', local: 'Wien', en: 'Vienna', pop: 1 }]));
+    expect(placed[0].el.querySelector('.city-names[data-lang="ro"]')!.textContent).toBe('ViennaWien');
   });
 });

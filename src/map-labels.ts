@@ -5,6 +5,7 @@
  */
 import { declutter, type LabelBox } from './lib/declutter';
 import { esc } from './lib/panel';
+import { LANGS } from './lib/i18n';
 import type { CityProps, FeatureCollection, PointGeometry, RiverLabelProps, Village } from './types';
 
 export type Anchor = 'left' | 'bottom' | 'center';
@@ -47,12 +48,12 @@ export function createMapLabels(place: PlaceLabel, obstacles: () => HTMLElement[
 export const MAJOR_CITY_PRIORITY = 5000;
 
 /**
- * Cities in Hungarian (outside the kingdom, in English on the English page), with the present-day name below. Big cities beat everything but dialect names;
+ * Cities in Hungarian (outside the kingdom, in the page language), with the present-day name below. Big cities beat everything but dialect names;
  * other towns rank by population (in thousands).
  */
 export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps, PointGeometry>): void {
   for (const f of fc.features) {
-    const { name, local, en, pop } = f.properties;
+    const { name, local, en, ro, es, pop } = f.properties;
     const el = document.createElement('div');
     el.className = `city ${pop >= 500_000 ? 'city-major' : ''}`;
     // The name, and below it the present-day one when it differs (Kolozsvár, Cluj-Napoca).
@@ -60,8 +61,11 @@ export function addCityLabels(labels: MapLabels, fc: FeatureCollection<CityProps
       `<span class="city-names"${lang ? ` data-lang="${lang}"` : ''}><span class="city-name">${esc(shown)}</span>${
         local && local !== shown ? `<span class="city-local">${esc(local)}</span>` : ''
       }</span>`;
-    // A city outside the kingdom has an English name: style.css shows the block for the page language.
-    el.innerHTML = `<span class="city-dot"></span>${en ? names(name, 'hu') + names(en, 'en') : names(name)}`;
+    // A city outside the kingdom has a name per language: style.css shows the block for the page language.
+    const byLang = en && { hu: name, en, ro: ro ?? en, es: es ?? en };
+    el.innerHTML = `<span class="city-dot"></span>${
+      byLang ? LANGS.map((lang) => names(byLang[lang], lang)).join('') : names(name)
+    }`;
     labels.add(el, pop >= 500_000 ? MAJOR_CITY_PRIORITY : pop / 1000, f.geometry.coordinates, 'left', [-3, 0]);
   }
 }
