@@ -150,7 +150,7 @@ export const STRINGS = {
     credit:
       'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
     support:
-      'Fejlesztő: <a href="https://leventezoltan.com" target="_blank" rel="noopener">Levente Zoltán</a>. Tetszik a térkép? Támogasd a fejlesztését a <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>-n: az adományok az oldal fenntartását és a fejlesztés költségeit fedezik.',
+      'Fejlesztő: <a href="https://leventezoltan.com" target="_blank" rel="noopener">Zoltán Levente</a>. Tetszik a térkép? Támogasd a fejlesztését a <a href="https://ko-fi.com/leventezoltan" target="_blank" rel="noopener">Ko-fi</a>-n: az adományok az oldal fenntartását és a fejlesztés költségeit fedezik.',
     panelLabel: 'A falu táncai',
     close: 'Bezárás',
     wholeKingdom: 'Az egész királyság',

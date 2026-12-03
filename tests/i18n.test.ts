@@ -323,6 +323,7 @@ describe('the support note', () => {
     expect(t('support')).toMatch(/maintain the site and development costs/);
     setLang('hu');
     expect(t('support')).toMatch(/fenntartás/);
+    expect(t('support')).toContain('>Zoltán Levente</a>');
     setLang('en');
     const html = readFileSync('index.html', 'utf8');
     expect(html).toContain('data-i18n-html="support"');
