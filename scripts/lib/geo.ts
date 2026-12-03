@@ -127,7 +127,7 @@ export function featuresInBounds<P, G extends Geometry>(fc: FC<P, G>, bounds: Bo
 }
 
 export type NEPlace = Feature<
-  { NAME: string; NAME_EN?: string | null; NAME_HU?: string | null; POP_MAX: number },
+  { NAME: string; NAME_EN?: string | null; NAME_ES?: string | null; NAME_HU?: string | null; POP_MAX: number },
   Point
 >;
 
@@ -138,16 +138,30 @@ export type NEPlace = Feature<
 const LOCAL_CAPITALS: Record<string, string> = { Belgrade: 'Beograd', Bucharest: 'București', Vienna: 'Wien' };
 
 /**
+ * Romanian names of the cities outside the kingdom that Romanian does not call by their local name
+ * (Natural Earth has no Romanian names), keyed by Natural Earth's `NAME`.
+ */
+const RO_EXONYMS: Record<string, string> = {
+  Vienna: 'Viena',
+  Belgrade: 'Belgrad',
+  Lviv: 'Liov',
+  Chernivtsi: 'Cernăuți',
+  Khmelnytskyy: 'Hmelnițki',
+  'Kamyanets-Podilskyy': 'Camenița',
+  Drohobych: 'Drohobîci',
+};
+
+/**
  * Natural Earth populated places inside the bounds with at least `minPop` inhabitants, labelled in
- * Hungarian, with the present-day name in the local language, and the English name for those
- * outside the kingdom (`inKingdom` false).
+ * Hungarian, with the present-day name in the local language, and the English, Romanian and Spanish
+ * names for those outside the kingdom (`inKingdom` false).
  */
 export function pickCities(
   fc: FC<NEPlace['properties'], Point>,
   bounds: Bounds,
   minPop: number,
   inKingdom: (pos: Pos) => boolean = () => true,
-): FC<{ name: string; local: string; en?: string; pop: number }, Point> {
+): FC<{ name: string; local: string; en?: string; ro?: string; es?: string; pop: number }, Point> {
   return {
     type: 'FeatureCollection',
     features: fc.features
@@ -155,14 +169,19 @@ export function pickCities(
       .map((f) => {
         const local = LOCAL_CAPITALS[f.properties.NAME] ?? (f.properties.NAME_EN || f.properties.NAME);
         const hu = f.properties.NAME_HU || f.properties.NAME;
+        const en = f.properties.NAME_EN || f.properties.NAME;
         return {
           type: 'Feature' as const,
           properties: {
             // A Hungarian name that only lengthens the present-day one (Klagenfurt am Wörthersee) is the same name.
             name: hu.startsWith(`${local} `) ? local : hu,
             local,
-            // Outside the kingdom the English page names a city in English (Vienna, Bucharest).
-            ...(!inKingdom(f.geometry.coordinates) && { en: f.properties.NAME_EN || f.properties.NAME }),
+            // Outside the kingdom the other pages name a city in their own language (Vienna, Viena).
+            ...(!inKingdom(f.geometry.coordinates) && {
+              en,
+              ro: RO_EXONYMS[f.properties.NAME] ?? local,
+              es: f.properties.NAME_ES || en,
+            }),
             pop: f.properties.POP_MAX,
           },
           geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates.map(round) },

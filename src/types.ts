@@ -56,6 +56,9 @@ export interface CityProps {
   local: string;
   /** English name, for cities outside the kingdom (Vienna): the English page uses it. */
   en?: string;
+  /** Romanian and Spanish names of a city outside the kingdom (Viena); the English one when missing. */
+  ro?: string;
+  es?: string;
   pop: number;
 }
 /** river-labels.geojson (scripts/lib/rivers.ts). */

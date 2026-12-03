@@ -1180,10 +1180,11 @@ body.zoomed-out .region-label {
   display: flex;
   flex-direction: column;
 }
-/* A city outside the kingdom carries its Hungarian and English names: Hungarian on the Hungarian
-   page, English on every other (as for the dialect names). */
-html[lang='hu'] .city-names[data-lang='en'],
-html:not([lang='hu']) .city-names[data-lang='hu'] {
+/* A city outside the kingdom carries its name in every page language: show the page language's. */
+html[lang='hu'] .city-names[data-lang]:not([data-lang='hu']),
+html[lang='en'] .city-names[data-lang]:not([data-lang='en']),
+html[lang='ro'] .city-names[data-lang]:not([data-lang='ro']),
+html[lang='es'] .city-names[data-lang]:not([data-lang='es']) {
   display: none;
 }
 .city-names:has(.city-local)::before {

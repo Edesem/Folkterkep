@@ -1,8 +1,8 @@
 /**
  * Hungarian, English, Romanian and Spanish interface text. The archive data itself is in English (its dance-type
  * names come from the English Néptánc Tudástár catalogue); the Hungarian interface shows the
- * Hungarian catalogue's names for them, or the English name when it has none. The archive has no Romanian or Spanish catalogue, so those
- * interfaces use the English names of dialects and dance types and link to the English archive.
+ * Hungarian catalogue's names for them, or the English name when it has none. Dance types keep their original Hungarian names in the
+ * Romanian and Spanish interfaces, which link to the English archive (it has no catalogue in those).
  */
 import archiveNames from '../data/archive-names.json';
 import { countryOf } from './countries';
@@ -409,21 +409,22 @@ export function tn(key: PluralKey, n: number): string {
 
 export const countryName = (iso3: string): string => countryOf(iso3)?.[current] ?? iso3;
 
-/** The language of the archive's names (dialects, dance types) and pages: Hungarian or English. */
+/** The language of the archive's pages: Hungarian or English. */
 const archiveLang = (): 'hu' | 'en' => (current === 'hu' ? 'hu' : 'en');
 
 /** Name of a dialect sub-region (or of the isolates) in the current language; unknown ids as they are. */
 export function displayDialect(id: string): string {
   if (id === ISOLATES) return ISOLATES_NAME[current];
   const s = subregion(id);
-  return s ? s[archiveLang()] : capitalise(id);
+  return s ? s[current] : capitalise(id);
 }
 
-/** Name of one of the three main dance dialects (in English for Romanian and Spanish). */
-export const displayGroup = (g: DialectGroup): string => g[archiveLang()];
+/** Name of one of the three main dance dialects in the current language. */
+export const displayGroup = (g: DialectGroup): string => g[current];
 
 /** The archive's Hungarian name of a dance type (its English one when it has none). */
 export const huTypeName = (type: string): string => ARCHIVE_HU.types[type] ?? type;
-export const displayType = (type: string): string => (current === 'hu' ? huTypeName(type) : type);
+/** A dance type: the English catalogue's name in English, the original Hungarian one in every other language. */
+export const displayType = (type: string): string => (current === 'en' ? type : huTypeName(type));
 
 export const archiveBase = (): string => `https://neptanctudastar.abtk.hu/${archiveLang()}/dances`;

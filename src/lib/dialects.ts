@@ -10,63 +10,129 @@ export interface Subregion {
   id: string;
   en: string;
   hu: string;
+  ro: string;
+  es: string;
   tags: string[];
 }
 export interface DialectGroup {
   id: string;
   en: string;
   hu: string;
+  ro: string;
+  es: string;
   subs: Subregion[];
 }
 
-const sub = (id: string, en: string, hu: string, tags: string[] = [en]): Subregion => ({ id, en, hu, tags });
+const sub = (id: string, en: string, hu: string, ro: string, es: string, tags: string[] = [en]): Subregion => ({
+  id,
+  en,
+  hu,
+  ro,
+  es,
+  tags,
+});
 
 export const DIALECT_GROUPS: DialectGroup[] = [
   {
     id: 'west',
     en: 'Danubian dialect',
     hu: 'Dunai táncdialektus',
+    ro: 'Dialectul dunărean',
+    es: 'Dialecto danubiano',
     subs: [
-      sub('north-west', 'North-west (West Palóc)', 'Északnyugati (nyugati palóc)', ['West Palóc', 'north west']),
-      sub('csallokoz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz'),
-      sub('rabakoz', 'Rábaköz', 'Rábaköz'),
-      sub('west-middle-dunantul', 'West and Middle Dunántúl', 'Nyugat- és Közép-Dunántúl'),
-      sub('south-dunantul', 'South Dunántúl', 'Dél-Dunántúl', ['South Dunántúl', 'Somogy']),
-      sub('east-dunantul', 'East Dunántúl', 'Kelet-Dunántúl', ['East Dunántúl', 'Slavonian']),
-      sub('kalocsa', 'Kalocsa region', 'Kalocsa-vidék'),
-      sub('kiskunsag', 'Kiskunság, Solt and Tápió region', 'Kiskunság, Solt és Tápió-vidék', [
-        'Kiskunság, Solt–Tápió region',
+      sub(
+        'north-west',
+        'North-west (West Palóc)',
+        'Északnyugati (nyugati palóc)',
+        'Nord-vest (paloți de vest)',
+        'Noroeste (palóc occidental)',
+        ['West Palóc', 'north west'],
+      ),
+      sub('csallokoz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz', 'Csallóköz, Szigetköz'),
+      sub('rabakoz', 'Rábaköz', 'Rábaköz', 'Rábaköz', 'Rábaköz'),
+      sub(
+        'west-middle-dunantul',
+        'West and Middle Dunántúl',
+        'Nyugat- és Közép-Dunántúl',
+        'Transdanubia de Vest și Centrală',
+        'Transdanubia occidental y central',
+      ),
+      sub('south-dunantul', 'South Dunántúl', 'Dél-Dunántúl', 'Transdanubia de Sud', 'Transdanubia meridional', [
+        'South Dunántúl',
+        'Somogy',
       ]),
+      sub('east-dunantul', 'East Dunántúl', 'Kelet-Dunántúl', 'Transdanubia de Est', 'Transdanubia oriental', [
+        'East Dunántúl',
+        'Slavonian',
+      ]),
+      sub('kalocsa', 'Kalocsa region', 'Kalocsa-vidék', 'Regiunea Kalocsa', 'Región de Kalocsa'),
+      sub(
+        'kiskunsag',
+        'Kiskunság, Solt and Tápió region',
+        'Kiskunság, Solt és Tápió-vidék',
+        'Kiskunság, regiunea Solt și Tápió',
+        'Kiskunság, región de Solt y Tápió',
+        ['Kiskunság, Solt–Tápió region'],
+      ),
     ],
   },
   {
     id: 'central',
     en: 'Tisza dialect',
     hu: 'Tiszai táncdialektus',
+    ro: 'Dialectul Tisei',
+    es: 'Dialecto del Tisza',
     subs: [
-      sub('upper-tisza', 'Upper Tisza', 'Felső-Tisza-vidék'),
-      sub('north-east', 'North-east Upper Hungary', 'Északkeleti Felvidék', [
-        'north east former Upper Hungary',
-        'north east',
-      ]),
-      sub('east-paloc', 'East Palóc and Matyó', 'Keleti palócok és matyók', ['East Palóc']),
-      sub('nagykunsag', 'Nagykunság, Jászság', 'Nagykunság, Jászság'),
-      sub('lower-tisza', 'South Alföld, Lower Tisza', 'Dél-Alföld, Alsó-Tisza-vidék', ['Lower Tisza']),
+      sub('upper-tisza', 'Upper Tisza', 'Felső-Tisza-vidék', 'Tisa Superioară', 'Alto Tisza'),
+      sub(
+        'north-east',
+        'North-east Upper Hungary',
+        'Északkeleti Felvidék',
+        'Nord-estul Ungariei de Sus',
+        'Noreste de la Alta Hungría',
+        ['north east former Upper Hungary', 'north east'],
+      ),
+      sub(
+        'east-paloc',
+        'East Palóc and Matyó',
+        'Keleti palócok és matyók',
+        'Paloți de est și matyó',
+        'Palóc oriental y matyó',
+        ['East Palóc'],
+      ),
+      sub('nagykunsag', 'Nagykunság, Jászság', 'Nagykunság, Jászság', 'Nagykunság, Jászság', 'Nagykunság, Jászság'),
+      sub(
+        'lower-tisza',
+        'South Alföld, Lower Tisza',
+        'Dél-Alföld, Alsó-Tisza-vidék',
+        'Sudul Câmpiei Mari, Tisa Inferioară',
+        'Sur de la Gran Llanura, Bajo Tisza',
+        ['Lower Tisza'],
+      ),
     ],
   },
   {
     id: 'east',
     en: 'Transylvanian dialect',
     hu: 'Erdélyi táncdialektus',
+    ro: 'Dialectul transilvănean',
+    es: 'Dialecto de Transilvania',
     subs: [
-      sub('kalotaszeg', 'Kalotaszeg', 'Kalotaszeg'),
-      sub('mezoseg', 'Mezőség', 'Mezőség'),
-      sub('maros-kukullo', 'Maros–Küküllő region', 'Maros–Küküllő-vidék', ['Maros–Küküllő']),
-      sub('marosszek', 'Marosszék', 'Marosszék', ['Marosszék', 'Upper Maros']),
-      sub('szekelyfold', 'Székelyföld', 'Székelyföld'),
-      sub('gyimes', 'Gyimes Csángó', 'Gyimesi csángók'),
-      sub('bukovina', 'Bukovinian Székely', 'Bukovinai székelység'),
-      sub('moldva', 'Moldavian Csángó', 'Moldvai csángók'),
+      sub('kalotaszeg', 'Kalotaszeg', 'Kalotaszeg', 'Țara Călatei', 'Kalotaszeg'),
+      sub('mezoseg', 'Mezőség', 'Mezőség', 'Câmpia Transilvaniei', 'Mezőség'),
+      sub(
+        'maros-kukullo',
+        'Maros–Küküllő region',
+        'Maros–Küküllő-vidék',
+        'Regiunea Mureș–Târnave',
+        'Región de Maros–Küküllő',
+        ['Maros–Küküllő'],
+      ),
+      sub('marosszek', 'Marosszék', 'Marosszék', 'Scaunul Mureș', 'Marosszék', ['Marosszék', 'Upper Maros']),
+      sub('szekelyfold', 'Székelyföld', 'Székelyföld', 'Ținutul Secuiesc', 'Tierra de los sículos'),
+      sub('gyimes', 'Gyimes Csángó', 'Gyimesi csángók', 'Ceangăii din Ghimeș', 'Csángó de Gyimes'),
+      sub('bukovina', 'Bukovinian Székely', 'Bukovinai székelység', 'Secuii din Bucovina', 'Sículos de Bucovina'),
+      sub('moldva', 'Moldavian Csángó', 'Moldvai csángók', 'Ceangăii din Moldova', 'Csángó de Moldavia'),
     ],
   },
 ];

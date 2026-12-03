@@ -75,12 +75,20 @@ describe('Romanian and Spanish', () => {
     expect(tn('villages', 1)).toBe('1 pueblo');
     expect(tn('villages', 2)).toBe('2 pueblos');
   });
-  it('use the English dialect and dance-type names and archive, which has no Romanian or Spanish version', () => {
+  it('translate dialect names, keep the Hungarian dance-type names and link to the English archive', () => {
     setLang('es');
-    expect(displayDialect('upper-tisza')).toBe('Upper Tisza');
-    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Transylvanian dialect');
-    expect(displayType('circle dance')).toBe('circle dance');
+    expect(displayDialect('upper-tisza')).toBe('Alto Tisza');
+    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Dialecto de Transilvania');
+    expect(displayType('circle dance')).toBe('körtánc');
     expect(archiveBase()).toBe('https://neptanctudastar.abtk.hu/en/dances');
+    setLang('ro');
+    expect(displayDialect('upper-tisza')).toBe('Tisa Superioară');
+    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Dialectul transilvănean');
+    expect(displayType('circle dance')).toBe('körtánc');
+  });
+  it('name every dialect group and sub-region in every language', () => {
+    for (const g of DIALECT_GROUPS)
+      for (const x of [g, ...g.subs]) for (const lang of LANGS) expect(x[lang], `${x.id} ${lang}`).toBeTruthy();
   });
 });
 

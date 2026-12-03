@@ -65,10 +65,11 @@ export function searchDialects(pool: Village[], query: string, limit = 3): Diale
     if (dialects.length) found.push({ id, name, dialects, villages: countMatching(pool, new Set(dialects)) });
   };
   for (const g of DIALECT_GROUPS) {
-    if (hit(g.en, g.hu)) add(g.id, displayGroup(g), g.subs.map((x) => x.id).filter(has));
+    if (hit(g.en, g.hu, g.ro, g.es)) add(g.id, displayGroup(g), g.subs.map((x) => x.id).filter(has));
   }
   for (const g of DIALECT_GROUPS) {
-    for (const x of g.subs) if (hit(x.en, x.hu, ...x.tags) && has(x.id)) add(x.id, displayDialect(x.id), [x.id]);
+    for (const x of g.subs)
+      if (hit(x.en, x.hu, x.ro, x.es, ...x.tags) && has(x.id)) add(x.id, displayDialect(x.id), [x.id]);
   }
   return found.slice(0, limit);
 }
