@@ -757,6 +757,14 @@ a:focus-visible,
 .dialect.isolates {
   padding-left: 28px;
 }
+/* The developer credit and donation link: its own paragraph under the sources, same voice. */
+.support {
+  text-wrap: pretty;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+
 .credit {
   /* No lone word ("GeoNames.") on the last line. */
   text-wrap: pretty;
