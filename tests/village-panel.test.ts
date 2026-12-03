@@ -130,6 +130,18 @@ describe('village panel', () => {
       panel.reopen('Szék', []);
       expect($('panel').classList.contains('arriving')).toBe(false);
     });
+    it('keeps still when a filter change closes and opens it in the same task', async () => {
+      const panel = createVillagePanel(o);
+      panel.open('Szék');
+      $('panel').dispatchEvent(new Event('animationend'));
+      panel.close();
+      panel.open('Bük');
+      expect($('panel').classList.contains('arriving')).toBe(false);
+      panel.close();
+      await Promise.resolve();
+      panel.open('Bük');
+      expect($('panel').classList.contains('arriving')).toBe(true);
+    });
     it('settles when a rotation cancels the slide-in, instead of starting it again', () => {
       const panel = createVillagePanel(o);
       panel.open('Szék');

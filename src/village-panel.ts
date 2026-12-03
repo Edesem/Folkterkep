@@ -70,10 +70,12 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
   };
   o.root.addEventListener('animationend', settle);
   o.root.addEventListener('animationcancel', settle);
+  /** True from close() until its task ends: an open() then (a filter change) swaps in place. */
+  let closing = false;
   const show = (id: string, focus: boolean, arrive: boolean) => {
     const v = find(id);
     if (!v) return;
-    if (arrive && o.root.hidden) o.root.classList.add('arriving');
+    if (arrive && o.root.hidden && !closing) o.root.classList.add('arriving');
     openId = id;
     mark(v.id);
     o.body.innerHTML = renderVillagePanel(v);
@@ -97,6 +99,8 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
       o.tip.remove();
       o.root.hidden = true;
       o.root.classList.remove('arriving');
+      closing = true;
+      queueMicrotask(() => (closing = false));
       mark(null);
       o.labels.declutter();
       o.onChange();

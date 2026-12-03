@@ -83,6 +83,12 @@ describe('showNotice', () => {
     expect(notice().classList.contains('arriving')).toBe(true);
   });
 
+  it('drops the arrival when hidden mid-fade', () => {
+    showNotice('first', () => {});
+    hideNotice();
+    expect(notice().classList.contains('arriving')).toBe(false);
+  });
+
   it('can be hidden without undoing', () => {
     let undone = 0;
     showNotice('x', () => undone++);

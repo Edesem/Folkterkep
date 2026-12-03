@@ -779,7 +779,8 @@ a:focus-visible,
   overflow: hidden;
 }
 /* Arrives from the edge it docks to, so the list reads as the selected village's, not a page swap.
-   src/village-panel.ts sets .arriving only when a closed panel opens, so it keeps still otherwise. */
+   src/village-panel.ts sets .arriving only when a closed panel opens, not when a filter change
+   closes and reopens it, so it keeps still otherwise. */
 #panel.arriving {
   animation: panel-arrive 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }

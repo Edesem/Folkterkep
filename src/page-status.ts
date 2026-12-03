@@ -72,5 +72,6 @@ export function showNotice(text: string, undo: () => void): void {
 /** The change the notice told about no longer stands (or the user moved on): drop the notice. */
 export function hideNotice(): void {
   $('notice').hidden = true;
+  $('notice').classList.remove('arriving');
   undoLast = null;
 }
