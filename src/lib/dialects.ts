@@ -73,7 +73,12 @@ export const DIALECT_GROUPS: DialectGroup[] = [
 
 /** Filter value for villages none of whose films has a dialect. */
 export const ISOLATES = 'isolates';
-export const ISOLATES_NAME = { en: 'Unclassified villages', hu: 'Besorolatlan falvak' } as const;
+export const ISOLATES_NAME = {
+  en: 'Unclassified villages',
+  hu: 'Besorolatlan falvak',
+  ro: 'Sate neclasificate',
+  es: 'Pueblos sin clasificar',
+} as const;
 
 const BY_TAG = new Map(DIALECT_GROUPS.flatMap((g) => g.subs.flatMap((s) => s.tags.map((tag) => [tag, s.id] as const))));
 const BY_ID = new Map(DIALECT_GROUPS.flatMap((g) => g.subs.map((s) => [s.id, s] as const)));

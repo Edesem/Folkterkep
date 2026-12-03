@@ -2,7 +2,19 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DIALECT_GROUPS } from '../src/lib/dialects';
-import { countryName, detectLang, displayDialect, displayGroup, displayType, setLang, t, tn } from '../src/lib/i18n';
+import {
+  archiveBase,
+  countryName,
+  detectLang,
+  displayDialect,
+  displayGroup,
+  displayType,
+  LANGS,
+  setLang,
+  STRINGS,
+  t,
+  tn,
+} from '../src/lib/i18n';
 import { renderVillagePanel } from '../src/lib/panel';
 import type { Village } from '../src/types';
 
@@ -13,17 +25,70 @@ describe('detectLang', () => {
     expect(detectLang('en')).toBe('en');
     expect(detectLang('hu')).toBe('hu');
   });
-  it('opens in Hungarian when nothing was chosen, whatever the browser speaks', () => {
+  it('opens in Hungarian when nothing was chosen and the browser names no supported language', () => {
     expect(detectLang(null)).toBe('hu');
     expect(detectLang('fr')).toBe('hu');
+    expect(detectLang(null, [])).toBe('hu');
+    expect(detectLang(null, ['fr-FR', 'de'])).toBe('hu');
+  });
+  it('otherwise follows the first supported language the browser asks for', () => {
+    expect(detectLang(null, ['ro-RO'])).toBe('ro');
+    expect(detectLang(null, ['es-419', 'en'])).toBe('es');
+    expect(detectLang(null, ['fr', 'EN-gb', 'hu'])).toBe('en');
+    expect(detectLang('hu', ['en-US'])).toBe('hu');
+  });
+});
+
+describe('the languages', () => {
+  it('are Hungarian, English, Romanian and Spanish, in that order', () => {
+    expect(LANGS).toEqual(['hu', 'en', 'ro', 'es']);
+  });
+  it('each have exactly the English keys, with the same {placeholders}', () => {
+    const holes = (v: unknown) =>
+      JSON.stringify(v)
+        .match(/\{\w+\}/g)
+        ?.sort() ?? [];
+    for (const lang of LANGS) {
+      expect(Object.keys(STRINGS[lang]).sort()).toEqual(Object.keys(STRINGS.en).sort());
+      for (const [k, v] of Object.entries(STRINGS.en))
+        expect([lang, k, ...new Set(holes(STRINGS[lang][k as keyof typeof STRINGS.en]))]).toEqual([
+          lang,
+          k,
+          ...new Set(holes(v)),
+        ]);
+    }
+  });
+});
+
+describe('Romanian and Spanish', () => {
+  it('translate the interface, country names and counts', () => {
+    setLang('ro');
+    expect(t('themeHeading')).toBe('Temă');
+    expect(countryName('HUN')).toBe('Ungaria');
+    expect(tn('villages', 1)).toBe('1 sat');
+    expect(tn('villages', 3)).toBe('3 sate');
+    expect(tn('villages', 25)).toBe('25 de sate');
+    expect(displayDialect('isolates')).toBe('Sate neclasificate');
+    setLang('es');
+    expect(t('themeHeading')).toBe('Tema');
+    expect(countryName('ROU')).toBe('Rumanía');
+    expect(tn('villages', 1)).toBe('1 pueblo');
+    expect(tn('villages', 2)).toBe('2 pueblos');
+  });
+  it('use the English dialect and dance-type names and archive, which has no Romanian or Spanish version', () => {
+    setLang('es');
+    expect(displayDialect('upper-tisza')).toBe('Upper Tisza');
+    expect(displayGroup(DIALECT_GROUPS[2])).toBe('Transylvanian dialect');
+    expect(displayType('circle dance')).toBe('circle dance');
+    expect(archiveBase()).toBe('https://neptanctudastar.abtk.hu/en/dances');
   });
 });
 
 describe('the page before any script has run', () => {
   const html = readFileSync('index.html', 'utf8');
-  it('is Hungarian, with English first in the language switch', () => {
+  it('is Hungarian, with the switch reading HU, EN, RO, ES', () => {
     expect(html).toMatch(/<html lang="hu">/);
-    expect(html.indexOf('data-lang="en"')).toBeLessThan(html.indexOf('data-lang="hu"'));
+    expect([...html.matchAll(/data-lang="(\w+)"/g)].map((m) => m[1])).toEqual(['hu', 'en', 'ro', 'es']);
     expect(html).toMatch(/data-lang="hu" lang="hu" aria-pressed="true"/);
     expect(html).toMatch(/data-lang="en" lang="en" aria-pressed="false"/);
   });
