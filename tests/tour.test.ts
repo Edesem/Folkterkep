@@ -81,6 +81,13 @@ describe('createTour', () => {
     expect(document.activeElement).toBe($('search'));
   });
 
+  it('while the villages still load (search disabled), leaves focus on its own button instead', () => {
+    document.body.insertAdjacentHTML('beforeend', '<input id="search" disabled />');
+    setup();
+    $('tour-skip').click();
+    expect(document.activeElement).toBe($('tour-open'));
+  });
+
   it('can be seen again from its button, from the start, with focus back on the button after', () => {
     saved = 'done';
     setup();

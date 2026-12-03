@@ -46,8 +46,10 @@ export function createTour({ storage = storageOf('tour'), search = location.sear
   const close = () => {
     storage.set(TOUR_DONE);
     setOpen(false);
-    // Opened by itself on a first visit: start the reader at the search box.
-    (lastFocus ?? document.getElementById('search'))?.focus();
+    // Opened by itself on a first visit: start the reader at the search box, or while the villages
+    // still load (it is disabled until then) at the first "How it works" button.
+    const search = document.querySelector<HTMLInputElement>('#search:not(:disabled)');
+    (lastFocus ?? search ?? document.querySelector<HTMLElement>('.tour-open'))?.focus();
   };
 
   next.addEventListener('click', () => {
