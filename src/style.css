@@ -1033,7 +1033,7 @@ a:focus-visible,
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 10px 0 12px;
+  padding: 10px 12px 12px;
 }
 .dance-chip {
   appearance: none;
