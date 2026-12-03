@@ -59,29 +59,41 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
   const filmIdOf = (li: Element) => li.querySelector('.source')?.textContent ?? '';
   const films = () => [...o.body.querySelectorAll<HTMLElement>('li.dance')];
 
+  // The slide-in runs only on a real arrival (see style.css); a class rather than :not([hidden]), so a
+  // reopen after a filter change or a rotation that swaps its keyframes cannot replay it. The labels
+  // were measured against the panel's starting position, so measure them again where it lands.
+  o.root.addEventListener('animationend', (e) => {
+    if (e.target !== o.root) return;
+    o.root.classList.remove('arriving');
+    o.labels.declutter();
+  });
+  const show = (id: string, focus: boolean, arrive: boolean) => {
+    const v = find(id);
+    if (!v) return;
+    if (arrive && o.root.hidden) o.root.classList.add('arriving');
+    openId = id;
+    mark(v.id);
+    o.body.innerHTML = renderVillagePanel(v);
+    o.root.hidden = false;
+    o.body.scrollTop = 0;
+    o.hoverTip.remove();
+    o.tip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(o.map);
+    if (focus) o.body.querySelector<HTMLElement>('h2')?.focus();
+    o.labels.declutter();
+    o.onChange();
+  };
+
   const panel: VillagePanel = {
     get openId() {
       return openId;
     },
     current: () => find(openId),
-    open(id, focus = false) {
-      const v = find(id);
-      if (!v) return;
-      openId = id;
-      mark(v.id);
-      o.body.innerHTML = renderVillagePanel(v);
-      o.root.hidden = false;
-      o.body.scrollTop = 0;
-      o.hoverTip.remove();
-      o.tip.setLngLat([v.lon, v.lat]).setHTML(renderVillageTip(v)).addTo(o.map);
-      if (focus) o.body.querySelector<HTMLElement>('h2')?.focus();
-      o.labels.declutter();
-      o.onChange();
-    },
+    open: (id, focus = false) => show(id, focus, true),
     close() {
       openId = null;
       o.tip.remove();
       o.root.hidden = true;
+      o.root.classList.remove('arriving');
       mark(null);
       o.labels.declutter();
       o.onChange();
@@ -103,7 +115,7 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
       return at < 0 ? [] : list.slice(at).map(filmIdOf);
     },
     reopen(id, place) {
-      panel.open(id);
+      show(id, false, false);
       const list = films();
       const landOn = firstStillListed(place, list.map(filmIdOf));
       const li = list.find((x) => filmIdOf(x) === landOn);

@@ -72,6 +72,15 @@ describe('showNotice', () => {
     expect(calls).toEqual(['second']);
   });
 
+  it('arrives again for each new notice, so a changed Undo is noticed', () => {
+    showNotice('first', () => {});
+    expect(notice().classList.contains('arriving')).toBe(true);
+    notice().dispatchEvent(new Event('animationend'));
+    expect(notice().classList.contains('arriving')).toBe(false);
+    showNotice('second', () => {});
+    expect(notice().classList.contains('arriving')).toBe(true);
+  });
+
   it('can be hidden without undoing', () => {
     let undone = 0;
     showNotice('x', () => undone++);

@@ -112,6 +112,33 @@ describe('village panel', () => {
     expect(to).toBe(240);
   });
 
+  describe('arriving', () => {
+    it('slides in only when it was closed, then measures the labels again where it landed', () => {
+      const panel = createVillagePanel(o);
+      panel.open('Szék');
+      expect($('panel').classList.contains('arriving')).toBe(true);
+      $('panel').dispatchEvent(new Event('animationend'));
+      expect($('panel').classList.contains('arriving')).toBe(false);
+      expect(declutter).toHaveBeenCalledTimes(2);
+      panel.open('Bük');
+      expect($('panel').classList.contains('arriving')).toBe(false);
+    });
+    it('keeps still when a filter change reopens it', () => {
+      const panel = createVillagePanel(o);
+      panel.open('Szék');
+      $('panel').dispatchEvent(new Event('animationend'));
+      panel.close();
+      panel.reopen('Szék', []);
+      expect($('panel').classList.contains('arriving')).toBe(false);
+    });
+    it('ignores the end of an animation inside it', () => {
+      const panel = createVillagePanel(o);
+      panel.open('Szék');
+      $('panel-body').dispatchEvent(new Event('animationend', { bubbles: true }));
+      expect($('panel').classList.contains('arriving')).toBe(true);
+    });
+  });
+
   it('ignores a village the filter hides', () => {
     const panel = createVillagePanel(o);
     panel.open('Nowhere');
