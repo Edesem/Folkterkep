@@ -62,11 +62,14 @@ export function createVillagePanel(o: VillagePanelOptions): VillagePanel {
   // The slide-in runs only on a real arrival (see style.css); a class rather than :not([hidden]), so a
   // reopen after a filter change or a rotation that swaps its keyframes cannot replay it. The labels
   // were measured against the panel's starting position, so measure them again where it lands.
-  o.root.addEventListener('animationend', (e) => {
-    if (e.target !== o.root) return;
+  // A rotation that swaps the keyframes cancels the run: settle then too, rather than restart it.
+  const settle = (e: Event) => {
+    if (e.target !== o.root || !o.root.classList.contains('arriving')) return;
     o.root.classList.remove('arriving');
     o.labels.declutter();
-  });
+  };
+  o.root.addEventListener('animationend', settle);
+  o.root.addEventListener('animationcancel', settle);
   const show = (id: string, focus: boolean, arrive: boolean) => {
     const v = find(id);
     if (!v) return;

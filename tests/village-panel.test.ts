@@ -127,9 +127,15 @@ describe('village panel', () => {
       const panel = createVillagePanel(o);
       panel.open('Szék');
       $('panel').dispatchEvent(new Event('animationend'));
-      panel.close();
       panel.reopen('Szék', []);
       expect($('panel').classList.contains('arriving')).toBe(false);
+    });
+    it('settles when a rotation cancels the slide-in, instead of starting it again', () => {
+      const panel = createVillagePanel(o);
+      panel.open('Szék');
+      $('panel').dispatchEvent(new Event('animationcancel'));
+      expect($('panel').classList.contains('arriving')).toBe(false);
+      expect(declutter).toHaveBeenCalledTimes(2);
     });
     it('ignores the end of an animation inside it', () => {
       const panel = createVillagePanel(o);

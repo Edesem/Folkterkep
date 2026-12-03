@@ -79,6 +79,8 @@ describe('showNotice', () => {
     expect(notice().classList.contains('arriving')).toBe(false);
     showNotice('second', () => {});
     expect(notice().classList.contains('arriving')).toBe(true);
+    document.getElementById('undo')!.dispatchEvent(new Event('animationend', { bubbles: true }));
+    expect(notice().classList.contains('arriving')).toBe(true);
   });
 
   it('can be hidden without undoing', () => {

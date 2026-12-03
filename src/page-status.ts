@@ -53,7 +53,9 @@ export function showNotice(text: string, undo: () => void): void {
   notice.classList.add('arriving');
   if (!notice.dataset.wired) {
     notice.dataset.wired = '1';
-    notice.addEventListener('animationend', () => notice.classList.remove('arriving'));
+    notice.addEventListener('animationend', (e) => {
+      if (e.target === notice) notice.classList.remove('arriving');
+    });
   }
   undoLast = undo;
   // One listener for every notice: it undoes only the latest change.
