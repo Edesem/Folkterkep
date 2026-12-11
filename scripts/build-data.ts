@@ -2,6 +2,7 @@
  * data/raw/dances.json (from scrape-dances.ts) + GeoNames → public/data/villages.json
  * Villages that cannot be located are listed in data/unresolved.json; add coordinates for
  * them to data/geocode-overrides.json ({"<Hungarian name>|<present name>|<ISO3>": [lat, lon]}).
+ * Films listed in data/hidden-films.json (private YouTube videos) are dropped first.
  * The dialect regions are built from its output by build-regions.ts (run after it by `npm run data:build`).
  */
 import { execFileSync } from 'node:child_process';
@@ -10,8 +11,10 @@ import { createInterface } from 'node:readline';
 import { MAP_BOUNDS } from '../src/config';
 import { GEONAMES_COUNTRIES } from '../src/lib/countries';
 import type { Village } from '../src/types';
+import { parseHiddenFilms } from './lib/hidden-films';
 import { buildIndex, geocodePlaces, parseGeonamesLine, type GazEntry } from './lib/geocode';
 import {
+  dropHiddenFilms,
   groupByVillage,
   mergeSamePlace,
   parseDance,
@@ -42,7 +45,8 @@ async function gazetteer(): Promise<GazEntry[]> {
 }
 
 const raw = JSON.parse(readFileSync('data/raw/dances.json', 'utf8')) as RawDance[];
-const dances = repairPlaces(raw.map(parseDance)).filter((d) => d.places.length > 0);
+const hidden = parseHiddenFilms(JSON.parse(readFileSync('data/hidden-films.json', 'utf8')));
+const dances = dropHiddenFilms(repairPlaces(raw.map(parseDance)), hidden).filter((d) => d.places.length > 0);
 const groups = groupByVillage(dances);
 const { coords, unresolved } = geocodePlaces(groups, buildIndex(await gazetteer()));
 

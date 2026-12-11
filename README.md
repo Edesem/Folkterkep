@@ -84,6 +84,7 @@ The generated data is committed in `public/data/`, so you only need these steps 
   matched by its present-day name within its country. If that fails, the Hungarian alternate name
   is tried. When several places share a name, the one nearest the county's other villages wins.
   Regions, farmsteads and archive typos are fixed by hand in `data/geocode-overrides.json`.
+  Films whose YouTube video is private are hidden by listing their id and a reason in `data/hidden-films.json`; run `npm run data:build` after editing it.
 - **Rivers** come from OpenStreetMap (the listed `waterway=river` ways, by name) through the Overpass API. If
   Overpass can't be reached, the script falls back to Natural Earth's river layers.
   `public/data/sources.json` records which source was used. Only the rivers listed in

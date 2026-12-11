@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { parseDance, groupByVillage, mergeSamePlace, repairPlaces, spreadSamePoint } from '../scripts/lib/normalize';
+import {
+  parseDance,
+  groupByVillage,
+  mergeSamePlace,
+  repairPlaces,
+  spreadSamePoint,
+  dropHiddenFilms,
+} from '../scripts/lib/normalize';
 
 const lvl = (...names: string[]) => ({ level_1: names.map((name, i) => ({ id: i, name })) });
 
@@ -307,5 +314,25 @@ describe('spreadSamePoint', () => {
   it('places the same way on every run', () => {
     const group = () => [v('A', 2), v('B', 1), v('C', 1)];
     expect(spreadSamePoint(group(), 1.2)).toEqual(spreadSamePoint(group().reverse(), 1.2).reverse());
+  });
+});
+
+describe('dropHiddenFilms', () => {
+  const film = (id: string, youtube: string | null) =>
+    parseDance(raw({ item_id: id, media_video_youtube_code: youtube }));
+
+  it('removes the films whose YouTube video is on the hidden list and keeps the rest', () => {
+    const kept = dropHiddenFilms([film('a', 'PRIVATE1'), film('b', 'PUBLIC22'), film('c', null)], ['PRIVATE1']);
+    expect(kept.map((d) => d.id)).toEqual(['b', 'c']);
+  });
+
+  it('leaves every film alone when the list is empty', () => {
+    const all = [film('a', 'PRIVATE1'), film('b', 'PUBLIC22')];
+    expect(dropHiddenFilms(all, [])).toEqual(all);
+  });
+
+  it('leaves a village without films once all of its films are hidden', () => {
+    const groups = groupByVillage(dropHiddenFilms([film('a', 'PRIVATE1')], ['PRIVATE1']));
+    expect(groups).toEqual([]);
   });
 });
