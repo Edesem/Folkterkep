@@ -252,3 +252,9 @@ export function spreadSamePoint<V extends { hu: string; lat: number; lon: number
   }
   return villages.map((v) => moved.get(v) ?? v);
 }
+
+/** Drop the films whose YouTube video is on the hidden list (see hidden-films.ts). */
+export function dropHiddenFilms(dances: Dance[], hidden: readonly string[]): Dance[] {
+  const set = new Set(hidden);
+  return dances.filter((d) => !d.youtube || !set.has(d.youtube));
+}
