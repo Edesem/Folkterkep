@@ -308,6 +308,10 @@ html[data-theme='kekfesto'] .sound-badge {
   padding: 0 8px;
   font-size: 11px;
 }
+html[data-theme='kekfesto'] .sound-badge.silent {
+  color: var(--faint);
+  border: 1px dashed var(--faint);
+}
 html[data-theme='kekfesto'] .source {
   letter-spacing: 0.02em;
 }

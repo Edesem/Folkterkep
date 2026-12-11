@@ -59,6 +59,8 @@ export const STRINGS = {
     soundOnly: 'With sound only',
     soundFilm: 'Sound',
     soundFilmTitle: 'Film with sound',
+    noSoundFilm: 'No sound',
+    noSoundFilmTitle: 'Film without sound',
     credit:
       'Data &amp; films: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Institute for Musicology. 1914 borders: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Map data: Natural Earth, GeoNames.',
     support:
@@ -88,6 +90,7 @@ export const STRINGS = {
     recArchiveNo: 'Archive no.',
     recSound: 'Sound',
     recYes: 'Yes',
+    recNo: 'No',
     viewInArchive: 'Open in the Néptánc Tudástár archive',
     openOnYoutube: 'Watch on YouTube',
     regionView: 'Regions on the map',
@@ -164,6 +167,8 @@ export const STRINGS = {
     soundOnly: 'Csak hangos',
     soundFilm: 'Hangos',
     soundFilmTitle: 'Hangos film',
+    noSoundFilm: 'Néma',
+    noSoundFilmTitle: 'Hang nélküli film',
     credit:
       'Adatok és filmek: <a href="https://neptanctudastar.abtk.hu/hu/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, HUN-REN BTK Zenetudományi Intézet. 1914-es határok: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Térképadatok: Natural Earth, GeoNames.',
     support:
@@ -193,6 +198,7 @@ export const STRINGS = {
     recArchiveNo: 'Leltári szám',
     recSound: 'Hang',
     recYes: 'Igen',
+    recNo: 'Nem',
     viewInArchive: 'Megnyitás a Néptánc Tudástárban',
     openOnYoutube: 'Megnézés a YouTube-on',
     regionView: 'Régiók a térképen',
@@ -271,6 +277,8 @@ export const STRINGS = {
     soundOnly: 'Doar cu sunet',
     soundFilm: 'Sunet',
     soundFilmTitle: 'Film cu sunet',
+    noSoundFilm: 'Fără sunet',
+    noSoundFilmTitle: 'Film fără sunet',
     credit:
       'Date și filme: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Institutul de Muzicologie HUN-REN BTK. Granițele din 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Date cartografice: Natural Earth, GeoNames.',
     support:
@@ -300,6 +308,7 @@ export const STRINGS = {
     recArchiveNo: 'Nr. de arhivă',
     recSound: 'Sunet',
     recYes: 'Da',
+    recNo: 'Nu',
     viewInArchive: 'Deschide în arhiva Néptánc Tudástár',
     openOnYoutube: 'Urmărește pe YouTube',
     regionView: 'Regiuni pe hartă',
@@ -379,6 +388,8 @@ export const STRINGS = {
     soundOnly: 'Solo con sonido',
     soundFilm: 'Sonido',
     soundFilmTitle: 'Película con sonido',
+    noSoundFilm: 'Sin sonido',
+    noSoundFilmTitle: 'Película sin sonido',
     credit:
       'Datos y películas: <a href="https://neptanctudastar.abtk.hu/en/dances" target="_blank" rel="noopener">Néptánc Tudástár</a>, Instituto de Musicología HUN-REN BTK. Fronteras de 1914: <a href="https://histogis.acdh.oeaw.ac.at/" target="_blank" rel="noopener">HistoGIS</a> (ÖAW, CC BY 4.0). Datos del mapa: Natural Earth, GeoNames.',
     support:
@@ -408,6 +419,7 @@ export const STRINGS = {
     recArchiveNo: 'N.º de archivo',
     recSound: 'Sonido',
     recYes: 'Sí',
+    recNo: 'No',
     viewInArchive: 'Abrir en el archivo Néptánc Tudástár',
     openOnYoutube: 'Ver en YouTube',
     regionView: 'Regiones en el mapa',

@@ -325,6 +325,12 @@ html[data-theme='archive'] .sound-badge {
   vertical-align: 3px;
   margin-left: 6px;
 }
+html[data-theme='archive'] .sound-badge.silent {
+  color: var(--faint);
+  border: 1px dashed var(--faint);
+  text-transform: none;
+  font-weight: 400;
+}
 
 /* ---------- the open film: an archive reel, with its record card ---------- */
 html[data-theme='archive'] .player-frame {

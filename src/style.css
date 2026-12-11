@@ -948,6 +948,11 @@ a:focus-visible,
   vertical-align: 2px;
   white-space: nowrap;
 }
+.sound-badge.silent {
+  border-style: dashed;
+  color: var(--faint);
+  font-weight: 500;
+}
 .no-video {
   aspect-ratio: 16 / 9;
   border: 1px dashed var(--line);
