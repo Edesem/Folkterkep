@@ -16,18 +16,27 @@ function collectorsText(names: string[]): string {
   return t('andOthers', { names: names.slice(0, MAX_COLLECTORS).join(', '), n: names.length - MAX_COLLECTORS });
 }
 
+/**
+ * How a film's sound is stated, in the page language: the badge text, its tooltip and the record
+ * card's value. Every film says it, so a viewer can tell a silent film from a broken video.
+ */
+export function soundLabel(d: DanceRecord): { sound: boolean; badge: string; title: string; record: string } {
+  const sound = hasAudio(d);
+  return sound
+    ? { sound, badge: t('soundFilm'), title: t('soundFilmTitle'), record: t('recYes') }
+    : { sound, badge: t('noSoundFilm'), title: t('noSoundFilmTitle'), record: t('recNo') };
+}
+
 /** One film's card; `take` numbers it within its dance group ([1, 3] is the first of three). */
 function renderDance(d: DanceRecord, take?: [number, number]): string {
   const yt = d.youtube ? encodeURIComponent(d.youtube) : null;
   const takeBadge = take
     ? ` <span class="take"><span aria-hidden="true">${take[0]}/${take[1]}</span><span class="sr-only">${esc(t('takeOf', { n: take[0], of: take[1] }))}</span></span>`
     : '';
-  const audio = hasAudio(d);
-  const sound = audio
-    ? ` <span class="sound-badge" title="${esc(t('soundFilmTitle'))}"><span aria-hidden="true">♪</span> ${esc(t('soundFilm'))}</span>`
-    : '';
+  const label = soundLabel(d);
+  const sound = ` <span class="sound-badge${label.sound ? '' : ' silent'}" title="${esc(label.title)}">${label.sound ? '<span aria-hidden="true">♪</span> ' : ''}${esc(label.badge)}</span>`;
   const video = yt
-    ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: capitalise(d.name) }))}${audio ? ` (${esc(t('soundFilmTitle'))})` : ''}">
+    ? `<a class="video" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" data-youtube="${yt}" aria-label="${esc(t('play', { name: capitalise(d.name) }))} (${esc(label.title)})">
          <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span class="play" aria-hidden="true"></span>
        </a>`
     : `<div class="no-video">${esc(t('noVideo'))}</div>`;
@@ -141,7 +150,7 @@ export function renderRecordCard(v: Village, d: DanceRecord): string {
       d.collectors.length ? collectorsText(d.collectors) : null,
     ],
     [t('recArchiveNo'), d.id],
-    [t('recSound'), hasAudio(d) ? t('recYes') : null],
+    [t('recSound'), soundLabel(d).record],
   ];
   const NUMERIC = new Set([t('recYear'), t('recArchiveNo')]);
   const fields = rows

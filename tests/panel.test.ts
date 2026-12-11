@@ -115,11 +115,43 @@ describe('displayDialect', () => {
       ...village,
       dances: [{ ...village.dances[0], id: 'Ft.8.1a-c+' }, village.dances[0]],
     });
-    const badges = el.querySelectorAll('.sound-badge');
+    const badges = el.querySelectorAll('.sound-badge:not(.silent)');
     expect(badges).toHaveLength(1);
     expect(badges[0].closest('li.dance')!.querySelector('.source')!.textContent).toBe('Ft.8.1a-c+');
     expect(el.querySelector('a.video')!.getAttribute('aria-label')).toMatch(/Film with sound/);
-    expect(el.querySelectorAll('a.video')[1].getAttribute('aria-label')).not.toMatch(/sound/);
+  });
+
+  it('labels a film without sound, so it is not mistaken for a broken video', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({
+      ...village,
+      dances: [{ ...village.dances[0], id: 'Ft.8.1a-c+' }, village.dances[0]],
+    });
+    const cards = el.querySelectorAll('li.dance');
+    expect(cards[0].querySelector('.sound-badge')!.textContent).toMatch(/Sound/);
+    expect(cards[0].querySelector('.sound-badge.silent')).toBeNull();
+    const silent = cards[1].querySelector('.sound-badge.silent')!;
+    expect(silent.textContent).toMatch(/No sound/);
+    expect(silent.getAttribute('title')).toBe('Film without sound');
+    expect(cards[1].querySelector('a.video')!.getAttribute('aria-label')).toMatch(/Film without sound/);
+  });
+
+  it('labels a silent film that has no video', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderVillagePanel({ ...village, dances: [{ ...village.dances[1], id: 'Ft.8.9' }] });
+    expect(el.querySelector('.no-video')).not.toBeNull();
+    expect(el.querySelector('.sound-badge.silent')).not.toBeNull();
+  });
+
+  it('says "No sound" in the page language', () => {
+    const words: Record<string, string> = { hu: 'Néma', ro: 'Fără sunet', es: 'Sin sonido' };
+    for (const [lang, word] of Object.entries(words)) {
+      setLang(lang as 'hu');
+      const el = document.createElement('div');
+      el.innerHTML = renderVillagePanel({ ...village, dances: [village.dances[0]] });
+      expect(el.querySelector('.sound-badge.silent')!.textContent).toContain(word);
+    }
+    setLang('en');
   });
 
   it('badges a sound film that has no video', () => {
@@ -201,6 +233,12 @@ describe('renderRecordCard', () => {
   });
   it('marks a sound film', () => {
     expect(fields(card({ ...village.dances[0], sound: true }))['Sound']).toBe('Yes');
+  });
+  it('says so when a film has no sound, instead of leaving the row out', () => {
+    expect(fields(card(village.dances[0]))['Sound']).toBe('No');
+    setLang('hu');
+    expect(fields(card(village.dances[0]))['Hang']).toBe('Nem');
+    setLang('en');
   });
 });
 
