@@ -287,3 +287,12 @@ describe('the record card and notes', () => {
       expect(declarations(sel), sel).toContain('color: var(--muted);');
   });
 });
+
+describe('the no-sound badge', () => {
+  it.each(['archive', 'kekfesto'])('is restyled by the %s theme, so it never looks like a sound film', (theme) => {
+    const source = readFileSync(`src/themes/${theme}.css`, 'utf8');
+    const rule = declarations(`html[data-theme='${theme}'] .sound-badge.silent`, source);
+    expect(rule).toMatch(/color:/);
+    expect(rule).toMatch(/border(-style)?:[^;]*dashed/);
+  });
+});
