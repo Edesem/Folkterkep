@@ -41,7 +41,7 @@
   },
   {
     "id": "9hIBwT-xB2s",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "9vA8uT2arCs",
@@ -81,7 +81,7 @@
   },
   {
     "id": "c7HmyXGBdt0",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "CoZ7mP675eM",
@@ -109,7 +109,7 @@
   },
   {
     "id": "EEtONjiVgbU",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "EogQNF_Lv5I",
@@ -121,7 +121,7 @@
   },
   {
     "id": "F_oR9RmthHQyoPbhkYwks4",
-    "reason": "Private video (YouTube watch page)"
+    "reason": "Malformed id in the archive; its first 11 characters (F_oR9RmthHQ) are a private video"
   },
   {
     "id": "FAVX4erZph8",
@@ -129,7 +129,7 @@
   },
   {
     "id": "g6ebxZcE0jg",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "gdWkjXIJHwA",
@@ -193,7 +193,7 @@
   },
   {
     "id": "khADVp6EXn",
-    "reason": "Video unavailable (YouTube watch page)"
+    "reason": "Malformed id in the archive (10 characters); YouTube reports it unavailable"
   },
   {
     "id": "KZaDPs4KdYg",
@@ -261,7 +261,7 @@
   },
   {
     "id": "SB2j-cgsAAA",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "SEUYL_0puUI",
@@ -277,7 +277,7 @@
   },
   {
     "id": "tzCGasK84LI",
-    "reason": "oEmbed 403, as for private videos"
+    "reason": "Private video (YouTube watch page)"
   },
   {
     "id": "u2K9A1U8Jvw",
